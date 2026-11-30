@@ -55,6 +55,8 @@ const nextConfig: NextConfig = {
       },
       // Le code QR figure dans l'URL : ne jamais l'envoyer en Referer.
       { source: '/t/:code', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
+      // Spec 049, R10 : le jeton du reçu non plus.
+      { source: '/r/:token', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },
     ];
   },
 };

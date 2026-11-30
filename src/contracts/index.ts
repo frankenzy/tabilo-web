@@ -934,3 +934,48 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+// ------------------------------------------------------------- spec 049 : reçu de règlement
+
+/** Spec 049, R3 et R4 : ligne figée au règlement. */
+export const orderReceiptLineSchema = z.object({
+  name: z.string(),
+  quantity: z.number().int(),
+  unitPriceMinor: z.number().int(),
+  /** 0 pour une ligne offerte. */
+  totalMinor: z.number().int(),
+  /** Plats d'une formule, puis options (« + Fromage »). */
+  details: z.array(z.string()).default([]),
+  offered: z.boolean(),
+  /** Spec 033 : prix de la carte quand la ligne était en promotion. */
+  listPriceMinor: z.number().int().nullable().default(null),
+});
+export type OrderReceiptLine = z.infer<typeof orderReceiptLineSchema>;
+
+export const orderReceiptSchema = z.object({
+  id: z.string(),
+  number: z.string(),
+  createdAt: z.string(),
+  timezone: z.string(),
+  currency: z.string(),
+  amountMinor: z.number().int(),
+  establishment: z.object({
+    name: z.string(),
+    address: z.string().nullable(),
+    phone: z.string().nullable(),
+    logoImageId: z.string().nullable(),
+  }),
+  tableLabel: z.string(),
+  servedBy: z.string().nullable(),
+  lines: z.array(orderReceiptLineSchema),
+  /** Absent sur le lien public. */
+  requestIds: z.array(z.string()).optional(),
+});
+export type OrderReceipt = z.infer<typeof orderReceiptSchema>;
+export const orderReceiptListSchema = z.array(orderReceiptSchema);
+
+/** Spec 049, R10 : lien public de 60 minutes. */
+export interface ReceiptLink {
+  token: string;
+  expiresAt: string;
+}

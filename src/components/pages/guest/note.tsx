@@ -1,11 +1,11 @@
 'use client';
 
-import { Check, Clock, Gift, History, Receipt, RotateCcw, X } from 'lucide-react';
+import { Check, ChevronRight, Clock, Gift, History, Receipt, RotateCcw, X } from 'lucide-react';
 import { useState } from 'react';
 import { Dialog, FormError } from '@/components/ui';
 import { SessionMarker } from '@/components/ui/session-marker';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
-import type { GuestRequest, MenuCategory } from '@/contracts';
+import type { GuestRequest, MenuCategory, OrderReceipt } from '@/contracts';
 import { cn } from '@/lib/utils';
 import { formatMoney } from '@/utils/money';
 import { formatTime } from '@/utils/time';
@@ -13,6 +13,8 @@ import { haptic } from './fly-to-cart';
 import { ItemPhoto } from './guest-menu';
 import { inSpotlight, reorderLines, servedTotal, spotlightStart, unpaidTotal, type BillState } from './order-logic';
 import type { Bill } from './use-bill';
+import { GuestReceipt } from './settled-receipts';
+import { receiptForOrder } from './use-guest-receipts';
 
 /** Marge pour qu'une carte en train de sortir (R3) ne disparaisse pas d'un coup sur un rendu voisin. */
 const EXIT_GRACE_MS = 1500;
@@ -97,6 +99,9 @@ interface HistoryProps {
   marker: number;
   /** Relancer (R7) : `from` est la flèche touchée, point de départ de la vignette qui vole. */
   onReorder: (request: GuestRequest, from: DOMRect | null) => void;
+  /** Spec 049, R5 : jeton de la session et reçus encore ouverts ; « Réglée » ouvre le reçu de la commande. */
+  token: string;
+  receipts: OrderReceipt[];
 }
 
 /**
@@ -157,14 +162,48 @@ export function HistoryButton({
   );
 }
 
-function HistorySheet({ orders, currency, menu, bill, marker, onReorder }: HistoryProps) {
+/**
+ * Spec 026, R8 : « Réglée ». Spec 049, R5 : avec un reçu encore ouvert, la pastille se touche et ouvre le reçu
+ * (dans la ligne déjà touchable : elle arrête le toucher pour ne pas déplier la commande).
+ */
+function PaidPill({ receipt, onOpen }: { receipt: OrderReceipt | null; onOpen: (receipt: OrderReceipt) => void }) {
+  if (!receipt) return <span className="rounded-full bg-done-soft px-1.5 py-px text-[11px] font-semibold text-done">Réglée</span>;
+  const open = (event: { stopPropagation: () => void; preventDefault: () => void }) => {
+    event.stopPropagation();
+    event.preventDefault();
+    haptic(6);
+    onOpen(receipt);
+  };
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      aria-label={`Réglée, voir le reçu N° ${receipt.number}`}
+      onClick={open}
+      onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && open(event)}
+      className="inline-flex items-center gap-0.5 rounded-full bg-done px-2 py-0.5 text-[11px] font-semibold text-white active:scale-95"
+    >
+      <Receipt className="size-3" strokeWidth={2.5} aria-hidden />
+      Réglée
+      <ChevronRight className="size-3" strokeWidth={2.5} aria-hidden />
+    </span>
+  );
+}
+
+function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, receipts }: HistoryProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [openReceipt, setOpenReceipt] = useState<OrderReceipt | null>(null);
   const total = servedTotal(orders);
   const unpaid = unpaidTotal(orders);
   const hasServed = orders.some((request) => request.status === 'resolved');
 
   return (
     <div>
+      {openReceipt && (
+        <Dialog open onOpenChange={(next) => !next && setOpenReceipt(null)} title={`Reçu N° ${openReceipt.number}`}>
+          <GuestReceipt token={token} receipt={openReceipt} />
+        </Dialog>
+      )}
       <ul className="-mx-1 flex flex-col">
         {orders.map((request, index) => {
           const served = request.status === 'resolved';
@@ -202,7 +241,7 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder }: Histo
                     <span className="tabular flex items-center gap-1.5 text-[12px] text-ink-3">
                       {formatTime(served && request.resolvedAt ? request.resolvedAt : request.createdAt)}
                       {/* Spec 026, R8 : commande réglée. */}
-                      {served && request.paidAt && <span className="rounded-full bg-done-soft px-1.5 py-px text-[11px] font-semibold text-done">Réglée</span>}
+                      {served && request.paidAt && <PaidPill receipt={receiptForOrder(receipts, request.id)} onOpen={setOpenReceipt} />}
                     </span>
                   </span>
                   {/* 3. Quantité, 4. prix. */}

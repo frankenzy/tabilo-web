@@ -1,6 +1,6 @@
 import type {
   AppNotification, Area, AuditEntry, LoyaltyPrize, LoyaltyProgram, LoyaltyRedemption, EscalationRule, Establishment, LiveOverview, Me, MenuCategory, MenuItem, Page, QrCode, SalesOverview, SalesPeriod, TableOccupation, TablesOverview, Timeline, TimelineQuery, TodayOverview,
-  OptionSale, Receipt, Report, RequestType, SalesSummary, Role, ServiceRequest, ServiceRequestDetail, StaffMember, SubscriptionOverview, Table, UnpaidAlert, UnpaidAlertResolution, WrittenOff,
+  OptionSale, OrderReceipt, Receipt, ReceiptLink, Report, RequestType, SalesSummary, Role, ServiceRequest, ServiceRequestDetail, StaffMember, SubscriptionOverview, Table, UnpaidAlert, UnpaidAlertResolution, WrittenOff,
 } from '@/contracts';
 import { API_BASE, http, httpAuth } from '@/services/http';
 import { setAccessToken } from '@/services/auth/auth-token';
@@ -59,12 +59,13 @@ export const requestsApi = {
     data(http.post<ServiceRequest>(`${est(e)}/requests`, body)),
   /** Spec 026, R4 : régler toutes les commandes servies non réglées de l'occupation d'une table. */
   settleTable: (e: string, tableId: string) =>
-    data(http.post<{ settled: number; amountMinor: number }>(`${est(e)}/requests/settle-table`, { tableId })),
+    data(http.post<SettleResult>(`${est(e)}/requests/settle-table`, { tableId })),
   /** Spec 027, R3 : régler un client (sa session). */
   settleSession: (e: string, sessionId: string) =>
-    data(http.post<{ settled: number; amountMinor: number }>(`${est(e)}/requests/settle-session`, { sessionId })),
+    data(http.post<SettleResult>(`${est(e)}/requests/settle-session`, { sessionId })),
+  /** Spec 049 : « settle » et « settle-bill » renvoient en plus les reçus créés. */
   act: (e: string, id: string, action: RequestAction, body: object = {}) =>
-    data(http.post<ServiceRequest>(`${est(e)}/requests/${id}/${action}`, body)),
+    data(http.post<ServiceRequest & { receipts?: OrderReceipt[] }>(`${est(e)}/requests/${id}/${action}`, body)),
   /** Spec 033 : offrir une ligne, ou retirer le cadeau. */
   offerLine: (e: string, id: string, itemId: string, offered: boolean) =>
     data(
@@ -72,6 +73,20 @@ export const requestsApi = {
         ? http.post<ServiceRequest>(`${est(e)}/requests/${id}/items/${itemId}/offer`, {})
         : http.delete<ServiceRequest>(`${est(e)}/requests/${id}/items/${itemId}/offer`),
     ),
+};
+
+/** Spec 049, R1 : un règlement renvoie les reçus qu'il a créés. */
+export interface SettleResult {
+  settled: number;
+  amountMinor: number;
+  receipts: OrderReceipt[];
+}
+
+/** Spec 049, R11 : retrouver un reçu, rouvrir un lien de 60 minutes. */
+export const receiptsApi = {
+  byNumber: (e: string, number: string) => data(http.get<OrderReceipt>(`${est(e)}/receipts`, { params: { number } })),
+  byRequest: (e: string, requestId: string) => data(http.get<OrderReceipt>(`${est(e)}/receipts/by-request/${requestId}`)),
+  link: (e: string, id: string) => data(http.post<ReceiptLink>(`${est(e)}/receipts/${id}/link`, {})),
 };
 
 export type RequestAction =

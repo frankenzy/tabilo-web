@@ -1,8 +1,8 @@
 'use client';
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Inbox } from 'lucide-react';
-import { useState } from 'react';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { Inbox, ReceiptText } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { RequestDialogs, type RequestDialog } from '@/components/pages/requests/request-dialogs';
 import { useFloor, useRequestTypes, useStaff } from '@/components/pages/requests/use-requests';
 import { Badge, EmptyState, ErrorState, FilterSelect, PageHeader, Pagination, Spinner } from '@/components/ui';
@@ -11,8 +11,9 @@ import { requestIcon, STATUS_LABELS, STATUS_TONE } from '@/constants/requests';
 import { cn } from '@/lib/utils';
 import { REQUEST_STATUSES } from '@/contracts';
 import { estKey, useEstablishmentId, useTimezone } from '@/hooks/use-establishment';
-import { requestsApi, type RequestFilters } from '@/services/api';
-import { errorMessage } from '@/services/http';
+import { receiptsApi, requestsApi, type RequestFilters } from '@/services/api';
+import { errorMessage, toHttpError } from '@/services/http';
+import { toast } from '@/stores/toast.store';
 import { useCan } from '@/stores/auth.store';
 import { formatDuration } from '@/utils/time';
 
@@ -40,6 +41,49 @@ function periodStart(value: string): string | undefined {
   date.setHours(0, 0, 0, 0);
   date.setDate(date.getDate() - period.days);
   return date.toISOString();
+}
+
+/**
+ * Spec 049, R11 et CA-049-12 : « 2026-0042 » ouvre la commande réglée ; son bouton « Reçu » ouvre le reçu.
+ * La recherche porte sur toute la période, quels que soient les filtres.
+ */
+function ReceiptSearch({ onFound }: { onFound: (request: Awaited<ReturnType<typeof requestsApi.get>>) => void }) {
+  const establishmentId = useEstablishmentId();
+  const [number, setNumber] = useState('');
+  const search = useMutation({
+    mutationFn: async (value: string) => {
+      const receipt = await receiptsApi.byNumber(establishmentId, value);
+      return requestsApi.get(establishmentId, receipt.requestIds?.[0] ?? '');
+    },
+    onSuccess: (request) => {
+      setNumber('');
+      onFound(request);
+    },
+    onError: (error) =>
+      toHttpError(error).code === 'RECEIPT_NOT_FOUND'
+        ? toast.error('Reçu introuvable', `Aucun reçu N° ${number.trim()} dans cet établissement.`)
+        : toast.error('Recherche impossible', errorMessage(error)),
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (number.trim()) search.mutate(number.trim());
+  };
+  return (
+    <form onSubmit={submit} role="search" className="flex h-10 items-center gap-1.5 rounded-lg bg-surface pr-1 pl-3 ring-1 ring-line focus-within:ring-2 focus-within:ring-ink">
+      <ReceiptText className="size-4 shrink-0 text-ink-3" aria-hidden />
+      <input
+        value={number}
+        onChange={(event) => setNumber(event.target.value)}
+        inputMode="numeric"
+        placeholder="N° de reçu"
+        aria-label="Rechercher un reçu par son numéro"
+        className="tabular w-28 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
+      />
+      <button type="submit" disabled={search.isPending || !number.trim()} className="h-8 rounded-md bg-ink px-2.5 text-[13px] font-semibold text-white disabled:opacity-40">
+        {search.isPending ? '…' : 'Ouvrir'}
+      </button>
+    </form>
+  );
 }
 
 export function HistoryPage() {
@@ -115,6 +159,7 @@ export function HistoryPage() {
           <option value="">Avec ou sans escalade</option>
           <option value="escalated">Escaladées</option>
         </FilterSelect>
+        <ReceiptSearch onFound={(request) => setDialog({ kind: 'detail', request })} />
       </div>
 
       <div className="mt-4">

@@ -47,6 +47,8 @@ export function useGuestRequests(token: string, onSessionClosed: () => void, onS
     socket.on('connect_error', () => setLive(false));
     socket.on('session.closed', onSessionClosed);
     socket.on('session.settled', onSettled);
+    // Spec 049, R5 : un règlement partiel a créé un reçu ; « Ma note » le relit.
+    socket.on('receipt.created', () => void queryClient.invalidateQueries({ queryKey: ['guest', token, 'receipts'] }));
     socket.on('request.changed', (event: { eventId: string; request: unknown }) => {
       if (seen.has(event.eventId)) return;
       seen.add(event.eventId);

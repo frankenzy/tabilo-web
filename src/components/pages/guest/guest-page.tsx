@@ -29,6 +29,8 @@ import { useBranding } from './use-branding';
 import { EstablishmentHeader } from './establishment-header';
 import { LoyaltyButton, SettledGift } from './loyalty-card';
 import { LeftScreen, LocationExplanation, SettledScreen } from './session-screens';
+import { SettledReceipts } from './settled-receipts';
+import { useGuestReceipts } from './use-guest-receipts';
 import { SessionMarker } from '@/components/ui/session-marker';
 
 const NOTE_MAX = 280;
@@ -71,6 +73,7 @@ export function GuestPage({ code }: { code: string }) {
           markLeft();
         }}
         gift={state.token && state.context ? <SettledGift token={state.token} context={state.context} /> : null}
+        receipt={state.token ? <SettledReceipts token={state.token} /> : null}
       />
     );
   }
@@ -170,6 +173,8 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
   const active = useMemo(() => requests.filter((r) => ACTIVE.includes(r.status)), [requests]);
   // Spec 018, R6 : les commandes terminées de ce téléphone vont dans l'historique « Ma note ».
   const pastOrders = useMemo(() => requests.filter((r) => r.type.kind === 'order' && !ACTIVE.includes(r.status)), [requests]);
+  // Spec 049, R5 : chaque règlement relit les reçus ; « Réglée » les ouvre dans « Ma note ».
+  const { receipts } = useGuestReceipts(token, requests.filter((r) => r.paidAt).length);
   // Spec 028 : la tuile « L'addition » reste touchable une fois demandée — elle rouvre la facture.
   const activeTypeIds = new Set(active.filter((r) => r.type.kind !== 'bill').map((r) => r.type.id));
   // Spec 018, R1 : une demande servie reste une minute dans le suivi (« Bon appétit »).
@@ -338,6 +343,8 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
             bill={bill}
             marker={context.marker}
             onReorder={reorder}
+            token={token}
+            receipts={receipts}
           />
         </div>
       )}

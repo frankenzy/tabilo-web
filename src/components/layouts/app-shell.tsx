@@ -15,6 +15,7 @@ import { useAuthStore, useMembership } from '@/stores/auth.store';
 import { useRealtimeStore } from '@/stores/realtime.store';
 import { formatDateTime } from '@/utils/time';
 import { IncomingCalls } from '@/components/pages/requests/incoming-calls';
+import { ReceiptSheet } from '@/components/pages/receipts/receipt-sheet';
 import { EstablishmentLogo } from '@/components/ui/establishment-logo';
 import { AccountBanner } from './account-banner';
 import { TermsGate } from './terms-gate';
@@ -86,6 +87,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Spec 029, R6 : appels et messages en bas de l'écran, sur toutes les pages. */}
       {establishmentId && <IncomingCalls />}
+      {/* Spec 049, R6 : le reçu s'ouvre après chaque règlement, sur toutes les pages. */}
+      {establishmentId && <ReceiptSheet />}
 
       <nav aria-label="Navigation principale" className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {primary.map((item) => (

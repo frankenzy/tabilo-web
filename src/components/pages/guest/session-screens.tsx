@@ -14,6 +14,7 @@ const reminderDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: '
  * Lisible sans lire : grande coche verte, le repère du client.
  * Spec 046, R7 : `gift` montre le cadeau débloqué par ce règlement (feux d'artifice, déballage).
  * Spec 047, R3 à R5 : la croix ramène à la carte ; « Commander encore » et « Libérer la table », côte à côte.
+ * Spec 049, R5 : `receipt` montre le reçu sous le message.
  */
 export function SettledScreen({
   marker,
@@ -23,6 +24,7 @@ export function SettledScreen({
   onClose,
   onLeave,
   gift,
+  receipt,
 }: {
   marker: number;
   tableLabel: string | null;
@@ -31,6 +33,8 @@ export function SettledScreen({
   onClose: () => void;
   onLeave: () => Promise<void>;
   gift?: ReactNode;
+  /** Spec 049, R5 : le reçu du dernier règlement et « Mes reçus ». */
+  receipt?: ReactNode;
 }) {
   const [confirm, setConfirm] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -68,6 +72,7 @@ export function SettledScreen({
           <p className="mt-1 text-sm text-ink-2">Votre note est réglée. À bientôt !</p>
         </div>
         {gift}
+        {receipt}
       </div>
       <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2.5">
         <button

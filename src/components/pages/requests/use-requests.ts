@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { estKey, useEstablishmentId, useLiveRefetchInterval } from '@/hooks/use-establishment';
 import { establishmentApi, floorApi, requestsApi, requestTypesApi, staffApi, type RequestAction } from '@/services/api';
 import { errorMessage } from '@/services/http';
+import { showReceipts } from '@/stores/receipt.store';
 import { toast } from '@/stores/toast.store';
 
 /** Demandes actives de l'établissement : source commune du tableau de service et du tableau de bord. */
@@ -83,9 +84,11 @@ export function useRequestAction() {
   return useMutation({
     mutationFn: ({ id, action, body }: { id: string; action: RequestAction; body?: object }) =>
       requestsApi.act(establishmentId, id, action, body),
-    onSuccess: (_, { action }) => {
+    onSuccess: (result, { action }) => {
       const message = SUCCESS[action];
       if (message) toast.success(message);
+      // Spec 049, R6 : le reçu du règlement s'ouvre aussitôt.
+      showReceipts(result.receipts);
       refresh();
     },
     onError: (error) => {

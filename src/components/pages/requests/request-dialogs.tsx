@@ -1,13 +1,15 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ReceiptText } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Badge, Button, Checkbox, Dialog, DialogActions, FormError, Select, Spinner, Textarea } from '@/components/ui';
 import { EVENT_LABELS, STATUS_LABELS, STATUS_TONE } from '@/constants/requests';
-import type { ServiceRequest } from '@/contracts';
+import type { OrderReceipt, ServiceRequest } from '@/contracts';
 import { estKey, useEstablishmentId, useTimezone } from '@/hooks/use-establishment';
-import { requestsApi } from '@/services/api';
-import { errorMessage } from '@/services/http';
+import { receiptsApi, requestsApi } from '@/services/api';
+import { errorMessage, toHttpError } from '@/services/http';
+import { ReceiptDialog } from '@/components/pages/receipts/receipt-sheet';
 import { useAuthStore, useCan } from '@/stores/auth.store';
 import { toast } from '@/stores/toast.store';
 import { formatDateTime, formatDuration } from '@/utils/time';
@@ -212,6 +214,29 @@ function CreateRequestDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Spec 049, R11 : le reçu d'une commande réglée, à tout moment (CA-049-14). */
+function ReceiptButton({ requestId }: { requestId: string }) {
+  const establishmentId = useEstablishmentId();
+  const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
+  const load = useMutation({
+    mutationFn: () => receiptsApi.byRequest(establishmentId, requestId),
+    onSuccess: setReceipt,
+    onError: (error) =>
+      toHttpError(error).code === 'RECEIPT_NOT_FOUND'
+        ? toast.info('Pas de reçu', 'Cette commande a été réglée avant l’arrivée des reçus.')
+        : toast.error('Reçu indisponible', errorMessage(error)),
+  });
+  return (
+    <>
+      <Button variant="secondary" className="mt-4 w-full" onClick={() => load.mutate()} loading={load.isPending}>
+        <ReceiptText className="size-4" aria-hidden />
+        Reçu
+      </Button>
+      {receipt && <ReceiptDialog receipts={[receipt]} onClose={() => setReceipt(null)} />}
+    </>
+  );
+}
+
 function RequestDetail({ request, onClose }: { request: ServiceRequest; onClose: () => void }) {
   const establishmentId = useEstablishmentId();
   const timezone = useTimezone();
@@ -243,6 +268,7 @@ function RequestDetail({ request, onClose }: { request: ServiceRequest; onClose:
       {/* Spec 022, R2 : les précisions avant les plats. */}
       <PrecisionBanner note={current.note} className="mt-4" />
       {current.type.kind === 'order' && <OrderLines items={current.items} totalMinor={current.totalMinor} />}
+      {current.type.kind === 'order' && current.paidAt && <ReceiptButton requestId={current.id} />}
       <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
         <div>
           <dt className="text-ink-3">Responsable</dt>

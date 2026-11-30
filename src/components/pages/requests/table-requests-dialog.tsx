@@ -19,6 +19,7 @@ import { clientSlide, freeGesture, tableSheet, type ServerGroup } from './table-
 import { floorApi, loyaltyApi, menuImageUrl, requestsApi } from '@/services/api';
 import { errorMessage, toHttpError } from '@/services/http';
 import { useAuthStore, useMembership } from '@/stores/auth.store';
+import { showReceipts } from '@/stores/receipt.store';
 import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
 import { formatClock, formatTime, secondsSince } from '@/utils/time';
@@ -87,8 +88,10 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
   // Spec 026, R4 : régler toutes les commandes servies non réglées de l'occupation.
   const settle = useMutation({
     mutationFn: () => requestsApi.settleTable(establishmentId, table.id),
-    onSuccess: ({ amountMinor }) => {
+    onSuccess: ({ amountMinor, receipts }) => {
       setSettled({ amountMinor, marker: null, at: new Date().toISOString() });
+      // Spec 049, R1 et R6 : un reçu par client réglé, l'un sous l'autre.
+      showReceipts(receipts);
       toast.success(`Table ${table.label} réglée`, formatMoney(amountMinor, currency));
       void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'requests') });
       void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'tables-overview') });
@@ -104,8 +107,9 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
   // Spec 027, R3 : régler un client de la table.
   const settleClient = useMutation({
     mutationFn: (session: OccupationSession) => requestsApi.settleSession(establishmentId, session.id),
-    onSuccess: ({ amountMinor }, session) => {
+    onSuccess: ({ amountMinor, receipts }, session) => {
       setSettled({ amountMinor, marker: session.marker, at: new Date().toISOString() });
+      showReceipts(receipts);
       toast.success(`Client ${markerInfo(session.marker).name} réglé`, formatMoney(amountMinor, currency));
       void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'requests') });
       void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'tables-overview') });
@@ -121,8 +125,9 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
   // Spec 028, R10 : « Glisser pour régler » de la carte d'addition règle le client qui l'a demandée.
   const settleBill = useMutation({
     mutationFn: (request: ServiceRequest) => requestsApi.act(establishmentId, request.id, 'settle-bill'),
-    onSuccess: (_, request) => {
+    onSuccess: (result, request) => {
       setSettled({ amountMinor: request.bill?.dueMinor ?? 0, marker: request.marker ?? null, at: new Date().toISOString() });
+      showReceipts(result.receipts);
       void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'requests') });
       void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'tables-overview') });
       void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'today') });

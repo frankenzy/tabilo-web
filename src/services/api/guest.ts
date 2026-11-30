@@ -1,6 +1,7 @@
 import {
   guestContextSchema, guestCreateResultSchema, guestRequestListSchema, guestRequestSchema, guestSessionSchema, loyaltyCardSchema, loyaltyGiftSchema,
-  type GuestContext, type GuestRequest, type LoyaltyCard, type LoyaltyGift,
+  orderReceiptListSchema, orderReceiptSchema,
+  type GuestContext, type GuestRequest, type LoyaltyCard, type LoyaltyGift, type OrderReceipt, type ReceiptLink,
 } from '@/contracts';
 import { z } from 'zod';
 import { httpGuest } from '@/services/http';
@@ -80,6 +81,21 @@ export const guestApi = {
   async suggestions(token: string, items: string[]): Promise<string[]> {
     const response = await httpGuest.get('/guest/suggestions', { headers: headers(token), params: items.length ? { items: items.join(',') } : {} });
     return z.object({ menuItemIds: z.array(z.string()) }).parse(response.data).menuItemIds;
+  },
+  /** Spec 049, R5 : les reçus de la session, 60 minutes après chaque règlement, le plus récent en premier. */
+  async receipts(token: string): Promise<OrderReceipt[]> {
+    const response = await httpGuest.get('/guest/receipts', { headers: headers(token) });
+    return orderReceiptListSchema.parse(response.data);
+  },
+  /** Spec 049, R7 : lien du reçu pour WhatsApp. */
+  async receiptLink(token: string, receiptId: string): Promise<ReceiptLink> {
+    const response = await httpGuest.post(`/guest/receipts/${receiptId}/link`, {}, { headers: headers(token) });
+    return z.object({ token: z.string(), expiresAt: z.string() }).parse(response.data);
+  },
+  /** Spec 049, R10 : le reçu ouvert par son lien, sans connexion. */
+  async publicReceipt(linkToken: string): Promise<OrderReceipt> {
+    const response = await httpGuest.get(`/receipts/public/${encodeURIComponent(linkToken)}`);
+    return orderReceiptSchema.parse(response.data);
   },
   async cancel(token: string, id: string): Promise<GuestRequest> {
     const response = await httpGuest.post(`/guest/requests/${id}/cancel`, {}, { headers: headers(token) });
