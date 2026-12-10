@@ -40,7 +40,6 @@ export function stepOf(request: Pick<GuestRequest, 'status'>): number {
   return 0;
 }
 
-/** Dernière étape de la frise. */
 export const LAST_STEP = 2;
 
 
@@ -124,7 +123,6 @@ export function precisionTone(key: string): PrecisionTone {
 export interface ParsedNote {
   /** Pastilles reconnues (spec 013), dans l'ordre de la note. */
   precisions: Precision[];
-  /** Texte libre restant, ou null. */
   free: string | null;
   takeaway: boolean;
   spicy: boolean;

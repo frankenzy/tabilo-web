@@ -111,7 +111,6 @@ export function ChevronCell() {
   );
 }
 
-/** Pastille d'initiales, pour une personne. */
 export function Avatar({ firstName, lastName, className }: { firstName: string; lastName: string; className?: string }) {
   const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
   return (

@@ -123,7 +123,6 @@ export function SlideToConfirm({
       ref={track}
       className={cn('relative w-full overflow-hidden rounded-full p-1 transition-colors duration-300', look.track, disabled ? off.track : TRACK[tone], className)}
     >
-      {/* Remplissage qui suit la pastille. */}
       <span
         aria-hidden
         className={cn('absolute inset-y-1 left-1 rounded-full', FILL[tone])}

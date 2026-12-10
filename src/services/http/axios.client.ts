@@ -63,7 +63,6 @@ export function toHttpError(error: unknown): HttpError {
   return new HttpError(0, 'UNKNOWN', 'Une erreur inattendue est survenue.');
 }
 
-/** Message à afficher à l'utilisateur pour n'importe quelle erreur. */
 export function errorMessage(error: unknown): string {
   return toHttpError(error).message;
 }

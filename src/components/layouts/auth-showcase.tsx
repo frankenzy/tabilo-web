@@ -158,7 +158,6 @@ export function AuthShowcase() {
   const { requests, arrivals, latest } = useLiveRequests();
   return (
     <section className="relative isolate flex flex-col overflow-hidden rounded-3xl bg-brand-soft px-8 pt-16 pb-10 lg:col-span-2 lg:min-h-[560px] lg:px-12 lg:pt-[18vh]">
-      {/* Vagues décoratives qui ondulent lentement */}
       <svg aria-hidden viewBox="0 0 800 600" preserveAspectRatio="none" className="absolute inset-0 -z-10 size-full text-brand/10">
         <path
           className="origin-bottom-left animate-[showcase-wave_14s_ease-in-out_infinite]"
@@ -172,7 +171,6 @@ export function AuthShowcase() {
           opacity="0.6"
         />
       </svg>
-      {/* Halo lumineux qui se déplace */}
       <div aria-hidden className="absolute -top-24 -left-24 -z-10 size-96 animate-[showcase-glow_16s_ease-in-out_infinite] rounded-full bg-white/50 blur-3xl" />
 
       <p className="animate-page-in text-sm font-medium text-brand-strong">Restaurants · cafés · glaciers</p>

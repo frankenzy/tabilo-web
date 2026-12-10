@@ -917,7 +917,6 @@ export const menuItemFormSchema = z.object({
   isAvailable: z.boolean(),
 });
 
-/** Erreurs par champ, à partir d'un résultat Zod. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) {

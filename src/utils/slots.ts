@@ -19,7 +19,6 @@ export function localTime(date: Date, timeZone: string): { day: number; minute: 
   return { day: WEEKDAYS[get('weekday')] ?? 1, minute: Number(get('hour')) * 60 + Number(get('minute')) };
 }
 
-/** Le créneau en cours, ou null. */
 export function currentSlot(slots: Slot[] | null | undefined, date: Date, timeZone: string): Slot | null {
   if (!slots || slots.length === 0) return null;
   const { day, minute } = localTime(date, timeZone);

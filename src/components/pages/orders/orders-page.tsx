@@ -120,7 +120,6 @@ export function OrdersPage() {
 
   return (
     <>
-      {/* Titre à gauche, choix de l'affichage en icônes à droite, sur la même ligne. */}
       <header className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-semibold tracking-tight text-ink">Commandes</h1>

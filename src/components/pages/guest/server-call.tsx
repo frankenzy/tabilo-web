@@ -136,7 +136,6 @@ export function ServerSheet({
           <div className="flex items-center justify-between">
             <span className="size-11" aria-hidden />
             <span className="h-1.5 w-10 rounded-full bg-line" aria-hidden />
-            {/* Retour au menu à tout moment. */}
             <DialogPrimitive.Close aria-label="Revenir au menu" className="grid size-11 place-items-center">
               <span className="grid size-8 place-items-center rounded-full bg-sunken text-ink-2 active:scale-90">
                 <X className="size-4" aria-hidden />

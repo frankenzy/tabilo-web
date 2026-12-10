@@ -23,14 +23,12 @@ function explain(): Promise<void> {
   });
 }
 
-/** « Continuer » sur l'écran d'explication. */
 export function continueAfterExplanation(): void {
   pending?.();
   pending = null;
   listeners.forEach((listener) => listener(false));
 }
 
-/** L'écran d'explication est-il ouvert ? */
 export function useLocationExplanation(): boolean {
   const [open, setOpen] = useState(false);
   useEffect(() => {

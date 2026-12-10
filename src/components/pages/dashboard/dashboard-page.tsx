@@ -116,7 +116,6 @@ export function DashboardPage() {
 
       <TodaySection />
 
-      {/* Plan de salle sur deux tiers de la ligne, priorités et équipe sur le tiers restant. */}
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <Card className="p-4 sm:p-5 lg:col-span-2">
           <section aria-labelledby="floor-title">
