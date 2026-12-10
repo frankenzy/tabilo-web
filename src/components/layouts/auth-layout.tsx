@@ -3,13 +3,8 @@ import type { ReactNode } from 'react';
 import { AuthShowcase } from './auth-showcase';
 import { Brand } from './brand';
 
-/** Classes des liens du pied de carte (« Créer mon établissement », « Se connecter »…). */
 export const authLinkClass = 'font-medium text-brand-strong underline underline-offset-4';
 
-/**
- * Mise en page commune de l'accueil (connexion), de l'inscription et du nouveau mot de passe :
- * carte du formulaire sur le tiers gauche, panneau de présentation sur les deux tiers droits.
- */
 export function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer: ReactNode }) {
   return (
     <main className="grid min-h-dvh w-full gap-4 bg-surface p-4 lg:grid-cols-3">

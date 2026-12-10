@@ -11,19 +11,15 @@ export interface TableSheet {
   calls: ServerGroup[];
   /** « En cours » sans l'addition, l'appel ni les messages, le plus récent d'abord (spec 048). */
   others: ServiceRequest[];
-  /** Repères des clients qui ont demandé l'addition. */
   billMarkers: Set<number>;
-  /** Pastilles compactes à la place des quatre tuiles. */
   compact: boolean;
 }
 
-/** Un appel, ou les messages d'un client, et le geste qui leur revient. */
 export interface ServerGroup {
   key: string;
   kind: 'call' | 'message';
   marker: number | null;
   requests: ServiceRequest[];
-  /** Tant qu'une demande du groupe attend : « J'y vais » ; toutes prises : « Fait ». */
   waiting: boolean;
 }
 

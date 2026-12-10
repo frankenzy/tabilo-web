@@ -15,7 +15,6 @@ import { chime } from './chime';
 const SEEN_LIMIT = 500;
 
 /**
- * Liaison temps réel de l'espace personnel.
  *  - authentifiée à chaque (re)connexion avec le jeton d'accès courant ;
  *  - resynchronise toutes les données de l'établissement à la connexion : les événements
  *    manqués pendant une coupure sont rattrapés par HTTP ;
@@ -42,7 +41,6 @@ export function useStaffRealtime(establishmentId: string): void {
     socket.on('disconnect', () => setStatus('offline'));
     socket.on('connect_error', (error) => {
       setStatus('offline');
-      // Jeton expiré : on le renouvelle, puis on retente avec le nouveau.
       if (error.message === 'UNAUTHORIZED') {
         void refreshAccessToken().then((ok) => {
           if (ok) socket.connect();

@@ -53,7 +53,6 @@ export type TableTone = Urgency | 'toSettle' | 'served' | 'occupied' | 'free';
 export interface TableLook {
   tone: TableTone;
   label: string;
-  /** Demande la plus ancienne en cours, pour le chronomètre. */
   oldestCreatedAt: string | null;
   escalated: boolean;
 }
@@ -88,7 +87,6 @@ export function isActionTone(tone: TableTone): boolean {
   return tone === 'calm' || tone === 'waiting' || tone === 'late' || tone === 'ready';
 }
 
-/** Pastille et plateau posés sur un fond blanc (fiche d'une table). */
 export const TONE_BADGE: Record<TableTone, string> = {
   ...URGENCY_TILE,
   toSettle: 'bg-pay-soft text-pay',
@@ -119,7 +117,6 @@ export const TONE_CARD: Record<TableTone, string> = {
   ready: 'bg-ready text-white',
 };
 
-/** Pastille sur la carte : même famille que le fond, en plus soutenu. */
 export const CARD_BADGE: Record<TableTone, string> = {
   free: 'bg-sunken text-ink-2',
   occupied: 'bg-brand text-white',
@@ -133,7 +130,6 @@ export const CARD_BADGE: Record<TableTone, string> = {
   ready: 'bg-white/20 text-white',
 };
 
-/** Plateau sur la carte : blanc sur un fond pâle, translucide sur un fond plein. */
 export const CARD_PLATE: Record<TableTone, string> = {
   free: 'bg-sunken text-ink',
   occupied: 'bg-surface text-ink',

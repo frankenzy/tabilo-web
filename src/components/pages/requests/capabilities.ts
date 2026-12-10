@@ -24,7 +24,7 @@ interface Capabilities {
   acknowledge: boolean;
 }
 
-/** Ce que l'utilisateur peut proposer sur une demande. Reflète les règles de l'API, qui reste seule juge. */
+/** Reflète les règles de l'API, qui reste seule juge. */
 export function capabilitiesOf(request: ServiceRequest, viewer: Viewer, separateKitchen = false): Capabilities {
   const mine = request.assignee?.id === viewer.id;
   const handle = viewer.can('requests.handle');

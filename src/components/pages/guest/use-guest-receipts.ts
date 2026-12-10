@@ -16,7 +16,6 @@ export function openReceipts(receipts: OrderReceipt[], now: number): OrderReceip
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** Le reçu qui couvre une commande, s'il est encore ouvert. */
 export function receiptForOrder(receipts: OrderReceipt[], requestId: string): OrderReceipt | null {
   return receipts.find((receipt) => receipt.requestIds?.includes(requestId)) ?? null;
 }

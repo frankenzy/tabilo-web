@@ -135,7 +135,6 @@ export function QrSheetPage() {
       ) : (
         <div className="flex flex-col items-center gap-6 print:block print:gap-0">
           {paginate(selected, spec.perPage).map((page, index) => (
-            // Une feuille A4 ; à l'écran, un aperçu à l'échelle.
             <section
               key={index}
               className="grid break-after-page content-start justify-center gap-[4mm] bg-white p-[6mm] shadow-sm ring-1 ring-line print:shadow-none print:ring-0"

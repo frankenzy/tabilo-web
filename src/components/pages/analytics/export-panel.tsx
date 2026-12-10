@@ -14,7 +14,6 @@ import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
 import { EXPORT_PRESETS, presetRange, type ExportPreset } from './export-logic';
 
-/** Télécharge un fichier reçu de l'API (le navigateur garde le nom proposé). */
 function save(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

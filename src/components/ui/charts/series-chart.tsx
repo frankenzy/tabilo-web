@@ -84,11 +84,8 @@ interface SeriesChartProps {
   kind: ChartKind;
   rows: ChartRow[];
   series: SeriesDef[];
-  /** Hauteur en px (graphique et carte thermique). */
   height?: number;
-  /** Valeur affichée dans les info-bulles (montants, durées…). */
   format?: (value: number) => string;
-  /** Graduations de l'axe vertical. */
   axisFormat?: (value: number) => string;
   ariaLabel: string;
 }
@@ -183,7 +180,6 @@ export function SeriesChart({ kind, rows, series, height = 256, format = String,
   );
 }
 
-/** Carte thermique : une ligne par série, une case par période ; plus la case est foncée, plus la valeur est forte. */
 function Heatmap({ rows, series, format, height }: { rows: ChartRow[]; series: SeriesDef[]; format: (value: number) => string; height: number }) {
   const max = maxValue(rows, series);
   const step = Math.max(1, Math.ceil(rows.length / 12)); // une étiquette sur `step` pour rester lisible

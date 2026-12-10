@@ -229,7 +229,6 @@ function TrackingCard({ request, token, currency, menu, spotlightAt, onDismiss, 
           >
             <Thumbs request={request} menu={menu} />
             <div className="min-w-0 flex-1">
-              {/* Ligne 1 : l'étape, le total. Ligne 2 : frise miniature, qui s'en occupe, l'heure. */}
               <div className="flex items-center gap-2">
                 {toPay && <Banknote className="size-[18px] shrink-0" aria-hidden />}
                 <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{toPay ? 'Payez à la caisse' : steps[step].label}</span>
@@ -411,7 +410,6 @@ function ReorderRound({ start, added, onPress }: { start: number; added: boolean
   );
 }
 
-/** Pile de deux vignettes et « +n » (commande) ou pictogramme et quantité (demande de service). */
 export function Thumbs({ request, menu, tone = 'dark' }: { request: GuestRequest; menu: MenuCategory[]; tone?: 'dark' | 'light' }) {
   const ring = tone === 'dark' ? 'ring-ink' : 'ring-surface';
   if (request.type.kind !== 'order') {

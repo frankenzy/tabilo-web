@@ -30,7 +30,7 @@ declare global {
 const CODE_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 /**
- * Source du script en ligne. Même résolution d'adresse que `resolveApiUrl` (services/http) et même clé de
+ * Même résolution d'adresse que `resolveApiUrl` (services/http) et même clé de
  * stockage que `readStoredToken` (services/api/guest) : les deux doivent rester alignés.
  */
 export function prefetchScript(code: string, configuredApiUrl: string): string | null {

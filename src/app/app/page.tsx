@@ -6,7 +6,6 @@ import { visibleNav } from '@/components/layouts/navigation';
 import { Spinner } from '@/components/ui';
 import { useMembership } from '@/stores/auth.store';
 
-/** Entrée de l'espace : premier écran autorisé pour le rôle (service pour un serveur). */
 export default function AppIndex() {
   const router = useRouter();
   const membership = useMembership();

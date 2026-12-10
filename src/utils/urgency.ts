@@ -25,7 +25,6 @@ export function urgencyOf(request: Pick<ServiceRequest, 'status' | 'createdAt' |
 /** Une commande prête attend un serveur : plus pressante qu'une nouvelle demande, moins qu'une attente qui s'allonge. */
 const RANK: Record<Urgency, number> = { late: 5, waiting: 4, ready: 3, calm: 2, progress: 1, done: 0 };
 
-/** La plus urgente d'une liste (pour colorer une table). */
 export function worstUrgency(levels: Urgency[]): Urgency | null {
   if (levels.length === 0) return null;
   return levels.reduce((worst, level) => (RANK[level] > RANK[worst] ? level : worst));

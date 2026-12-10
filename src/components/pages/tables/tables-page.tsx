@@ -120,7 +120,6 @@ export function TablesPage() {
   const areas = useMemo(() => areasOf(tables), [tables]);
   const counts = tableCounts(tables);
   const selected = tables.find((table) => table.id === tableId) ?? null;
-  /** Ferme la fenêtre de la table et ouvre la fenêtre de configuration demandée. */
   const openFloor = (next: FloorDialog) => {
     setTableId(null);
     setFloorDialog(next);
@@ -511,7 +510,6 @@ function TableDrawing({ label, plate }: { label: string; plate: string }) {
   );
 }
 
-/** Pictogramme « table ronde sur pied » du bloc Commandes du jour, comme sur la maquette. */
 function TableIcon({ className }: { className?: string }) {
   return (
     <svg

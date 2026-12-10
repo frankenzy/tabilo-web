@@ -55,7 +55,6 @@ export function WrappedGift({ onReveal }: { onReveal: () => Promise<unknown> }) 
     }
   };
 
-  // Les deux moitiés du papier s'écartent à mesure qu'on tire le ruban.
   const spread = progress * 70;
   const tilt = progress * 14;
   const paper = 'absolute inset-y-0 w-1/2 bg-brand [background-image:repeating-linear-gradient(135deg,rgb(255_255_255/0.16)_0_10px,transparent_10px_22px)]';
@@ -63,7 +62,6 @@ export function WrappedGift({ onReveal }: { onReveal: () => Promise<unknown> }) 
   return (
     <div className="relative">
       <div className="relative h-44 overflow-hidden rounded-3xl bg-gradient-to-b from-brand-soft to-surface ring-1 ring-line">
-        {/* Dessous du papier : une lueur, le cadeau attend. */}
         <div className="absolute inset-0 grid place-items-center" aria-hidden>
           <span className={cn('grid size-16 place-items-center rounded-full bg-surface/80 text-brand shadow-pop transition-transform duration-500 ease-apple', opening ? 'scale-110' : 'scale-90')}>
             {opening ? <Loader2 className="size-7 animate-spin" /> : <Gift className="size-7" />}
@@ -83,7 +81,6 @@ export function WrappedGift({ onReveal }: { onReveal: () => Promise<unknown> }) 
         >
           <span className="absolute inset-y-0 left-0 w-3 bg-[#ffd43b] shadow-[inset_2px_0_0_rgb(0_0_0/0.08)]" />
         </div>
-        {/* Le ruban horizontal : la piste du geste. */}
         <div ref={ribbon} className="absolute inset-x-3 top-1/2 h-[52px] -translate-y-1/2">
           <span
             aria-hidden

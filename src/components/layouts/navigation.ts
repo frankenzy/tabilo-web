@@ -6,7 +6,6 @@ export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** Affiché si l'utilisateur détient au moins une de ces permissions. */
   anyOf: string[];
 }
 

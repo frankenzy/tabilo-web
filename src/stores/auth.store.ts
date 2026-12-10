@@ -42,13 +42,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 }));
 
-/** Adhésion active : établissement courant, rôle et permissions. */
 export function useMembership() {
   return useAuthStore((state) => state.me?.memberships.find((m) => m.establishment.id === state.establishmentId) ?? null);
 }
 
 /**
- * Masque les actions non autorisées. Confort d'interface uniquement :
+ * Confort d'interface uniquement :
  * chaque permission est vérifiée par l'API.
  */
 export function useCan(permission: string): boolean {

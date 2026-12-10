@@ -17,7 +17,6 @@ export function PrecisionChips({
   selected, onToggle, freeOpen, onFreeToggle, className = '-mx-4 scroll-px-4 px-4 [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-28px),transparent)]',
 }: { selected: string[]; onToggle: (key: string) => void; freeOpen: boolean; onFreeToggle: () => void; className?: string }) {
   return (
-    // Une seule ligne qui défile au doigt, de bord à bord de la feuille ; un fondu signale la suite.
     <div
       className={cn(className, 'flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&>*]:snap-start')}
       role="group"
@@ -86,7 +85,6 @@ export function SuccessCheck() {
   );
 }
 
-/** Frise à quatre étapes ; l'étape en cours pulse, et le téléphone vibre quand une étape est franchie. */
 export function OrderTracker({ request, tone }: { request: Pick<GuestRequest, 'status' | 'type'>; tone: 'dark' | 'light' }) {
   const steps = trackingSteps(request.type.kind === 'order' ? 'order' : 'service');
   const step = stepOf(request);
@@ -185,7 +183,6 @@ export function CancelOrderButton({ request, token, tone }: { request: Pick<Gues
   );
 }
 
-/** Repère de la table sur l'écran de confirmation. */
 export function TableBadge({ label, area }: { label: string; area: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1 text-[13px] font-medium text-ink-2">

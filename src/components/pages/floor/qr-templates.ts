@@ -20,7 +20,6 @@ export const TEMPLATES: Record<QrTemplate, TemplateSpec> = {
   sticker: { label: 'Autocollant 8 cm (6 par page)', perPage: 6, columns: 2, width: 80, height: 80, qr: 42 },
 };
 
-/** Découpe en pages de `perPage` éléments. */
 export function paginate<T>(items: T[], perPage: number): T[][] {
   const pages: T[][] = [];
   for (let index = 0; index < items.length; index += perPage) pages.push(items.slice(index, index + perPage));

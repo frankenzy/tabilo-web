@@ -5,7 +5,6 @@ import { establishmentApi } from '@/services/api';
 import { estKey, useEstablishmentId } from './use-establishment';
 
 /**
- * Devise de l'établissement courant, pour afficher les prix et les totaux.
  * Même clé de cache que l'écran Paramètres : un changement de devise s'y reflète aussitôt.
  */
 export function useCurrency(): string {

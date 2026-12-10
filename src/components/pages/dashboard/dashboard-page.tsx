@@ -41,7 +41,6 @@ export function DashboardPage() {
   const action = useRequestAction();
   const [dialog, setDialog] = useState<RequestDialog>(null);
   const [tableId, setTableId] = useState<string | null>(null);
-  // Filtre de zone du plan de salle (« Toutes les zones » par défaut).
   const [areaId, setAreaId] = useState<string>('all');
   // Spec 024, R3 et spec 026, R7 : période de la rangée « Caisse », choisie dans l'en-tête.
   const [salesPeriod, setSalesPeriod] = useState<SalesPeriod>('month');
@@ -160,7 +159,6 @@ export function DashboardPage() {
             ) : planTables.length === 0 ? (
               <p className="mt-4 text-sm text-ink-3">Aucune table dans cette zone.</p>
             ) : (
-              // Toutes les zones ensemble, dans l'ordre des zones puis des tables ; carrés compacts.
               <ul className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">
                 {planTables.map((table, index) => (
                   <li key={table.id} className="stagger animate-item-in" style={{ '--i': Math.min(index, 20) } as CSSProperties}>

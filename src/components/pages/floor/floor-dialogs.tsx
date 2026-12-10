@@ -16,7 +16,6 @@ import { downloadPng, downloadSvg, svgDataUrl } from '@/utils/qr';
  * Ouvertes depuis la vue « Tables » (spec 006, R12), qui remplace l'ancienne page « Salle ».
  */
 
-/** Ce qu'il faut d'une table pour la modifier ou voir son QR code. */
 export interface FloorTable {
   id: string;
   label: string;
@@ -82,7 +81,6 @@ export function FloorDialogs({
   }
 }
 
-/** Liste des zones : créer, renommer, supprimer (une zone doit être vide pour être supprimée). */
 function ZonesDialog({ areas, onChange, onClose }: { areas: Area[]; onChange: (dialog: FloorDialog) => void; onClose: () => void }) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()} title="Zones" description="Une zone regroupe des tables : salle, terrasse, étage…">

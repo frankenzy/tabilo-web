@@ -2,8 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { prefetchScript } from '@/components/pages/guest/session-prefetch';
 import { fromPrefetch } from '@/components/pages/guest/use-guest-session';
 
-/** Ouverture anticipée de la session de table : même résultat que le chemin habituel, en partant plus tôt. */
-
 const CODE = 'H7Ql9nU8tmdfFAOJFTxQo116';
 const context = {
   establishment: { key: '', name: 'Maquis INTERNAT', currency: 'XOF', logoImageId: null, brandColor: 'orange', welcomeText: null, timezone: 'Africa/Abidjan' },

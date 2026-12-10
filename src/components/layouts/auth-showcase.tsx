@@ -20,7 +20,6 @@ const INITIAL_REQUESTS: PreviewRequest[] = [
   { id: -4, table: 'Table 4', zone: 'Terrasse', label: 'Appel serveur', age: '6 min', ...LATE },
 ];
 
-/** Demandes qui « arrivent » tour à tour pendant que la page est ouverte. */
 const INCOMING = [
   { table: 'Table 9', zone: 'Terrasse', label: 'Addition' },
   { table: 'Table 3', zone: 'Salle', label: 'Appel serveur' },
@@ -32,7 +31,6 @@ const INCOMING = [
 const ARRIVAL_EVERY_MS = 3400;
 const VISIBLE_ROWS = 4;
 
-/** Fait vivre l'aperçu : une demande arrive en haut, les autres vieillissent et avancent. */
 function useLiveRequests() {
   const [{ requests, arrivals }, setState] = useState({ requests: INITIAL_REQUESTS, arrivals: 0 });
 
@@ -47,7 +45,6 @@ function useLiveRequests() {
           ...current.requests.slice(0, VISIBLE_ROWS - 1).map((request, index) => ({
             ...request,
             age: `${index + 1} min`,
-            // La demande précédente est prise en charge, puis servie.
             ...(index === 0 ? PROGRESS : index === 1 ? DONE : {}),
           })),
         ],
@@ -59,7 +56,6 @@ function useLiveRequests() {
   return { requests, arrivals, latest: arrivals > 0 ? requests[0] : null };
 }
 
-/** Aperçu décoratif de l'espace gérant, incliné dans le panneau de présentation. */
 function DashboardPreview({ requests, arrivals }: { requests: PreviewRequest[]; arrivals: number }) {
   const stats = [
     { icon: BellRing, label: 'Demandes ouvertes', value: String(8 + (arrivals % 5)), ring: true },
@@ -133,7 +129,6 @@ function DashboardPreview({ requests, arrivals }: { requests: PreviewRequest[]; 
   );
 }
 
-/** Notification flottante qui annonce la dernière demande arrivée. */
 function ArrivalToast({ request }: { request: PreviewRequest }) {
   return (
     <div
@@ -153,7 +148,6 @@ function ArrivalToast({ request }: { request: PreviewRequest }) {
   );
 }
 
-/** Panneau de présentation animé des écrans de connexion, d'inscription et de nouveau mot de passe. */
 export function AuthShowcase() {
   const { requests, arrivals, latest } = useLiveRequests();
   return (

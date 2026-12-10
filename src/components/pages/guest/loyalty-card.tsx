@@ -104,7 +104,6 @@ function useCelebration(loyalty: LoyaltyHook) {
   return playing ? <Fireworks key={playing} onDone={() => setPlaying(null)} /> : null;
 }
 
-/** Le contenu de la fenêtre : carte à tampons (Classique) ou cadeaux surprises. */
 function LoyaltySheetBody({ loyalty, context, canUse }: { loyalty: LoyaltyHook; context: GuestContext; canUse: boolean }) {
   const data = loyalty.card.data;
   if (!data) return null;

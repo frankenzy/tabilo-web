@@ -182,7 +182,6 @@ export function optionsValid(item: Pick<MenuItem, 'optionGroups'>, optionIds: st
   });
 }
 
-/** Rapproche le panier de la carte actuelle : prix à jour, lignes devenues impossibles signalées. */
 export function cartLines(
   cart: Cart,
   menu: MenuCategory[],

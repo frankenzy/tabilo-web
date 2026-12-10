@@ -3,7 +3,7 @@
 import { useAuthStore } from '@/stores/auth.store';
 import { useRealtimeStore } from '@/stores/realtime.store';
 
-/** Identifiant de l'établissement courant. Les pages sous /app sont rendues après AuthGuard : il existe. */
+/** Les pages sous /app sont rendues après AuthGuard : l'établissement courant existe. */
 export function useEstablishmentId(): string {
   const id = useAuthStore((state) => state.establishmentId);
   if (!id) throw new Error('Aucun établissement sélectionné');

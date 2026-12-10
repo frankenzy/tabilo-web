@@ -42,7 +42,6 @@ export function SettledReceipts({ token }: { token: string }) {
   );
 }
 
-/** « Mes reçus » : chaque reçu de la session, touchable pour l'ouvrir. */
 function ReceiptList({ token, receipts, onClose }: { token: string; receipts: OrderReceipt[]; onClose: () => void }) {
   const [selected, setSelected] = useState<OrderReceipt | null>(null);
   return (

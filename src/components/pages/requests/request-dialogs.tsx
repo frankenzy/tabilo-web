@@ -39,7 +39,6 @@ function PersonDialog({ kind, request, onClose }: { kind: 'assign' | 'transfer';
   const [assigneeId, setAssigneeId] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
-  // Une première affectation n'exige pas de motif ; une réaffectation ou un transfert, si.
   const reasonRequired = request.status !== 'pending';
   const candidates = (staff.data ?? []).filter((m) => m.canHandleRequests && m.status === 'active' && m.id !== request.assignee?.id);
 

@@ -1,9 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
-/**
- * Parcours métier complet, dans de vrais navigateurs :
- * gérant (bureau), client (mobile), serveur (mobile puis tablette).
- */
 const stamp = Date.now();
 const OWNER = { email: `gerant-${stamp}@example.test`, password: 'Motdepasse-gerant-1' };
 const WAITER = { email: `serveur-${stamp}@example.test`, initial: 'Initial-serveur-1', password: 'Motdepasse-serveur-2' };
@@ -19,7 +15,6 @@ let qrUrl: string;
 async function newPage(browser: Browser, viewport = { width: 1366, height: 900 }): Promise<Page> {
   const context = await browser.newContext({ viewport, locale: 'fr-FR' });
   const page = await context.newPage();
-  // Toute erreur JavaScript non gérée fait échouer le test.
   page.on('pageerror', (error) => {
     throw error;
   });
@@ -174,13 +169,11 @@ test('le client scanne le QR et envoie une demande', async () => {
   await expect(tracking.getByText('s’en occupe')).toHaveCount(0);
   await expect(guest.getByRole('button', { name: /De l'eau.*Déjà demandé/ })).toBeDisabled();
 
-  // Un rechargement conserve la session et le suivi.
   await guest.reload();
   await expect(guest.getByRole('region', { name: 'Vos demandes en cours' }).getByText('L’équipe est prévenue')).toBeVisible();
 });
 
 test('le serveur reçoit la demande en temps réel et la traite ; le client suit chaque étape', async () => {
-  // Reçue sans rechargement de page.
   const card = waiter.getByRole('article', { name: /Table 12, De l'eau/ });
   await expect(card).toBeVisible();
   await expect(card.getByText('× 2')).toBeVisible();
@@ -246,7 +239,6 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
   await owner.getByLabel('Statut').selectOption({ label: 'Annulée' });
   await expect(owner.getByText('Aucune demande ne correspond à ces filtres.')).toBeVisible();
   await owner.getByLabel('Statut').selectOption({ label: 'Résolue' });
-  // Toute la ligne ouvre le détail (tableaux refaits) : plus de bouton dans la cellule.
   await owner.getByRole('row', { name: /De l'eau.*Résolue/ }).first().click();
   for (const step of ['Demande créée', 'Affectée', 'Acceptée', 'Traitement commencé', 'Résolue']) {
     await expect(owner.getByRole('listitem').filter({ hasText: step }).first()).toBeVisible();
@@ -285,7 +277,6 @@ test('le gérant configure types de demande et règles d’escalade', async () =
   await owner.getByRole('button', { name: 'Ajouter', exact: true }).last().click();
   await expect(owner.getByText('Addition lente')).toBeVisible();
 
-  // Le nouveau type est proposé au client après actualisation.
   await guest.reload();
   await expect(guest.getByRole('button', { name: 'Un café' })).toBeVisible();
 });

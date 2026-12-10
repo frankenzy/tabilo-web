@@ -105,7 +105,6 @@ export function SurpriseSheet({
   );
 }
 
-/** La vague : un chemin ondulé, un nœud par commande ou cadeau, défilée jusqu'au plus récent. */
 function Wave({ nodes }: { nodes: WaveNode[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const width = Math.max(nodes.length * STEP, 1);
@@ -163,7 +162,6 @@ function WaveDot({ node }: { node: WaveNode }) {
     return <span className="block size-6 rounded-full border-2 border-dashed border-brand/50 bg-surface" />;
   }
   if (node.kind === 'next') {
-    // Le prochain cadeau, emballé, à sa place ; « ? » : on ne sait pas ce qu'il contient.
     return (
       <span className="relative grid size-12 place-items-center rounded-2xl border-2 border-dashed border-brand/70 bg-brand-soft text-brand-strong ring-[3px] ring-surface">
         <Gift className="size-6" strokeWidth={1.9} />
@@ -190,7 +188,6 @@ function WaveDot({ node }: { node: WaveNode }) {
   );
 }
 
-/** Illustration de cadeau du bandeau (dessin, pas une icône). */
 function GiftArt({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={cn('pointer-events-none', className)} aria-hidden>

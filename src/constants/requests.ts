@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 import type { RequestStatus } from '@/contracts';
 
-/** Icônes des types de demande. Les clés sont celles acceptées par l'API. */
+/** Les clés sont celles acceptées par l'API. */
 export const REQUEST_ICONS: Record<string, LucideIcon> = {
   bell: Bell,
   droplet: Droplet,

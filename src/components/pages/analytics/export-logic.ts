@@ -22,7 +22,6 @@ export function presetRange(preset: Exclude<ExportPreset, 'custom'>, now: Date):
     return { from: iso(yesterday), to: iso(yesterday) };
   }
   if (preset === 'week') {
-    // Semaine du lundi au jour même.
     const monday = new Date(day);
     monday.setDate(day.getDate() - ((day.getDay() + 6) % 7));
     return { from: iso(monday), to: iso(day) };

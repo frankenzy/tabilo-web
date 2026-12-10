@@ -10,7 +10,6 @@ import { useAuthStore } from '@/stores/auth.store';
 const ACCOUNT_PATH = '/app/compte';
 
 /**
- * Protège l'espace personnel côté interface : sans session, retour à la connexion.
  * La protection réelle des données est faite par l'API (jeton, périmètre, permissions).
  */
 export function AuthGuard({ children }: { children: ReactNode }) {

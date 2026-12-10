@@ -134,7 +134,6 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
   );
 });
 
-/** Sélecteur compact pour les barres de filtres : libellé accessible, non affiché. */
 export function FilterSelect({ label, className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
   return (
     <select aria-label={label} className={cn(CONTROL, 'h-9 w-auto pr-8 text-[13px]', className)} {...props}>
@@ -168,7 +167,6 @@ const BADGE_TONES: Record<BadgeTone, string> = {
   brand: 'bg-brand-soft text-brand-strong',
 };
 
-/** Interrupteur façon iOS : la pastille glisse avec un léger rebond. */
 export function Switch({
   checked, onChange, disabled, label,
 }: { checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean; label: string }) {
@@ -278,7 +276,6 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
   );
 }
 
-/** Indicateur d'activité façon iOS : 8 rayons qui s'estompent tour à tour. */
 export function ActivityIndicator({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={cn('size-5 text-ink-3', className)} aria-hidden>
@@ -370,7 +367,6 @@ interface TabsProps<T extends string> {
 }
 
 /**
- * Fond d'un contrôle segmenté qui glisse jusqu'au segment actif (mouvement façon iOS).
  * Le conteneur doit être `relative` ; chaque segment est enregistré avec `register(valeur)`.
  */
 export function useSlidingIndicator<T extends string | number>(value: T) {

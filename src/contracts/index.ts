@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 /**
- * Contrats échangés avec l'API TABILO (voir /docs côté API pour la référence OpenAPI).
  * Le frontend ne dépend d'aucun type interne du backend : ces définitions lui appartiennent.
  * Les réponses du parcours client, qui arrivent d'un réseau non maîtrisé, sont validées par Zod.
  */

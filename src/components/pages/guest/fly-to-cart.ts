@@ -25,7 +25,6 @@ function bump(): void {
   window.dispatchEvent(new Event(CART_BUMP));
 }
 
-/** Point d'arrivée : l'élément donné, sinon l'icône de la barre « Voir la commande », sinon le bas de l'écran. */
 function targetPoint(to?: Element | null): { x: number; y: number } {
   const target = to ?? document.querySelector(`[${CART_TARGET_ATTR}]`);
   if (target) {
@@ -67,7 +66,7 @@ export function flyToCart(from: DOMRect | null, imageSrc: string | null, to?: El
       const end = targetPoint(to);
       const dx = end.x - start.x;
       const dy = end.y - start.y;
-      const lift = Math.min(160, Math.abs(dy) * 0.35 + 60); // trajectoire en arc, comme un objet lancé
+      const lift = Math.min(160, Math.abs(dy) * 0.35 + 60);
       const animation = ghost.animate(
         [
           { transform: 'translate(0, 0) scale(1)', opacity: 1 },

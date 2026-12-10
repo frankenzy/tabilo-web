@@ -6,7 +6,7 @@ import {
 import { z } from 'zod';
 import { httpGuest } from '@/services/http';
 
-/** Appels du parcours client. Chaque réponse est validée : un schéma inattendu est une erreur, pas un affichage faux. */
+/** Chaque réponse est validée : un schéma inattendu est une erreur, pas un affichage faux. */
 
 const SESSION_HEADER = 'x-table-session';
 const headers = (token: string) => ({ [SESSION_HEADER]: token });

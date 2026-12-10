@@ -34,7 +34,6 @@ const nextConfig: NextConfig = {
   // Développement : le badge « N » de Next.js recouvrait les boutons du bas de l'écran client (fiche d'un plat).
   // Les erreurs restent affichées en surimpression.
   devIndicators: false,
-  // Développement : autorise l'ouverture des pages depuis 127.0.0.1 ou un appareil du réseau local.
   allowedDevOrigins: ['127.0.0.1', '192.168.*.*', '10.*.*.*', '172.*.*.*'],
   // Sortie autonome pour l'image Docker uniquement ; `next start` sert le build en local.
   output: process.env.BUILD_STANDALONE === '1' ? 'standalone' : undefined,

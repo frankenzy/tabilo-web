@@ -22,10 +22,6 @@ export type GuestSessionState =
   | { phase: 'left' }
   | { phase: 'error'; kind: 'invalid' | 'busy' | 'network' | 'suspended'; message: string };
 
-/**
- * Ouvre (ou retrouve) la session de table à partir du code du QR.
- * Un jeton mémorisé encore valide est réutilisé ; sinon une nouvelle session est demandée.
- */
 export function useGuestSession(code: string) {
   const [state, setState] = useState<GuestSessionState>({ phase: 'loading' });
 
@@ -75,7 +71,6 @@ export function useGuestSession(code: string) {
   // « Réessayer » et « Rouvrir une session » repartent d'une vraie requête.
   const retry = useCallback(() => start(true), [start]);
 
-  /** La session a été fermée ou a expiré : on oublie le jeton. */
   const markClosed = useCallback(() => {
     storeToken(code, null);
     setState({ phase: 'closed' });
@@ -97,7 +92,6 @@ export function useGuestSession(code: string) {
     setState({ phase: 'left' });
   }, [code]);
 
-  /** Relit le contexte (carte, commande ouverte ou non) sans rouvrir de session. */
   const refresh = useCallback(async () => {
     if (state.phase !== 'ready') return;
     try {

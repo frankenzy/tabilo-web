@@ -124,7 +124,6 @@ export function nextStep(request: ServiceRequest, separateKitchen: boolean, view
   }
 }
 
-/** Image d'un plat : sa photo, sinon l'image de sa rubrique (photo ou pictogramme). */
 export interface DishImage {
   imageId: string | null;
   icon: string;
@@ -169,7 +168,6 @@ export function hasFilters(filters: OrderFilters): boolean {
   return filters.query.trim() !== '' || filters.status !== 'all' || filters.areaId !== 'all' || filters.who !== 'all';
 }
 
-/** Recherche sur la table, les plats et la note ; zone et « qui » se combinent avec elle. */
 export function filterOrders<T extends Pick<ServiceRequest, 'table' | 'area' | 'items' | 'note' | 'assignee'>>(
   requests: T[],
   filters: OrderFilters,

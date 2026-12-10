@@ -17,12 +17,10 @@ import { toast } from '@/stores/toast.store';
 import { useCan } from '@/stores/auth.store';
 import { formatDuration } from '@/utils/time';
 
-/** « 14:32 » : l'heure, information principale de la colonne « Créée ». */
 function formatTime(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date(iso));
 }
 
-/** « jeu. 13 nov. » : le jour, en dessous, plus discret. */
 function formatDay(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone }).format(new Date(iso));
 }

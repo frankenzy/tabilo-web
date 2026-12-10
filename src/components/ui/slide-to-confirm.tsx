@@ -26,7 +26,6 @@ const TRACK: Record<SlideTone, string> = {
   bar: 'bg-white/[0.12]',
 };
 const FILL: Record<SlideTone, string> = { ink: 'bg-done/90', done: 'bg-white/25', ready: 'bg-white/25', bar: 'bg-done/90' };
-/** Barre désactivée : grisée sur fond clair, à peine visible sur la barre sombre. */
 const DISABLED = (tone: SlideTone) => (tone === 'bar' ? { track: 'bg-white/[0.06]', text: 'text-white/40' } : { track: 'bg-line', text: 'text-ink-3' });
 
 const SIZE = {

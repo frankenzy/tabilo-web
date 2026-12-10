@@ -28,7 +28,7 @@ export function onAccessTokenChange(listener: (token: string | null) => void): (
 let inflight: Promise<boolean> | null = null;
 
 /**
- * Rafraîchit le jeton d'accès. « Single-flight » : dix requêtes en 401 au même instant
+ * « Single-flight » : dix requêtes en 401 au même instant
  * ne déclenchent qu'un seul appel — indispensable puisque le refresh token tourne à chaque usage.
  */
 export function refreshAccessToken(): Promise<boolean> {

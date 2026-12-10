@@ -13,7 +13,6 @@ export function loyaltyStatus(card: LoyaltyCard | null | undefined): LoyaltyStat
   return card.stamps >= card.stampsRequired ? 'ready' : 'progress';
 }
 
-/** La pastille de l'icône : récompense prête, en attente du serveur, ou cadeau à déballer. */
 export function loyaltyNeedsAttention(status: LoyaltyStatus): boolean {
   return status === 'ready' || status === 'pending' || status === 'wrapped';
 }
@@ -83,7 +82,6 @@ export function unwrapProgress(dx: number, travel: number): number {
   return Math.min(1, Math.max(0, dx / travel));
 }
 
-/** Seuil à partir duquel le cadeau s'ouvre. */
 export const UNWRAP_AT = 0.7;
 
 /** Ordre d'affichage des cadeaux : les emballés d'abord (R8). */

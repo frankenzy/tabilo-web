@@ -76,7 +76,6 @@ function useMenu() {
   });
 }
 
-/** Déplace l'élément d'index `from` d'un cran vers le haut (-1) ou le bas (+1). */
 function moved<T>(list: T[], from: number, step: -1 | 1): T[] {
   const to = from + step;
   if (to < 0 || to >= list.length) return list;
@@ -107,7 +106,6 @@ export function MenuPage() {
     bundle?: boolean;
   } | null>(null);
   const [archivingItem, setArchivingItem] = useState<MenuItem | null>(null);
-  // Recherche et filtre propres à chaque rubrique.
   const [itemFilters, setItemFilters] = useState<Record<string, ItemFilter>>(
     {},
   );
@@ -272,7 +270,6 @@ export function MenuPage() {
                   }));
                 return (
                   <>
-                    {/* En-tête isolé de la rubrique, sur une seule ligne : identité à gauche, outils et actions à droite. */}
                     <header className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-line bg-sunken/60 px-4 py-3">
                       <h2 className="flex min-w-[6rem] flex-1 items-center gap-2.5 text-[15px] font-semibold text-ink">
                         <CategoryImage
@@ -293,7 +290,6 @@ export function MenuPage() {
                         </span>
                       </h2>
                       <div className="flex w-full flex-wrap items-center justify-start gap-1 sm:w-auto sm:justify-end">
-                        {/* Groupe outils : ajout, recherche, filtre (toujours ensemble). */}
                         <div className="flex items-center gap-1">
                           {canManage && (
                             <AddItemButton
@@ -328,7 +324,6 @@ export function MenuPage() {
                               Formule
                             </button>
                           )}
-                          {/* Recherche : une loupe qui s'ouvre en champ au clic, et reste ouverte tant qu'elle contient un texte. */}
                           <label className="relative">
                             <span className="sr-only">
                               Rechercher dans {category.name}
@@ -392,7 +387,6 @@ export function MenuPage() {
                           </label>
                         </div>
                         {canManage && (
-                          // Groupe actions de la rubrique : passe à la ligne d'un bloc sur téléphone.
                           <div className="flex items-center gap-1">
                             <span
                               className="mx-0.5 hidden h-6 w-px bg-line sm:block"
@@ -579,10 +573,6 @@ function MoveButtons({
   );
 }
 
-/**
- * « Ajouter un article » : bouton rouge bien visible en haut de chaque rubrique.
- * Au survol il se soulève et le « + » pivote ; à l'appui il s'enfonce (mouvements façon Apple).
- */
 function AddItemButton({ onClick }: { onClick: () => void }) {
   return (
     <button

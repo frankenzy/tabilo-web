@@ -124,11 +124,9 @@ test('CA-001-01, 03, 05, 07, 27 — le gérant construit sa carte', async () => 
   await expect(owner.getByRole('img', { name: 'Garba' })).toBeVisible();
   await expect.poll(() => owner.getByRole('img', { name: 'Garba' }).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
-  // Plats passe avant Boissons.
   await owner.getByRole('button', { name: 'Monter la rubrique Plats' }).click();
   await expect(owner.getByRole('heading', { level: 2 }).first()).toContainText('Plats');
 
-  // Rupture d'Alloco.
   const alloco = owner.locator('li').filter({ hasText: 'Alloco' }).getByLabel('Disponible');
   await alloco.click();
   await expect(alloco).not.toBeChecked();
@@ -205,7 +203,6 @@ test('CA-001-12, 05, 14 et CA-002-01 à 09, 12, 13 — le client choisit par l�
   await guest.waitForTimeout(300);
   await shot(guest, '02-carte-client', false);
 
-  // La commande survit à un rechargement.
   await guest.reload();
   await guest.getByRole('button', { name: /Voir la commande/ }).click();
   const screen = guest.getByRole('dialog', { name: 'Votre commande' });

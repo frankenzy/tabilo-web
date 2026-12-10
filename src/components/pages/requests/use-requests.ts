@@ -67,7 +67,7 @@ const SUCCESS: Partial<Record<RequestAction, string>> = {
 };
 
 /**
- * Exécute une transition. L'interface n'anticipe jamais le résultat : la liste n'est mise à jour
+ * L'interface n'anticipe jamais le résultat : la liste n'est mise à jour
  * qu'avec la réponse du serveur. En cas de refus (quelqu'un a été plus rapide), on recharge.
  */
 export function useRequestAction() {

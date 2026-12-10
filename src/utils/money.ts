@@ -15,7 +15,6 @@ function formatter(currency: string): Intl.NumberFormat {
   return format;
 }
 
-/** Nombre de décimales d'une devise (0 pour XOF, 2 pour EUR). */
 export function currencyDigits(currency: string): number {
   return formatter(currency).resolvedOptions().maximumFractionDigits ?? 2;
 }

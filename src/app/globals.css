@@ -117,7 +117,6 @@
   10%, 20%, 30% { transform: rotate(14deg); }
 }
 
-/* Panneau de présentation des écrans de connexion : entrée, flottement, vagues, halo, notification. */
 @keyframes showcase-enter {
   from { opacity: 0; transform: translate(40px, 60px); }
   to { opacity: 1; transform: none; }
@@ -189,7 +188,6 @@
   100% { transform: scale(1); }
 }
 
-/* Barre de proportion qui se remplit (tableaux du rapport). */
 @keyframes grow {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -212,7 +210,6 @@
   50% { box-shadow: 0 0 0 8px rgb(23 178 106 / 0); }
 }
 
-/* Indicateur d'activité façon iOS : 8 rayons qui s'estompent tour à tour. */
 @keyframes spoke {
   from { opacity: 1; }
   to { opacity: 0.15; }

@@ -56,7 +56,6 @@ function draw(doc: Doc, receipt: OrderReceipt, logoPng: string | null): number {
   const money = (minor: number) => pdfText(formatMoney(minor, receipt.currency));
   let y = MARGIN;
 
-  // En-tête : logo et nom à gauche, « Reçu » et le numéro à droite.
   let left = MARGIN;
   if (logoPng) {
     doc.addImage(logoPng, 'PNG', MARGIN, y, 11, 11);
@@ -80,7 +79,6 @@ function draw(doc: Doc, receipt: OrderReceipt, logoPng: string | null): number {
   }
   y += 2;
 
-  // Table, Date, Servi par.
   doc.setFontSize(9);
   for (const [label, value] of receiptRows(receipt)) {
     doc.setTextColor(90).text(label, MARGIN, y);
@@ -91,7 +89,6 @@ function draw(doc: Doc, receipt: OrderReceipt, logoPng: string | null): number {
   }
   y += 1.5;
 
-  // Lignes : quantité, nom, détails, prix.
   for (const line of receipt.lines) {
     const price = pdfText(linePrice(line, receipt.currency));
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(0);
@@ -113,7 +110,6 @@ function draw(doc: Doc, receipt: OrderReceipt, logoPng: string | null): number {
     y += 1.2;
   }
 
-  // Montant réglé, en grand.
   y += 1;
   doc.setDrawColor(0).setLineWidth(0.3).line(MARGIN, y, WIDTH - MARGIN, y);
   y += 6;
@@ -121,7 +117,6 @@ function draw(doc: Doc, receipt: OrderReceipt, logoPng: string | null): number {
   doc.setFont('helvetica', 'bold').setFontSize(14).setTextColor(0).text(money(receipt.amountMinor), WIDTH - MARGIN, y, { align: 'right' });
   y += 9;
 
-  // Pied.
   doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(60);
   const thanks = doc.splitTextToSize(pdfText(footerThanks(receipt)), INNER) as string[];
   doc.text(thanks, WIDTH / 2, y, { align: 'center' });

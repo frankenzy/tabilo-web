@@ -13,7 +13,7 @@ function safeNext(value: string | null): string {
   return value && value.startsWith('/app') ? value : '/app';
 }
 
-/** Formulaire de connexion de la page d'accueil (/login y renvoie). À envelopper dans <Suspense>. */
+/** À envelopper dans <Suspense>. */
 export function LoginForm({ autoFocus = true }: { autoFocus?: boolean }) {
   const router = useRouter();
   const next = safeNext(useSearchParams().get('next'));

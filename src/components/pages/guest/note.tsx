@@ -223,7 +223,6 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, 
                   aria-label={`Commande ${served ? 'servie' : 'annulée'} à ${formatTime(request.createdAt)}, ${dishes} plat${dishes > 1 ? 's' : ''}, ${quantity} article${quantity > 1 ? 's' : ''}${request.totalMinor !== null ? `, ${formatMoney(request.totalMinor, currency)}` : ''}`}
                   className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1 py-2.5 text-left transition-colors duration-200 active:bg-sunken"
                 >
-                  {/* 1. Photo du premier plat, coche (servie) ou croix (annulée). */}
                   <span className={cn('relative shrink-0', !served && 'opacity-55')}>
                     <ItemPhoto item={photo ?? { name: first?.name ?? '?', imageId: null }} className="size-12 rounded-xl text-sm" />
                     <span
@@ -233,7 +232,6 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, 
                       {served ? <Check className="size-3" strokeWidth={3} /> : <X className="size-3" strokeWidth={3} />}
                     </span>
                   </span>
-                  {/* 2. Nombre de plats, l'heure dessous. */}
                   <span className="min-w-0 flex-1">
                     <span className={cn('block truncate text-[15px] font-semibold', served ? 'text-ink' : 'text-ink-3')}>
                       {dishes} plat{dishes > 1 ? 's' : ''}
@@ -244,7 +242,6 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, 
                       {served && request.paidAt && <PaidPill receipt={receiptForOrder(receipts, request.id)} onOpen={setOpenReceipt} />}
                     </span>
                   </span>
-                  {/* 3. Quantité, 4. prix. */}
                   <span className="tabular shrink-0 text-[14px] text-ink-2">
                     <span className="text-ink-3">×</span>
                     {quantity}

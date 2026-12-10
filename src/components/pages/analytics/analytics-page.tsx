@@ -111,7 +111,6 @@ function ReportView({ report }: { report: Report }) {
   const { totals } = report;
   const handled = totals.resolved + totals.cancelled;
   const lateShare = totals.total > 0 ? Math.round((totals.late / totals.total) * 100) : 0;
-  // Colonne « Montant » seulement s'il y a eu des commandes servies.
   const amountCurrency = report.sales.orders > 0 ? report.sales.currency : null;
   const [requestsKind, setRequestsKind] = useChartKind('rapport-demandes');
   const series = report.series.map((point) => ({
@@ -248,7 +247,6 @@ function BreakdownTable({ title, heading, rows, empty, currency }: { title: stri
               <TRow key={row.id} index={index}>
                 <Td header>
                   <span className="font-medium text-ink">{row.label}</span>
-                  {/* Barre de proportion : se remplit à l'apparition. */}
                   <span className="mt-1.5 block h-1.5 rounded-full bg-sunken" aria-hidden>
                     <span className="block h-1.5 origin-left animate-grow rounded-full bg-ink" style={{ width: `${(row.total / max) * 100}%` }} />
                   </span>

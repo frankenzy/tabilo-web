@@ -27,7 +27,6 @@ export const API_BASE = `${API_URL}/api/v1`;
  */
 export const REALTIME_URL = (process.env.NEXT_PUBLIC_REALTIME_URL ?? '').replace(/\/$/, '') || API_URL;
 
-/** Erreur normalisée : tout appelant reçoit un message lisible et un code stable. */
 export class HttpError extends Error {
   constructor(
     readonly status: number,
@@ -39,7 +38,6 @@ export class HttpError extends Error {
     this.name = 'HttpError';
   }
 
-  /** Erreur réseau : serveur injoignable, coupure, délai dépassé. */
   get isNetwork(): boolean {
     return this.status === 0;
   }

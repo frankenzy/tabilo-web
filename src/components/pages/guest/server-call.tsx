@@ -248,7 +248,6 @@ export function ServerCallCard({ request, token, marker, tableLabel }: { request
   };
 
   if (isCall) {
-    // Maquette « Client 2 » : grande carte sombre, ondes autour du serveur qui marche, durée, repère de la table.
     return (
       <article
         role="status"

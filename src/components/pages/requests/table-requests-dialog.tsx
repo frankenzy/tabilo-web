@@ -26,7 +26,6 @@ import { formatClock, formatTime, secondsSince } from '@/utils/time';
 
 interface Props {
   table: { id: string; label: string; seats: number };
-  /** Zone de la table, rappelée sous le titre. */
   areaName?: string;
   /** Spec 006, R2 : occupée (session ouverte ou demande en cours) ou libre. */
   status: TableStatus;
@@ -35,7 +34,6 @@ interface Props {
   /** Spec 026, R4 : régler la table (droit `requests.handle`). */
   canSettle?: boolean;
   onClose: () => void;
-  /** Rendu d'une demande (carte avec ses actions), fourni par la page appelante. */
   children: (request: ServiceRequest) => ReactNode;
   /** Spec 020, R6 : configuration de la table, en retrait (selon les droits ; absent = pas de bouton). */
   onQr?: () => void;

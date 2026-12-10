@@ -246,7 +246,6 @@ function MemberStatus({ member }: { member: StaffMember }) {
   );
 }
 
-/** Fiche d'un employé : informations, puis ses actions regroupées (modifier, mot de passe, désactiver). */
 function MemberDialog({ member, onDialog, onClose }: { member: StaffMember; onDialog: (dialog: TeamDialog) => void; onClose: () => void }) {
   const timezone = useTimezone();
   const me = useAuthStore((state) => state.me);
@@ -543,7 +542,6 @@ function Roles({ onDialog }: { onDialog: (dialog: TeamDialog) => void }) {
   );
 }
 
-/** Fenêtre d'un rôle : ses permissions, puis ses actions (modifier, supprimer) s'il n'est pas un rôle système. */
 function RoleDetailDialog({ role, onDialog, onClose }: { role: Role; onDialog: (dialog: TeamDialog) => void; onClose: () => void }) {
   const establishmentId = useEstablishmentId();
   const canManage = useCan('roles.manage');

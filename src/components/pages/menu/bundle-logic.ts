@@ -8,7 +8,6 @@ export interface BundleGroupDraft {
 export const MAX_GROUPS = 4;
 export const MAX_CHOICES = 12;
 
-/** Erreur à afficher, ou null si les rubriques sont valides (1 à 4, un nom, 1 à 12 plats chacune). */
 export function bundleGroupsError(groups: BundleGroupDraft[]): string | null {
   if (groups.length === 0 || groups.length > MAX_GROUPS) return 'Une formule a de 1 à 4 rubriques.';
   const unnamed = groups.find((group) => !group.name.trim());

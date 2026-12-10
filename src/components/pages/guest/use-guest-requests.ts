@@ -13,7 +13,6 @@ import { HttpError, REALTIME_URL } from '@/services/http';
 export const guestRequestsKey = (token: string) => ['guest', token, 'requests'];
 
 /**
- * Suivi des demandes de la table.
  * Le temps réel accélère l'affichage ; la vérité vient toujours du serveur :
  * resynchronisation HTTP à chaque (re)connexion, puis interrogation régulière
  * (toutes les 5 s si le temps réel est coupé).

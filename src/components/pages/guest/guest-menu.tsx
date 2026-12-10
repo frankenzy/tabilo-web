@@ -51,7 +51,6 @@ export function ItemPhoto({ item, className, dimmed }: { item: Pick<MenuItem, 'n
   );
 }
 
-/** Pastille « − n + » de la référence. */
 function Stepper({ name, quantity, onChange, size = 'md' }: { name: string; quantity: number; onChange: (q: number) => void; size?: 'md' | 'lg' }) {
   const button = size === 'lg' ? 'size-11' : 'size-9';
   return (
@@ -81,7 +80,6 @@ interface MenuViewProps {
   onQuantity: (itemId: string, quantity: number) => void;
   /** Bouton toujours visible à droite de la recherche (le bouton « Serveur », spec 005, R9). */
   action?: ReactNode;
-  /** Contenu placé sous l'en-tête fixe, avant la carte (suivi des commandes en cours). */
   banner?: ReactNode;
   /** Tuile placée en tête de la rangée des rubriques (tuile spéciale « Eau », spec 005). */
   leadingTile?: ReactNode;
@@ -109,7 +107,6 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
   const [opened, setOpened] = useState<MenuItem | null>(null);
   const sections = useRef(new Map<string, HTMLElement>());
   const chips = useRef(new Map<string, HTMLButtonElement>());
-  // Rangée des rubriques : savoir s'il reste des tuiles à gauche ou à droite (fondus, flèches).
   const row = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
   const measureRow = () => {
@@ -127,7 +124,6 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
     observer.observe(el);
     Array.from(el.children).forEach((child) => observer.observe(child));
     const frame = requestAnimationFrame(measureRow);
-    // Molette verticale de la souris → défilement horizontal de la rangée, sans faire défiler la page.
     const onWheel = (event: WheelEvent) => {
       if (el.scrollWidth <= el.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       const atStart = el.scrollLeft <= 0 && event.deltaY < 0;
@@ -215,7 +211,6 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
           {action}
         </div>
         <nav aria-label="Rubriques de la carte" className="flex items-stretch">
-          {/* Rangée défilante, prête pour beaucoup de rubriques : fondus sur les bords, molette, arrêt net sur une tuile, flèches au survol. */}
           <div className="group/row relative min-w-0 flex-1">
             <div
               ref={row}
@@ -606,7 +601,6 @@ function ItemSheet({
             ref={sheet}
             className="flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-pop transition-[background-color] duration-700 ease-apple sm:max-h-[88dvh] sm:rounded-[28px] lg:h-[min(560px,86dvh)] lg:flex-row"
             style={{
-              // Teinte très douce : 8 % de la couleur de la photo dans le fond de la fiche.
               backgroundColor: tint ? `color-mix(in srgb, ${tint} 8%, var(--color-surface))` : undefined,
               transform: `translateY(${offset}px)`,
               transition: drag ? 'none' : 'transform 380ms var(--ease-spring)',
@@ -646,7 +640,6 @@ function ItemSheet({
                 <X className="size-5" aria-hidden />
               </DialogPrimitive.Close>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onScroll={(event) => !calm && setScroll(event.currentTarget.scrollTop)}>
-                {/* Photo : zone de saisie du geste « tirer pour fermer ». */}
                 <div
                   ref={photo}
                   className="relative touch-none overflow-hidden select-none lg:hidden"
@@ -684,7 +677,6 @@ function ItemSheet({
 
                 <div
                   className="relative px-5 pt-4 pb-6 lg:pt-6 lg:pr-14"
-                  // Dégradé : la couleur de la photo se prolonge sous le titre, puis s'efface.
                   style={{ background: tint ? `linear-gradient(to bottom, color-mix(in srgb, ${tint} 16%, var(--color-surface)), transparent 70%)` : undefined }}
                 >
                   <div className="flex items-baseline justify-between gap-3">
@@ -980,9 +972,7 @@ interface CartBarProps {
   token: string;
   context: GuestContext;
   cart: Cart;
-  /** Précisions choisies (pastilles et texte libre), comptées sur le panneau « attention ». */
   precisionCount: number;
-  /** Ouvre la feuille « Votre commande ». */
   onOpen: () => void;
   onAdd: (itemId: string) => void;
   /** Spec 021, R2 : envoi partagé avec la feuille (useSendOrder). */
@@ -1039,7 +1029,6 @@ export function CartBar({ token, context, cart, precisionCount, onOpen, onAdd, s
               {error}
             </p>
           )}
-          {/* Premier étage : vignettes, précisions, total — tout ouvre la feuille. */}
           <div className="flex h-12 items-center gap-1.5 pr-1 pl-1">
             <button type="button" onClick={onOpen} tabIndex={-1} aria-hidden className="relative flex shrink-0 items-center" {...{ [CART_TARGET_ATTR]: '' }}>
               {shown.map((line, index) => (
@@ -1716,7 +1705,6 @@ export function GuestOrderLines({ items, totalMinor, currency, menu }: { items: 
             scrollable
               ? {
                 maxHeight: ORDER_ROW_PX * 2,
-                // Fondu du bas tant qu'il reste des plats à voir.
                 maskImage: atEnd ? undefined : 'linear-gradient(to bottom, #000 calc(100% - 22px), transparent)',
                 WebkitMaskImage: atEnd ? undefined : 'linear-gradient(to bottom, #000 calc(100% - 22px), transparent)',
               }

@@ -4,15 +4,6 @@ import { ChevronRight } from 'lucide-react';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-/**
- * Tableaux de l'espace pro, façon Apple :
- * - en-tête sur fond doux, libellés courts en petites capitales, collé en haut au défilement ;
- * - colonnes bien distinctes (séparateurs fins), une ligne sur deux légèrement teintée ;
- * - chiffres alignés à droite en chiffres tabulaires ;
- * - lignes cliquables : survol, focus clavier (Entrée), chevron qui glisse, ouverture d'une fenêtre ;
- * - apparition des lignes en cascade.
- */
-
 type Align = 'left' | 'right' | 'center';
 const ALIGN: Record<Align, string> = { left: 'text-left', right: 'text-right', center: 'text-center' };
 
@@ -56,7 +47,6 @@ export function TBody({ children }: { children: ReactNode }) {
   return <tbody className="[&>tr:nth-child(even)>*]:bg-paper/60 [&>tr:last-child>*]:border-b-0">{children}</tbody>;
 }
 
-/** Ligne de tableau ; cliquable si `onOpen` est fourni (souris, Entrée ou Espace). */
 export function TRow({ children, onOpen, index = 0, label }: { children: ReactNode; onOpen?: () => void; index?: number; label?: string }) {
   const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
     if (onOpen && (event.key === 'Enter' || event.key === ' ')) {
@@ -102,7 +92,6 @@ export function Td({
   );
 }
 
-/** Dernière colonne d'une ligne cliquable : chevron qui glisse au survol. */
 export function ChevronCell() {
   return (
     <td className="w-10 border-b border-line/70 pr-3 pl-0 text-right align-middle">
@@ -123,7 +112,6 @@ export function Avatar({ firstName, lastName, className }: { firstName: string; 
   );
 }
 
-/** Deux lignes dans une cellule : l'information principale, puis le détail en plus discret. */
 export function CellStack({ primary, secondary, className }: { primary: ReactNode; secondary?: ReactNode; className?: string }) {
   return (
     <span className={cn('flex min-w-0 flex-col', className)}>

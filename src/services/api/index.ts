@@ -5,7 +5,7 @@ import type {
 import { API_BASE, http, httpAuth } from '@/services/http';
 import { setAccessToken } from '@/services/auth/auth-token';
 
-/** Appels de l'espace personnel. Un fichier, une fonction par opération : les composants n'appellent jamais axios. */
+/** Un fichier, une fonction par opération : les composants n'appellent jamais axios. */
 
 type Tokens = { accessToken: string; expiresIn: number };
 const est = (id: string) => `/establishments/${id}`;

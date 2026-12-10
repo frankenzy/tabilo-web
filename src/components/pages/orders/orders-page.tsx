@@ -220,7 +220,6 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
         <span className="min-w-0 flex-1">
           <span className={cn('inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] leading-tight font-semibold whitespace-nowrap sm:gap-1.5 sm:px-2.5 sm:text-[12px]', PILL_STYLE[tone])}>
             <span className={cn('size-1.5 shrink-0 rounded-full', DOT_STYLE[tone])} aria-hidden />
-            {/* Sur téléphone, la carte est étroite : libellé court. */}
             <span className="sm:hidden">{STATUS_PILL_SHORT[column]}</span>
             <span className="hidden sm:inline">{STATUS_PILL[column]}</span>
           </span>
@@ -514,7 +513,6 @@ function NoMatch({ onClear }: { onClear: () => void }) {
   );
 }
 
-/** Bouton-icône de choix d'affichage (« En cours », « Servies aujourd'hui »), avec pastille de compteur. */
 function ViewIcon({ active, onClick, label, icon: Icon, count }: { active: boolean; onClick: () => void; label: string; icon: LucideIcon; count?: number }) {
   return (
     <button
