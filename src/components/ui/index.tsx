@@ -9,8 +9,6 @@ import {
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toast.store';
 
-// ------------------------------------------------------------------ Button
-
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
@@ -56,8 +54,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     </button>
   );
 });
-
-// ------------------------------------------------------------------- Fields
 
 const CONTROL =
   'w-full rounded-lg bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-line placeholder:text-ink-3 ' +
@@ -160,8 +156,6 @@ export function Checkbox({ label, hint, className, ...props }: InputHTMLAttribut
   );
 }
 
-// -------------------------------------------------------------------- Badge
-
 type BadgeTone = 'neutral' | 'wait' | 'late' | 'progress' | 'done' | 'muted' | 'brand';
 
 const BADGE_TONES: Record<BadgeTone, string> = {
@@ -209,8 +203,6 @@ export function Badge({ tone = 'neutral', className, children }: { tone?: BadgeT
     </span>
   );
 }
-
-// ------------------------------------------------------------------- Dialog
 
 interface DialogProps {
   open: boolean;
@@ -286,8 +278,6 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
   );
 }
 
-// ------------------------------------------------------------------- States
-
 /** Indicateur d'activité façon iOS : 8 rayons qui s'estompent tour à tour. */
 export function ActivityIndicator({ className }: { className?: string }) {
   return (
@@ -351,8 +341,6 @@ export function FormError({ message }: { message?: string | null }) {
     </p>
   );
 }
-
-// -------------------------------------------------------------- Page layout
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
@@ -462,8 +450,6 @@ export function Pagination({ page, pageSize, total, onChange }: { page: number; 
     </nav>
   );
 }
-
-// ------------------------------------------------------------------- Toasts
 
 const TOAST_ICONS = {
   success: <CheckCircle2 className="size-4 text-done" aria-hidden />,

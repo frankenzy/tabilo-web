@@ -48,8 +48,6 @@ export function SettingsPage() {
   );
 }
 
-// ------------------------------------------------------------ établissement
-
 function EstablishmentSettings() {
   const establishmentId = useEstablishmentId();
   const queryClient = useQueryClient();
@@ -158,8 +156,6 @@ function currencyName(code: string): string {
     return code;
   }
 }
-
-// --------------------------------------------------------- types de demande
 
 function RequestTypesSettings() {
   const establishmentId = useEstablishmentId();
@@ -336,8 +332,6 @@ function RequestTypeDialog({ type, onClose, onSaved }: { type?: RequestType; onC
     </Dialog>
   );
 }
-
-// ------------------------------------------------------------------ escalade
 
 const TRIGGER_LABELS: Record<EscalationRule['trigger'], string> = {
   not_accepted: 'n’est pas prise en charge',

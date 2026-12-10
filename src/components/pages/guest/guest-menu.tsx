@@ -30,8 +30,6 @@ import { orderLocation } from './use-order-location';
 
 const NOTE_MAX = 280;
 
-// ------------------------------------------------------------------ photos
-
 /** Photo d'article, ou aplat avec l'initiale : la grille garde toujours la même géométrie (CA-002-03). */
 export function ItemPhoto({ item, className, dimmed }: { item: Pick<MenuItem, 'name' | 'imageId'>; className?: string; dimmed?: boolean }) {
   if (item.imageId) {
@@ -76,8 +74,6 @@ function Stepper({ name, quantity, onChange, size = 'md' }: { name: string; quan
     </div>
   );
 }
-
-// -------------------------------------------------------------------- carte
 
 interface MenuViewProps {
   context: GuestContext;
@@ -980,8 +976,6 @@ function QuantityThumbnails({ item, quantity, size = 'md' }: { item: Pick<MenuIt
   );
 }
 
-// ------------------------------------------------------- barre de commande
-
 interface CartBarProps {
   token: string;
   context: GuestContext;
@@ -1131,8 +1125,6 @@ export function CartBar({ token, context, cart, precisionCount, onOpen, onAdd, s
     </div>
   );
 }
-
-// ------------------------------------------------ écran « Votre commande »
 
 const ORDER_ERRORS = new Set(['MENU_ITEM_UNAVAILABLE', 'MENU_ITEM_NOT_FOUND', 'ORDERING_DISABLED']);
 
@@ -1667,8 +1659,6 @@ function Suggestions({ token, context, cart, onAdd }: { token: string; context: 
     </section>
   );
 }
-
-// ------------------------------------------------------------------ suivi
 
 /** Hauteur d'une ligne (vignette de 40 px + marges) : la liste en montre deux (spec 016, R3). */
 const ORDER_ROW_PX = 52;

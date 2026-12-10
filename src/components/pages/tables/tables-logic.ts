@@ -160,8 +160,6 @@ export const TONE_LEGEND: { tone: TableTone; label: string; swatch: string }[] =
   { tone: 'ready', label: URGENCY_LABEL.ready, swatch: 'bg-ready' },
 ];
 
-// ------------------------------------------------------------- spec 020 : fiche d'une table
-
 /** Spec 020, R1 : teinte du bandeau de la fiche, même code que la carte et le tableau de bord. */
 export const TONE_TINT: Record<TableTone, string> = {
   free: 'var(--color-ink-3)',

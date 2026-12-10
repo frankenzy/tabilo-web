@@ -44,8 +44,6 @@ export function stepOf(request: Pick<GuestRequest, 'status'>): number {
 export const LAST_STEP = 2;
 
 
-// ------------------------------------------------------------- spec 018 : commande servie
-
 /** Spec 018, R1 : durée du moment « Bon appétit » dans le suivi. */
 export const SERVED_SPOTLIGHT_MS = 60_000;
 
@@ -112,8 +110,6 @@ export function mergeIntoCart(cart: Record<string, number>, lines: { itemId: str
   for (const { itemId, quantity } of lines) next[itemId] = (next[itemId] ?? 0) + quantity;
   return next;
 }
-
-// ------------------------------------------------------------- spec 022 : précisions côté personnel
 
 export type Precision = (typeof PRECISIONS)[number];
 /** Spec 022, R3 et R3 bis : « À emporter » ressort en bleu, le piment en rouge, le reste en ambré. */

@@ -46,8 +46,6 @@ export interface Me {
   }[];
 }
 
-// ------------------------------------------------------------ abonnement (specs 034 à 037)
-
 export type PlanKey = 'essentiel' | 'pro' | 'premium';
 export type AccountState = 'trial' | 'active' | 'past_due' | 'suspended';
 export type PlanFeature = 'bundles' | 'promotions' | 'yearly_stats' | 'custom_roles' | 'options' | 'exports' | 'loyalty';
@@ -695,8 +693,6 @@ export interface Report {
   sales: SalesSummary;
 }
 
-// ------------------------------------------------------------------- carte
-
 /** Devises proposées (liste fermée côté API). */
 export const CURRENCIES = ['XOF', 'XAF', 'EUR', 'USD', 'MAD', 'GNF', 'NGN', 'GHS', 'CDF', 'TND', 'DZD', 'CAD', 'CHF', 'GBP'] as const;
 
@@ -761,8 +757,6 @@ export interface AuditEntry {
   metadata: Record<string, unknown> | null;
   createdAt: string;
 }
-
-// ------------------------------------------------------------ parcours client
 
 const guestTypeSchema = z.object({
   id: z.string(),
@@ -840,8 +834,6 @@ export const guestCreateResultSchema = z.object({ request: guestRequestSchema, d
 export type GuestContext = z.infer<typeof guestContextSchema>;
 export type GuestRequestType = z.infer<typeof guestTypeSchema>;
 export type GuestRequest = z.infer<typeof guestRequestSchema>;
-
-// ----------------------------------------------------------------- formulaires
 
 export const PASSWORD_MIN_LENGTH = 10;
 const password = z.string().min(PASSWORD_MIN_LENGTH, `Au moins ${PASSWORD_MIN_LENGTH} caractères.`).max(128);
@@ -934,8 +926,6 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
-
-// ------------------------------------------------------------- spec 049 : reçu de règlement
 
 /** Spec 049, R3 et R4 : ligne figée au règlement. */
 export const orderReceiptLineSchema = z.object({

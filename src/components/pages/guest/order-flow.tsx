@@ -13,8 +13,6 @@ import { haptic } from './fly-to-cart';
 import { LAST_STEP, PRECISIONS, stepOf, trackingSteps } from './order-logic';
 import { guestRequestsKey, upsert } from './use-guest-requests';
 
-// ------------------------------------------------------------ R2 précisions
-
 export function PrecisionChips({
   selected, onToggle, freeOpen, onFreeToggle, className = '-mx-4 scroll-px-4 px-4 [mask-image:linear-gradient(to_right,transparent,#000_16px,#000_calc(100%-28px),transparent)]',
 }: { selected: string[]; onToggle: (key: string) => void; freeOpen: boolean; onFreeToggle: () => void; className?: string }) {
@@ -68,8 +66,6 @@ export function PrecisionChips({
   );
 }
 
-// ---------------------------------------------------------- R5 confirmation
-
 /** Spec 013, R5 : grande coche verte qui se dessine. */
 export function SuccessCheck() {
   return (
@@ -89,8 +85,6 @@ export function SuccessCheck() {
     </svg>
   );
 }
-
-// --------------------------------------------------------- R6 frise de suivi
 
 /** Frise à quatre étapes ; l'étape en cours pulse, et le téléphone vibre quand une étape est franchie. */
 export function OrderTracker({ request, tone }: { request: Pick<GuestRequest, 'status' | 'type'>; tone: 'dark' | 'light' }) {
@@ -129,8 +123,6 @@ export function OrderTracker({ request, tone }: { request: Pick<GuestRequest, 's
   );
 }
 
-// ------------------------------------------------------------ spec 030 : payer à la caisse
-
 /** Spec 030, R6 et R11 : billet → caisse, puis le montant — compris sans lire. */
 export function PayAtCounter({ amount, tone }: { amount: string; tone: 'dark' | 'light' }) {
   const dark = tone === 'dark';
@@ -148,8 +140,6 @@ export function PayAtCounter({ amount, tone }: { amount: string; tone: 'dark' | 
     </div>
   );
 }
-
-// ------------------------------------------------------------ R7 annulation
 
 /**
  * Spec 013, R7 : annuler tant que personne n'a pris la commande. Premier toucher : le bouton passe au rouge
