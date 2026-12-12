@@ -451,6 +451,30 @@ test('CA-019-02 à 05 — sur tablette : colonne large à la verticale, commande
   await tablet.context().close();
 });
 
+test('CA-012-06 et CA-019-07 — fiche d’un plat à l’horizontale : photo 4:3, prix et quantité dits une fois, quantité au-dessus du bouton', async ({ browser }) => {
+  const tablet = await newPage(browser, { width: 1180, height: 820 });
+  await tablet.goto(qrUrl);
+  await tablet.getByRole('main').getByRole('button', { name: /^Garba,/ }).click();
+  const sheet = tablet.getByRole('dialog', { name: 'Garba' });
+  const add = sheet.getByRole('button', { name: 'Ajouter', exact: true });
+  await expect(add).toBeVisible();
+  await expect(sheet.getByRole('img', { name: /choisi/ })).toHaveCount(0);
+
+  const photo = (await sheet.locator('img').first().boundingBox())!;
+  expect(photo.width / photo.height).toBeCloseTo(4 / 3, 1);
+  expect(Math.abs((await sheet.locator(':scope > div').boundingBox())!.height - photo.height)).toBeLessThanOrEqual(2);
+  const minus = (await sheet.getByRole('button', { name: 'Retirer un Garba' }).boundingBox())!;
+  const gap = (await add.boundingBox())!.y - (minus.y + minus.height);
+  expect(gap).toBeGreaterThan(0);
+  expect(gap).toBeLessThan(40);
+
+  await sheet.getByRole('button', { name: 'Ajouter un Garba' }).click();
+  await expect(sheet.getByRole('button', { name: money('^Ajouter · 3 000') })).toBeVisible();
+  await expect(sheet.getByRole('img', { name: '2 Garba choisis' })).toBeVisible();
+  await shot(tablet, 'ca-019-07-fiche-plat', false);
+  await tablet.context().close();
+});
+
 test('CA-020-01, 04, 05 — la fiche d’une table occupée : état, chiffres clés, commandes, configuration en retrait', async () => {
   await owner.getByRole('link', { name: 'Tables' }).click();
   await owner.getByRole('button', { name: /^Table 7,/ }).click();

@@ -587,6 +587,38 @@ function ItemSheet({
     onSave(quantity, item.isBundle ? item.groups.map((group) => picks[group.id]) : undefined, item.optionGroups.length > 0 ? chosen : undefined);
   };
 
+  const quantityRow = (
+    <div className={cn('flex min-h-12 items-center justify-between gap-3 rounded-2xl py-2 pr-2 pl-3 transition-colors duration-300 ease-apple', quantity !== 1 && 'bg-sunken/70')}>
+      {/* Spec 012, R4 révisée : pour une unité, la grande photo suffit ; ni vignette ni fond. */}
+      {quantity !== 1 && <QuantityThumbnails item={item} quantity={quantity} />}
+      <div className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-surface p-1 shadow-sm ring-1 ring-line">
+        <button
+          type="button"
+          onClick={() => change(quantity - 1)}
+          disabled={quantity <= (inCart > 0 ? 0 : 1)}
+          aria-label={`Retirer un ${item.name}`}
+          className="grid size-10 place-items-center rounded-full text-ink transition-[transform,background-color] duration-200 ease-apple hover:bg-sunken active:scale-90 disabled:opacity-30"
+        >
+          <Minus className="size-5" aria-hidden />
+        </button>
+        <span className="tabular grid w-8 place-items-center overflow-hidden text-lg font-semibold text-ink" aria-live="polite" aria-label={`${quantity} ${item.name}`}>
+          <span key={quantity} className="animate-number-in">
+            {quantity}
+          </span>
+        </span>
+        <button
+          type="button"
+          onClick={() => change(quantity + 1)}
+          disabled={quantity >= MAX_QUANTITY}
+          aria-label={`Ajouter un ${item.name}`}
+          className="grid size-10 place-items-center rounded-full bg-ink text-white transition-transform duration-200 ease-apple active:scale-90 disabled:opacity-30"
+        >
+          <Plus className="size-5" aria-hidden />
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <DialogPrimitive.Root open onOpenChange={(open) => !open && close()}>
       <DialogPrimitive.Portal>
@@ -599,17 +631,17 @@ function ItemSheet({
         >
           <div
             ref={sheet}
-            className="flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-pop transition-[background-color] duration-700 ease-apple sm:max-h-[88dvh] sm:rounded-[28px] lg:h-[min(560px,86dvh)] lg:flex-row"
+            className="flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-pop transition-[background-color] duration-700 ease-apple sm:max-h-[88dvh] sm:rounded-[28px] lg:grid lg:grid-cols-[58%_1fr]"
             style={{
               backgroundColor: tint ? `color-mix(in srgb, ${tint} 8%, var(--color-surface))` : undefined,
               transform: `translateY(${offset}px)`,
               transition: drag ? 'none' : 'transform 380ms var(--ease-spring)',
             }}
           >
-            {/* Spec 019, R6 : à l'horizontale, la photo occupe la moitié gauche ; on la tire vers le bas pour fermer, comme sur téléphone. */}
+            {/* Spec 019, R6 : à l'horizontale, la photo à gauche garde son format 4:3 et donne sa hauteur à la fiche ; on la tire vers le bas pour fermer. */}
             <div
               ref={widePhoto}
-              className="relative hidden w-[46%] shrink-0 touch-none overflow-hidden select-none lg:block"
+              className="relative hidden aspect-[4/3] touch-none overflow-hidden select-none lg:block"
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -632,7 +664,7 @@ function ItemSheet({
                 </span>
               )}
             </div>
-            <div className="relative flex min-h-0 flex-1 flex-col">
+            <div className="relative flex min-h-0 flex-1 flex-col lg:h-0 lg:min-h-full">
               <DialogPrimitive.Close
                 className="absolute top-3 right-3 z-10 hidden size-9 place-items-center rounded-full bg-sunken text-ink-2 transition-transform duration-200 ease-apple active:scale-90 lg:grid"
                 aria-label="Fermer"
@@ -718,36 +750,7 @@ function ItemSheet({
                       }}
                     />
                   )}
-                  {canOrder && (
-                    <div className="mt-5 flex min-h-12 items-center justify-between gap-3 rounded-2xl bg-sunken/70 py-2 pr-2 pl-3">
-                      <QuantityThumbnails item={item} quantity={quantity} />
-                      <div className="flex shrink-0 items-center gap-1 rounded-full bg-surface p-1 shadow-sm ring-1 ring-line">
-                        <button
-                          type="button"
-                          onClick={() => change(quantity - 1)}
-                          disabled={quantity <= (inCart > 0 ? 0 : 1)}
-                          aria-label={`Retirer un ${item.name}`}
-                          className="grid size-10 place-items-center rounded-full text-ink transition-[transform,background-color] duration-200 ease-apple hover:bg-sunken active:scale-90 disabled:opacity-30"
-                        >
-                          <Minus className="size-5" aria-hidden />
-                        </button>
-                        <span className="tabular grid w-8 place-items-center overflow-hidden text-lg font-semibold text-ink" aria-live="polite" aria-label={`${quantity} ${item.name}`}>
-                          <span key={quantity} className="animate-number-in">
-                            {quantity}
-                          </span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => change(quantity + 1)}
-                          disabled={quantity >= MAX_QUANTITY}
-                          aria-label={`Ajouter un ${item.name}`}
-                          className="grid size-10 place-items-center rounded-full bg-ink text-white transition-transform duration-200 ease-apple active:scale-90 disabled:opacity-30"
-                        >
-                          <Plus className="size-5" aria-hidden />
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                  {canOrder && <div className="mt-5 lg:hidden">{quantityRow}</div>}
                   {/* R7 : après le choix du plat principal, les plats souvent pris avec lui. */}
                   {canOrder && pairings}
                 </div>
@@ -764,26 +767,31 @@ function ItemSheet({
                     Épuisé pour le moment
                   </p>
                 ) : canOrder ? (
-                  <button
-                    type="button"
-                    onClick={save}
-                    disabled={!complete}
-                    className={cn(
-                      'flex h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-[17px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(27_25_23/0.6)] transition-[transform,background-color,opacity] duration-300 ease-apple active:scale-[0.98] disabled:opacity-40',
-                      label === 'Retirer' ? 'bg-late' : 'bg-ink',
-                    )}
-                  >
-                    {label === 'Retirer' && <Trash2 className="size-5 shrink-0" aria-hidden />}
-                    <span>{label}</span>
-                    {quantity > 0 && (
-                      <span className="tabular overflow-hidden font-normal opacity-85">
-                        ·{' '}
-                        <span key={total} className="inline-block animate-number-in">
-                          {total}
+                  <>
+                    {/* Spec 019, R6 révisée : à l'horizontale, la quantité se pose juste au-dessus du bouton d'ajout. */}
+                    <div className="mb-3 hidden lg:block">{quantityRow}</div>
+                    <button
+                      type="button"
+                      onClick={save}
+                      disabled={!complete}
+                      className={cn(
+                        'flex h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-[17px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(27_25_23/0.6)] transition-[transform,background-color,opacity] duration-300 ease-apple active:scale-[0.98] disabled:opacity-40',
+                        label === 'Retirer' ? 'bg-late' : 'bg-ink',
+                      )}
+                    >
+                      {label === 'Retirer' && <Trash2 className="size-5 shrink-0" aria-hidden />}
+                      <span>{label}</span>
+                      {/* Spec 012, R3 révisée : pour une unité, le total répéterait le prix. */}
+                      {quantity > 1 && (
+                        <span className="tabular overflow-hidden font-normal opacity-85">
+                          ·{' '}
+                          <span key={total} className="inline-block animate-number-in">
+                            {total}
+                          </span>
                         </span>
-                      </span>
-                    )}
-                  </button>
+                      )}
+                    </button>
+                  </>
                 ) : null}
               </div>
             </div>
