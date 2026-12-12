@@ -329,6 +329,7 @@ export function TablesPage() {
                 action.mutate({ id: request.id, action: name })
               }
               onDialog={setDialog}
+              inTableWindow
             />
           )}
         </TableRequestsDialog>

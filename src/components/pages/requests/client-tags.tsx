@@ -26,7 +26,7 @@ export function ZoneFlag({ zone, className }: { zone: ZoneSignal | null | undefi
 }
 
 /** Spec 027, R2 : repère du client qui a passé la demande ; rien pour une demande saisie par le personnel. */
-export function RequestMarker({ request, size = 'xs', className }: { request: Pick<ServiceRequest, 'marker'>; size?: 'xs' | 'sm' | 'md'; className?: string }) {
+export function RequestMarker({ request, size = 'xs', className }: { request: Pick<ServiceRequest, 'marker'>; size?: 'xs' | 'sm' | 'md' | 'lg'; className?: string }) {
   if (request.marker === null || request.marker === undefined) return null;
   return <SessionMarker index={request.marker} size={size} className={className} />;
 }

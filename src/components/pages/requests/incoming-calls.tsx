@@ -148,6 +148,7 @@ function TableSheetHost({ tableId, onClose }: { tableId: string; onClose: () => 
             busy={action.isPending && action.variables?.id === request.id}
             onAction={(name) => action.mutate({ id: request.id, action: name })}
             onDialog={setDialog}
+            inTableWindow
           />
         )}
       </TableRequestsDialog>

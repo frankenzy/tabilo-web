@@ -85,7 +85,7 @@ export function DashboardPage() {
   }
 
   const stats = live.data;
-  const card = (request: ServiceRequest) => (
+  const card = (request: ServiceRequest, inTableWindow = false) => (
     <RequestCard
       request={request}
       now={now}
@@ -93,6 +93,7 @@ export function DashboardPage() {
       busy={action.isPending && action.variables?.id === request.id}
       onAction={(name) => action.mutate({ id: request.id, action: name })}
       onDialog={setDialog}
+      inTableWindow={inTableWindow}
     />
   );
 
@@ -226,7 +227,7 @@ export function DashboardPage() {
           canSettle={viewer.can('requests.handle')}
           onClose={() => setTableId(null)}
         >
-          {(request) => card(request)}
+          {(request) => card(request, true)}
         </TableRequestsDialog>
       )}
       <RequestDialogs dialog={dialog} onClose={() => setDialog(null)} />

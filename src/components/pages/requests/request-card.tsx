@@ -29,9 +29,10 @@ interface RequestCardProps {
   busy: boolean;
   onAction: (action: RequestAction) => void;
   onDialog: (dialog: NonNullable<RequestDialog>) => void;
+  inTableWindow?: boolean;
 }
 
-export function RequestCard({ request, now, viewer, busy, onAction, onDialog }: RequestCardProps) {
+export function RequestCard({ request, now, viewer, busy, onAction, onDialog, inTableWindow = false }: RequestCardProps) {
   const urgency = urgencyOf(request, now);
   const separateKitchen = useSeparateKitchen();
   const caps = capabilitiesOf(request, viewer, separateKitchen);
@@ -43,32 +44,50 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog }: 
   // Spec 028, R5 : « Demande d'addition », montant dû du client en direct.
   const bill = request.type.kind === 'bill' ? (request.bill ?? { dueMinor: 0, pendingOrders: 0 }) : null;
   const title = bill ? 'Demande d’addition' : request.type.label;
+  const hasMarker = request.marker !== null && request.marker !== undefined;
+  const age = (
+    <span className="tabular font-mono text-xs" aria-label="Ancienneté">
+      {formatClock(secondsSince(request.createdAt, now))}
+    </span>
+  );
 
   return (
     <article
-      aria-label={`Table ${request.table.label}, ${title}${bill ? `, ${formatMoney(bill.dueMinor, currency)}` : `, ${STATUS_LABELS[request.status]}`}${precisionLabel(request.note)}${zoneLabel(request.zone) ? `, ${zoneLabel(request.zone)}` : ''}`}
+      aria-label={`Table ${request.table.label}, ${title}${bill ? `, ${formatMoney(bill.dueMinor, currency)}` : `, ${STATUS_LABELS[request.status]}`}${inTableWindow && urgency === 'late' ? ', en retard' : ''}${precisionLabel(request.note)}${zoneLabel(request.zone) ? `, ${zoneLabel(request.zone)}` : ''}`}
       className={cn('flex gap-3 rounded-(--radius-card) bg-surface p-3 ring-1', bill ? 'ring-2 ring-pay/40' : 'ring-line')}
     >
-      <div
-        className={cn(
-          'flex w-[72px] shrink-0 flex-col items-center justify-center rounded-xl px-1 py-2 text-center',
-          URGENCY_TILE[urgency],
-          escalated && 'animate-attention',
-        )}
-      >
-        <span className="tabular max-w-full truncate font-mono text-2xl leading-none font-semibold">{request.table.label}</span>
-        {/* Spec 027, R2 : le repère du client, le même que sur son téléphone. */}
-        <RequestMarker request={request} size="sm" className="mt-1.5 ring-2 ring-white/70" />
-        <span className="tabular mt-1.5 font-mono text-xs opacity-80" aria-label="Ancienneté">
-          {formatClock(secondsSince(request.createdAt, now))}
-        </span>
-      </div>
+      {inTableWindow ? (
+        // Spec 020, R3 révisée : l'en-tête dit déjà la table ; la carte dit qui demande et depuis quand.
+        <div className="flex w-14 shrink-0 flex-col items-center gap-1.5">
+          {hasMarker ? (
+            <RequestMarker request={request} size="lg" />
+          ) : (
+            <span className="grid size-14 place-items-center rounded-full bg-sunken text-ink-2" aria-hidden>
+              <Icon className="size-6" />
+            </span>
+          )}
+          <span className={cn('rounded-full px-2 py-0.5', URGENCY_TILE[urgency], escalated && 'animate-attention')}>{age}</span>
+        </div>
+      ) : (
+        <div
+          className={cn(
+            'flex w-[72px] shrink-0 flex-col items-center justify-center rounded-xl px-1 py-2 text-center',
+            URGENCY_TILE[urgency],
+            escalated && 'animate-attention',
+          )}
+        >
+          <span className="tabular max-w-full truncate font-mono text-2xl leading-none font-semibold">{request.table.label}</span>
+          {/* Spec 027, R2 : le repère du client, le même que sur son téléphone. */}
+          <RequestMarker request={request} size="sm" className="mt-1.5 ring-2 ring-white/70" />
+          <span className="mt-1.5 opacity-80">{age}</span>
+        </div>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
-              <Icon className="size-4 shrink-0" aria-hidden />
+              {!(inTableWindow && !hasMarker) && <Icon className="size-4 shrink-0" aria-hidden />}
               <span className="truncate">
                 {title}
                 {request.quantity !== null && <span className="tabular"> × {request.quantity}</span>}
@@ -76,11 +95,15 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog }: 
               {/* Spec 022, R4 : repérable sans ouvrir. */}
               <PrecisionFlags notes={[request.note]} />
             </h3>
-            <p className="mt-0.5 truncate text-[13px] text-ink-2">
-              {request.area.name}
-              {urgency === 'late' && <span className="font-medium text-late"> · En retard</span>}
-              {request.priority === 'high' && <span className="font-medium text-brand-strong"> · Prioritaire</span>}
-            </p>
+            {inTableWindow ? (
+              request.priority === 'high' && <p className="mt-0.5 text-[13px] font-medium text-brand-strong">Prioritaire</p>
+            ) : (
+              <p className="mt-0.5 truncate text-[13px] text-ink-2">
+                {request.area.name}
+                {urgency === 'late' && <span className="font-medium text-late"> · En retard</span>}
+                {request.priority === 'high' && <span className="font-medium text-brand-strong"> · Prioritaire</span>}
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -126,7 +149,7 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog }: 
         </div>
 
         {(caps.primary || hasMenu) && (
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex items-center justify-between gap-2">
             {caps.primary?.gesture === 'slide' ? (
               // Spec 025, R3 à R6 : prête ou servie se glisse, un toucher ne suffit pas.
               <SlideToConfirm
