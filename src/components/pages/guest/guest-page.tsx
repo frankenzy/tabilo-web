@@ -350,7 +350,6 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
       )}
       {showBar && !cartOpen && (
         <CartBar
-          token={token}
           context={context}
           cart={cart}
           precisionCount={precisionCount}
@@ -358,7 +357,6 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
             barSend.reset();
             setCartOpen(true);
           }}
-          onAdd={(itemId) => setQuantity(itemId, (cart[itemId] ?? 0) + 1)}
           sending={barSend.isPending}
           error={barSend.isError ? errorMessage(barSend.error) : null}
           onConfirm={() => barSend.mutate()}
