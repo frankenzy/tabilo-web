@@ -977,12 +977,10 @@ function QuantityThumbnails({ item, quantity, size = 'md' }: { item: Pick<MenuIt
 }
 
 interface CartBarProps {
-  token: string;
   context: GuestContext;
   cart: Cart;
   precisionCount: number;
   onOpen: () => void;
-  onAdd: (itemId: string) => void;
   /** Spec 021, R2 : envoi partagé avec la feuille (useSendOrder). */
   sending: boolean;
   error: string | null;
@@ -994,7 +992,7 @@ interface CartBarProps {
  * en haut, les vignettes, les précisions, le total — un toucher ouvre la feuille ;
  * en bas, « Glisser pour commander », pour commander sans ouvrir la feuille.
  */
-export function CartBar({ token, context, cart, precisionCount, onOpen, onAdd, sending, error, onConfirm }: CartBarProps) {
+export function CartBar({ context, cart, precisionCount, onOpen, sending, error, onConfirm }: CartBarProps) {
   const currency = context.establishment.currency;
   const { lines, count, totalMinor, hasInvalid } = cartLines(cart, context.menu, new Date(), context.establishment.timezone);
   // Spec 012, R5 : un rebond quand un plat arrive dans la commande — relancé sans recréer la barre (le geste garde son état).
@@ -1010,17 +1008,6 @@ export function CartBar({ token, context, cart, precisionCount, onOpen, onAdd, s
     window.addEventListener(CART_BUMP, onBump);
     return () => window.removeEventListener(CART_BUMP, onBump);
   }, []);
-  // R5 : une seule assiette dans la commande → la première suggestion, à ajouter d'un toucher.
-  const ids = Object.keys(cart).sort();
-  const single = lines.length === 1;
-  const { data: suggestions } = useQuery({
-    queryKey: ['guest', token, 'suggestions', ids],
-    queryFn: () => guestApi.suggestions(token, ids),
-    staleTime: 60_000,
-    enabled: single && context.orderingEnabled,
-  });
-  const items = new Map(context.menu.flatMap((category) => category.items).map((item) => [item.id, item]));
-  const suggestion = single ? (suggestions ?? []).map((id) => items.get(id)).find((item): item is MenuItem => !!item && item.isAvailable && !cart[item.id]) : undefined;
 
   if (lines.length === 0) return null;
   const total = formatMoney(totalMinor, currency);
@@ -1057,24 +1044,6 @@ export function CartBar({ token, context, cart, precisionCount, onOpen, onAdd, s
                 {count}
               </span>
             </button>
-            {suggestion && (
-              <button
-                type="button"
-                onClick={(event) => {
-                  haptic(10);
-                  flyToCart(event.currentTarget.getBoundingClientRect(), suggestion.imageId ? menuImageUrl(suggestion.imageId) : null);
-                  onAdd(suggestion.id);
-                }}
-                aria-label={`Ajouter ${suggestion.name}`}
-                title={`Souvent pris avec : ${suggestion.name}`}
-                className="relative ml-1 shrink-0 animate-pop-in rounded-full p-0.5 ring-1 ring-dashed ring-white/30"
-              >
-                <ItemPhoto item={suggestion} className="size-8 rounded-full text-[10px] opacity-90" />
-                <span className="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full bg-brand ring-2 ring-ink" aria-hidden>
-                  <Plus className="size-3" strokeWidth={3} />
-                </span>
-              </button>
-            )}
             <button
               type="button"
               onClick={onOpen}
