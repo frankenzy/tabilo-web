@@ -30,6 +30,11 @@ export function hasFeature(account: AccountInfo | undefined, feature: PlanFeatur
   return !account || account.features.includes(feature);
 }
 
+/** Spec 034, R7 et spec 051, R1 : la formule qui comprend un module, telle que le catalogue la nomme. */
+export function featurePlanName(account: AccountInfo | undefined, feature: PlanFeature): string {
+  return account?.featurePlans?.[feature] ?? 'supérieure';
+}
+
 export type Banner = { tone: 'info' | 'warn' | 'danger'; title: string; detail: string | null } | null;
 
 /**

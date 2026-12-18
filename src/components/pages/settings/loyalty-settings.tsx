@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Gift, Lock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Button, Checkbox, FormError, Input, Select, Tabs } from '@/components/ui';
-import { useFeature } from '@/hooks/use-account';
+import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { useCurrency } from '@/hooks/use-currency';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { loyaltyApi, menuApi } from '@/services/api';
@@ -22,6 +22,7 @@ export function LoyaltySettings() {
   const establishmentId = useEstablishmentId();
   const currency = useCurrency();
   const allowed = useFeature('loyalty');
+  const loyaltyPlan = useFeaturePlan('loyalty');
   const queryClient = useQueryClient();
   const key = estKey(establishmentId, 'loyalty');
   const program = useQuery({ queryKey: key, queryFn: () => loyaltyApi.get(establishmentId), enabled: allowed });
@@ -48,7 +49,7 @@ export function LoyaltySettings() {
         </h2>
         <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-ink-3">
           <Lock className="size-3.5" aria-hidden />
-          Comprise dans la formule Pro.
+          Comprise dans la formule {loyaltyPlan}.
         </p>
       </section>
     );

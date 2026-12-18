@@ -1,6 +1,6 @@
 "use client";
 
-import { useFeature } from "@/hooks/use-account";
+import { useFeature, useFeaturePlan } from "@/hooks/use-account";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
@@ -931,6 +931,7 @@ function ItemDialog({
   // Spec 032 : rubriques de la formule, deux par défaut (Plat, Boisson).
   // Spec 033, R1 : promotion active et son prix ; spec 034, R4 : comprise dans Pro.
   const promotions = useFeature("promotions");
+  const promotionsPlan = useFeaturePlan("promotions");
   const [promo, setPromo] = useState(item?.promoPriceMinor != null);
   // Spec 039 : créneaux de la promotion (vide = permanente) et de disponibilité (vide = toujours).
   const [promoSlots, setPromoSlots] = useState<Slot[]>(item?.promoSlots ?? []);
@@ -939,6 +940,7 @@ function ItemDialog({
   );
   // Spec 038 : options et suppléments (plats seulement, module de Pro).
   const optionsAllowed = useFeature("options");
+  const optionsPlan = useFeaturePlan("options");
   const [optionGroups, setOptionGroups] = useState<OptionGroupDraft[]>(() =>
     (item?.optionGroups ?? []).map((group) => ({
       key: group.id,
@@ -1244,7 +1246,7 @@ function ItemDialog({
             {!promotions && (
               <span className="inline-flex items-center gap-1 text-[12px] font-normal text-ink-3">
                 <Lock className="size-3" aria-hidden />
-                Avec Pro
+                Avec {promotionsPlan}
               </span>
             )}
           </label>
@@ -1306,7 +1308,7 @@ function ItemDialog({
           ) : (
             <p className="inline-flex items-center gap-1.5 text-[13px] text-ink-3">
               <Lock className="size-3.5" aria-hidden />
-              Options et suppléments : avec la formule Pro
+              Options et suppléments : avec la formule {optionsPlan}
             </p>
           ))}
         <Checkbox

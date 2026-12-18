@@ -57,6 +57,8 @@ export interface AccountInfo {
   paidUntil: string;
   graceUntil: string;
   features: PlanFeature[];
+  /** Spec 051 : la plus petite formule qui comprend chaque module. */
+  featurePlans?: Partial<Record<PlanFeature, string>>;
   /** WhatsApp de TABILO. */
   contact: string;
   /** Spec 041, R2 : version acceptée par le compte et version en vigueur. */
@@ -127,6 +129,80 @@ export interface PlatformTenantDetail extends PlatformTenantRow {
   owners: { id: string; firstName: string; lastName: string; email: string; status: string }[];
   payments: Receipt[];
   log: { id: string; action: string; reason: string | null; adminName: string | null; createdAt: string }[];
+}
+
+export type PlatformTodoReason = 'past_due' | 'trial_ending' | 'renewal_due' | 'inactive' | 'near_limit';
+
+export interface PlatformTodoItem {
+  tenantId: string;
+  name: string;
+  reason: PlatformTodoReason;
+  days: number;
+  daysBeforeSuspension?: number;
+  limit?: { kind: 'establishments' | 'tables' | 'staff'; used: number; max: number };
+  phone: string | null;
+}
+
+/** Spec 050 : tableau de bord de la console. */
+export interface PlatformDashboard {
+  generatedAt: string;
+  revenue: {
+    mrrMinor: number;
+    monthToDateMinor: number;
+    previousMonthToDateMinor: number;
+    months: { month: string; amountMinor: number }[];
+    byMethod: { method: PaymentMethod; amountMinor: number }[];
+  };
+  accounts: {
+    byState: Record<AccountState, number>;
+    byPlan: { plan: PlanKey; name: string; count: number }[];
+    newThisMonth: number;
+    lostThisMonth: number;
+    conversion: { ended: number; converted: number };
+  };
+  todo: PlatformTodoItem[];
+  usage: {
+    ordersByDay: { day: string; count: number }[];
+    activeAccounts7d: number;
+    topAccounts: { tenantId: string; name: string; orders: number }[];
+  };
+  recentActivity: { id: string; createdAt: string; action: string; reason: string | null; adminName: string | null; tenantId: string | null; tenantName: string | null }[];
+}
+
+/** Spec 051 : une formule du catalogue, vue par la console. */
+export interface PlatformPlan {
+  key: PlanKey;
+  name: string;
+  monthlyPriceMinor: number;
+  limits: { establishments: number | null; tablesPerEstablishment: number | null; staffPerEstablishment: number | null };
+  features: PlanFeature[];
+  version: number;
+  updatedAt: string | null;
+  updatedBy: string | null;
+  accounts: number;
+  mrrMinor: number;
+}
+
+export interface PlatformPlans {
+  plans: PlatformPlan[];
+  features: { key: PlanFeature; label: string }[];
+}
+
+export interface PlanValues {
+  name: string;
+  monthlyPriceMinor: number;
+  maxEstablishments: number | null;
+  maxTablesPerEstablishment: number | null;
+  maxStaffPerEstablishment: number | null;
+  features: PlanFeature[];
+}
+
+export interface PlanPreview {
+  accounts: number;
+  price: { before: number; after: number };
+  overLimit: { kind: 'establishments' | 'tables' | 'staff'; max: number; accounts: number }[];
+  featuresAdded: PlanFeature[];
+  featuresRemoved: PlanFeature[];
 }
 
 /** Ligne d'une commande : nom et prix figés au moment de la commande. */

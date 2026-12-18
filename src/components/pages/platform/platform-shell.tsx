@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LogOut, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Brand } from '@/components/layouts/brand';
 import { Button, FormError, Input, Spinner } from '@/components/ui';
@@ -10,6 +11,12 @@ import { platformApi } from '@/services/api/platform';
 import { errorMessage, toHttpError } from '@/services/http';
 
 export const PLATFORM_ME = ['platform', 'me'] as const;
+
+const NAV = [
+  { href: '/plateforme', label: 'Tableau de bord' },
+  { href: '/plateforme/comptes', label: 'Comptes' },
+  { href: '/plateforme/forfaits', label: 'Forfaits' },
+];
 
 /**
  * Spec 036 : la console de la plateforme. Sans session valide, l'API répond 404 (R2) : on affiche la connexion.
@@ -38,6 +45,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
             Plateforme
           </span>
         </Link>
+        <PlatformNav />
         <div className="flex items-center gap-3 text-[13px] text-ink-2">
           <span className="hidden sm:inline">{me.data.name}</span>
           <Button variant="ghost" size="sm" onClick={() => logout.mutate()} loading={logout.isPending}>
@@ -48,6 +56,26 @@ export function PlatformShell({ children }: { children: ReactNode }) {
       </header>
       <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 lg:px-8">{children}</main>
     </div>
+  );
+}
+
+/** Spec 050, R9. */
+function PlatformNav() {
+  const pathname = usePathname();
+  const isActive = (href: string) => (href === '/plateforme' ? pathname === href : pathname.startsWith(href));
+  return (
+    <nav aria-label="Console" className="mr-auto ml-6 flex gap-1">
+      {NAV.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          className={`rounded-md px-3 py-1.5 text-[13px] font-medium ${isActive(item.href) ? 'bg-sunken text-ink' : 'text-ink-3 hover:text-ink'}`}
+        >
+          {item.label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

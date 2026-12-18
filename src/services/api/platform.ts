@@ -1,4 +1,6 @@
-import type { PaymentMethod, PlanKey, PlatformTenantDetail, PlatformTenantRow, Receipt } from '@/contracts';
+import type {
+  PaymentMethod, PlanKey, PlanPreview, PlanValues, PlatformDashboard, PlatformPlans, PlatformTenantDetail, PlatformTenantRow, Receipt,
+} from '@/contracts';
 import { httpPlatform } from '@/services/http';
 
 /** Spec 036 et 037 : appels de la console de la plateforme. */
@@ -14,6 +16,10 @@ export const platformApi = {
   login: (email: string, password: string) => data(httpPlatform.post<{ admin: PlatformAdmin }>('/platform/auth/login', { email, password })),
   logout: () => httpPlatform.post('/platform/auth/logout'),
   me: () => data(httpPlatform.get<PlatformAdmin>('/platform/me')),
+  dashboard: () => data(httpPlatform.get<PlatformDashboard>('/platform/dashboard')),
+  plans: () => data(httpPlatform.get<PlatformPlans>('/platform/plans')),
+  previewPlan: (key: PlanKey, values: PlanValues) => data(httpPlatform.post<PlanPreview>(`/platform/plans/${key}/preview`, values)),
+  updatePlan: (key: PlanKey, body: PlanValues & { reason: string; version: number }) => data(httpPlatform.put<PlatformPlans>(`/platform/plans/${key}`, body)),
   tenants: (query: { state?: string; q?: string }) => data(httpPlatform.get<PlatformTenantRow[]>('/platform/tenants', { params: query })),
   tenant: (id: string) => data(httpPlatform.get<PlatformTenantDetail>(`/platform/tenants/${id}`)),
   changePlan: (id: string, plan: PlanKey) => data(httpPlatform.post<PlatformTenantDetail>(`/platform/tenants/${id}/plan`, { plan })),
