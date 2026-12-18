@@ -64,13 +64,13 @@ function PlatformNav() {
   const pathname = usePathname();
   const isActive = (href: string) => (href === '/plateforme' ? pathname === href : pathname.startsWith(href));
   return (
-    <nav aria-label="Console" className="mr-auto ml-6 flex gap-1">
+    <nav aria-label="Console" className="mr-auto ml-6 flex gap-0.5 rounded-full bg-sunken p-1">
       {NAV.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={isActive(item.href) ? 'page' : undefined}
-          className={`rounded-md px-3 py-1.5 text-[13px] font-medium ${isActive(item.href) ? 'bg-sunken text-ink' : 'text-ink-3 hover:text-ink'}`}
+          className={`rounded-full px-3.5 py-1 text-[13px] font-medium transition-colors ${isActive(item.href) ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-ink-2 hover:text-ink'}`}
         >
           {item.label}
         </Link>
