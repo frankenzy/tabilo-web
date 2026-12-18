@@ -54,6 +54,7 @@ test('un espace protégé renvoie vers la connexion', async ({ browser }) => {
 });
 
 test('le gérant crée son établissement', async () => {
+  await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
   await owner.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(owner.getByText('Nom de l\'entreprise requis.')).toBeVisible();
 
@@ -63,9 +64,11 @@ test('le gérant crée son établissement', async () => {
   await owner.getByLabel('Nom', { exact: true }).fill('Koné');
   await owner.getByLabel('Adresse e-mail').fill(OWNER.email);
   await owner.getByLabel('Mot de passe').fill('court');
+  await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
   await owner.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(owner.getByText('Au moins 10 caractères.')).toBeVisible();
   await owner.getByLabel('Mot de passe').fill(OWNER.password);
+  await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
   await owner.getByRole('button', { name: 'Créer mon compte' }).click();
 
   await expect(owner).toHaveURL(/\/app\/tables/);
@@ -104,7 +107,7 @@ test('le gérant crée une zone, une table et récupère le QR code', async () =
   await owner.keyboard.press('Escape');
 
   await owner.getByRole('link', { name: 'Imprimer les QR codes' }).click();
-  await expect(owner.getByText('Scannez pour appeler le service')).toBeVisible();
+  await expect(owner.getByText('Scannez pour commander').first()).toBeVisible();
   await owner.getByRole('link', { name: 'Retour aux tables' }).click();
 });
 
@@ -198,13 +201,13 @@ test('le serveur reçoit la demande en temps réel et la traite ; le client suit
 test('le serveur saisit une demande pour un client sans smartphone', async () => {
   await waiter.getByRole('button', { name: 'Nouvelle demande' }).click();
   await waiter.getByLabel('Table', { exact: true }).selectOption({ label: 'Table 12' });
-  await waiter.getByLabel('Demande', { exact: true }).selectOption({ label: 'L\'addition' });
+  await waiter.getByLabel('Demande', { exact: true }).selectOption({ label: 'Assistance' });
   await waiter.getByRole('button', { name: 'Créer la demande' }).click();
-  const card = waiter.getByRole('article', { name: /Table 12, L'addition, Acceptée/ });
+  const card = waiter.getByRole('article', { name: /Table 12, Assistance, Acceptée/ });
   await expect(card).toBeVisible();
   // Le client voit aussi la demande faite pour sa table.
-  // Spec 017 : la carte repliée porte le nom de la demande (« L'addition, Envoyée »), pas son texte.
-  await expect(guest.getByRole('region', { name: 'Vos demandes en cours' }).getByRole('article', { name: /^L'addition,/ })).toBeVisible();
+  // Spec 017 : la carte repliée porte le nom de la demande (« Assistance, Envoyée »), pas son texte ; l'addition, elle, reste au client (spec 028).
+  await expect(guest.getByRole('region', { name: 'Vos demandes en cours' }).getByRole('article', { name: /^Assistance,/ })).toBeVisible();
 
   await card.getByRole('button', { name: 'Détail' }).click();
   await expect(waiter.getByText('Par le personnel')).toBeVisible();
@@ -218,20 +221,20 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
   await expect(owner.getByText('Aucune demande en retard ni escaladée.')).toBeVisible();
   await expect(owner.getByText(/Koffi Yao/).first()).toBeVisible();
 
-  await owner.getByRole('button', { name: /Table 12, 1 demande en cours/ }).click();
-  const card = owner.getByRole('article', { name: /Table 12, L'addition/ });
+  await owner.getByRole('button', { name: /^Table 12, .*1 demande en cours/ }).click();
+  const card = owner.getByRole('article', { name: /Table 12, Assistance/ });
   await card.getByRole('button', { name: 'Commencer' }).click();
-  await expect(owner.getByRole('article', { name: /L'addition, En cours/ })).toBeVisible();
-  await owner.getByRole('article', { name: /L'addition/ }).getByRole('button', { name: 'Autres actions' }).click();
+  await expect(owner.getByRole('article', { name: /Assistance, En cours/ })).toBeVisible();
+  await owner.getByRole('article', { name: /Assistance/ }).getByRole('button', { name: 'Autres actions' }).click();
   await owner.getByRole('menuitem', { name: 'Réaffecter…' }).click();
   await owner.getByLabel('Confier à').selectOption({ index: 1 });
   await owner.getByRole('button', { name: 'Confirmer' }).click();
   await expect(owner.getByRole('alert').filter({ hasText: 'Indiquez un motif' })).toBeVisible();
   await owner.getByLabel('Motif', { exact: true }).fill('Koffi est en pause');
   await owner.getByRole('button', { name: 'Confirmer' }).click();
-  await expect(owner.getByRole('article', { name: /L'addition, Affectée/ })).toBeVisible();
+  await expect(owner.getByRole('article', { name: /Assistance, Affectée/ })).toBeVisible();
   // L'ancien responsable voit la demande lui échapper sans recharger.
-  await expect(waiter.getByRole('article', { name: /L'addition/ })).toHaveCount(0);
+  await expect(waiter.getByRole('article', { name: /Assistance/ })).toHaveCount(0);
   await owner.keyboard.press('Escape');
 
   await owner.getByRole('link', { name: 'Historique' }).click();
@@ -259,7 +262,7 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
 test('le gérant configure types de demande et règles d’escalade', async () => {
   await owner.getByRole('link', { name: 'Paramètres' }).click();
   await owner.getByLabel('Délai entre deux demandes (secondes)').fill('0');
-  await owner.getByRole('button', { name: 'Enregistrer' }).click();
+  await owner.locator('form', { has: owner.getByLabel('Délai entre deux demandes (secondes)') }).getByRole('button', { name: 'Enregistrer' }).click();
   await expect(owner.getByText('Paramètres enregistrés')).toBeVisible();
 
   await owner.getByRole('tab', { name: 'Types de demande' }).click();
@@ -277,16 +280,18 @@ test('le gérant configure types de demande et règles d’escalade', async () =
   await owner.getByRole('button', { name: 'Ajouter', exact: true }).last().click();
   await expect(owner.getByText('Addition lente')).toBeVisible();
 
+  // Spec 029, R1 : hors appel et message, le téléphone ne propose que « De l'eau ».
   await guest.reload();
-  await expect(guest.getByRole('button', { name: 'Un café' })).toBeVisible();
+  await expect(guest.getByRole('button', { name: "De l'eau" })).toBeVisible();
+  await expect(guest.getByRole('button', { name: 'Un café' })).toHaveCount(0);
 });
 
 test('la fermeture de session par le personnel coupe le téléphone du client', async () => {
   // Spec 006, R12 : « Salle » est retirée, la fenêtre de la table dans « Tables » ferme les sessions.
   await owner.getByRole('link', { name: 'Tables' }).click();
   await owner.getByRole('button', { name: /^Table 12,/ }).click();
-  // Spec 026, R5 : « Fermer les sessions » devient « Libérer la table ».
-  await owner.getByRole('button', { name: 'Libérer la table' }).click();
+  // Spec 026, R5 puis spec 028 : « Libérer la table » se glisse ; Entrée vaut le geste.
+  await owner.getByRole('button', { name: /^Libérer la table 12\./ }).press('Enter');
   await expect(owner.getByText('Table 12 libérée')).toBeVisible();
   await expect(guest.getByRole('heading', { name: 'Session terminée' })).toBeVisible();
 
