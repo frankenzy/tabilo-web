@@ -56,6 +56,7 @@ test('le gérant ouvre son établissement et une table', async () => {
   await owner.getByLabel('Nom', { exact: true }).fill('Koné');
   await owner.getByLabel('Adresse e-mail').fill(OWNER.email);
   await owner.getByLabel('Mot de passe').fill(OWNER.password);
+  await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
   await owner.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(owner).toHaveURL(/\/app\/tables/);
 
@@ -74,7 +75,7 @@ test('le gérant ouvre son établissement et une table', async () => {
   // Le test enchaîne commande et appel depuis le même téléphone : pas de délai entre deux demandes.
   await owner.getByRole('link', { name: 'Paramètres' }).click();
   await owner.getByLabel('Délai entre deux demandes (secondes)').fill('0');
-  await owner.getByRole('button', { name: 'Enregistrer' }).click();
+  await owner.locator('form', { has: owner.getByLabel('Délai entre deux demandes (secondes)') }).getByRole('button', { name: 'Enregistrer' }).click();
   await expect(owner.getByText('Paramètres enregistrés')).toBeVisible();
 });
 
@@ -98,7 +99,7 @@ test('CA-001-01, 03, 05, 07, 27 — le gérant construit sa carte', async () => 
     const dialog = owner.getByRole('dialog');
     await dialog.getByLabel('Nom').fill(name);
     await dialog.getByLabel(/Prix/).fill(price);
-    await dialog.getByRole('button', { name: 'Ajouter' }).click();
+    await dialog.getByRole('button', { name: 'Ajouter', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await expect(card.getByText(name, { exact: true })).toBeVisible();
   };
@@ -111,7 +112,7 @@ test('CA-001-01, 03, 05, 07, 27 — le gérant construit sa carte', async () => 
   await owner.getByRole('button', { name: 'Ajouter un article' }).first().click();
   await owner.getByRole('dialog').getByLabel('Nom').fill('Erreur');
   await owner.getByRole('dialog').getByLabel(/Prix/).fill('12,5');
-  await owner.getByRole('dialog').getByRole('button', { name: 'Ajouter' }).click();
+  await owner.getByRole('dialog').getByRole('button', { name: 'Ajouter', exact: true }).click();
   await expect(owner.getByRole('dialog').getByText('Prix invalide.')).toBeVisible();
   await owner.keyboard.press('Escape');
 
@@ -180,7 +181,8 @@ test('CA-001-12, 05, 14 et CA-002-01 à 09, 12, 13 — le client choisit par l�
   await expect(guest.getByRole('button', { name: 'Historique des commandes' })).toHaveCount(0);
   await expect(guest.getByRole('button', { name: 'Appeler le serveur', exact: true })).toHaveCount(0);
   await guest.getByRole('button', { name: 'Serveur', exact: true }).first().click();
-  await expect(guest.getByRole('dialog', { name: 'De quoi avez-vous besoin ?' })).toBeVisible();
+  // Spec 029 : la cloche ouvre l'appel du serveur et le message.
+  await expect(guest.getByRole('dialog', { name: 'Appeler le serveur' })).toBeVisible();
   await guest.keyboard.press('Escape');
   await guest.evaluate(() => window.scrollTo(0, 0));
 
@@ -302,16 +304,13 @@ test('CA-001-12, 05, 14 et CA-002-01 à 09, 12, 13 — le client choisit par l�
   await expect(tracking.getByRole('button', { name: 'Demande 2 sur 2' })).toHaveAttribute('aria-current', 'true');
   await expect(guest.getByRole('button', { name: 'De l’eau, déjà demandé' })).toBeDisabled();
 
-  // CA-004-02 : « Serveur » ouvre les demandes, puis la confirmation habituelle.
+  // Spec 029, R1 : « Serveur » ne propose plus que l'appel et le message.
   await guest.getByRole('button', { name: 'Serveur', exact: true }).click();
-  const needs = guest.getByRole('dialog', { name: 'De quoi avez-vous besoin ?' });
-  await expect(needs.getByRole('button', { name: 'Appeler un serveur' })).toBeVisible();
+  const server = guest.getByRole('dialog', { name: 'Appeler le serveur' });
+  await expect(server.getByRole('button', { name: 'Appeler un serveur' })).toBeVisible();
+  await expect(server.getByRole('button', { name: 'Écrire un message' })).toBeVisible();
   await guest.waitForTimeout(400);
   await shot(guest, '05-serveur', false);
-  await guest.keyboard.press('Escape');
-  // CA-004-03 : déjà demandé.
-  await guest.getByRole('button', { name: 'Serveur', exact: true }).click();
-  await expect(guest.getByRole('dialog', { name: 'De quoi avez-vous besoin ?' }).getByRole('button', { name: /De l'eau.*Déjà demandé/ })).toBeDisabled();
   await guest.keyboard.press('Escape');
 });
 
@@ -459,10 +458,11 @@ test('CA-012-06 et CA-019-07 — fiche d’un plat à l’horizontale : photo 4:
   const add = sheet.getByRole('button', { name: 'Ajouter', exact: true });
   await expect(add).toBeVisible();
   await expect(sheet.getByRole('img', { name: /choisi/ })).toHaveCount(0);
-
   const photo = (await sheet.locator('img').first().boundingBox())!;
   expect(photo.width / photo.height).toBeCloseTo(4 / 3, 1);
-  expect(Math.abs((await sheet.locator(':scope > div').boundingBox())!.height - photo.height)).toBeLessThanOrEqual(2);
+  // Hauteurs de mise en page : l'animation d'ouverture agrandit la fiche par une transformation.
+  const [panelHeight, photoHeight] = await sheet.locator(':scope > div').evaluate((panel: HTMLElement) => [panel.offsetHeight, (panel.firstElementChild as HTMLElement).offsetHeight]);
+  expect(Math.abs(panelHeight - photoHeight)).toBeLessThanOrEqual(2);
   const minus = (await sheet.getByRole('button', { name: 'Retirer un Garba' }).boundingBox())!;
   const gap = (await add.boundingBox())!.y - (minus.y + minus.height);
   expect(gap).toBeGreaterThan(0);
