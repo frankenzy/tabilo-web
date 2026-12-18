@@ -32,8 +32,7 @@ let inflight: Promise<boolean> | null = null;
  * ne déclenchent qu'un seul appel — indispensable puisque le refresh token tourne à chaque usage.
  */
 export function refreshAccessToken(): Promise<boolean> {
-  inflight ??= httpAuth
-    .post<{ accessToken: string }>('/auth/refresh')
+  inflight ??= acrossTabs(() => httpAuth.post<{ accessToken: string }>('/auth/refresh'))
     .then((response) => {
       setAccessToken(response.data.accessToken);
       return true;
@@ -46,4 +45,13 @@ export function refreshAccessToken(): Promise<boolean> {
       inflight = null;
     });
   return inflight;
+}
+
+/**
+ * Deux onglets qui rafraîchissent en même temps présentent le même cookie : le second, déjà tourné, ferait
+ * révoquer toute la famille de sessions. Le verrou du navigateur les fait passer l'un après l'autre.
+ */
+function acrossTabs<T>(refresh: () => Promise<T>): Promise<T> {
+  if (typeof navigator === 'undefined' || !navigator.locks) return refresh();
+  return navigator.locks.request('tabilo-auth-refresh', () => refresh()) as Promise<T>;
 }
