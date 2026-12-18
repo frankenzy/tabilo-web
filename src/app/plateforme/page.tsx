@@ -1,5 +1,5 @@
-import { TenantsPage } from '@/components/pages/platform/tenants-page';
+import { PlatformDashboardPage } from '@/components/pages/platform/platform-dashboard';
 
 export default function Page() {
-  return <TenantsPage />;
+  return <PlatformDashboardPage />;
 }

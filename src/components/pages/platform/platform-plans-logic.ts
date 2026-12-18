@@ -1,0 +1,81 @@
+import type { PlanFeature, PlanPreview, PlanValues, PlatformPlan } from '@/contracts';
+import { errorMessage, toHttpError } from '@/services/http';
+import { formatMoney } from '@/utils/money';
+
+/** Champs du formulaire, tels que saisis ; une limite vide est illimitée. */
+export interface PlanForm {
+  name: string;
+  price: string;
+  establishments: string;
+  tables: string;
+  staff: string;
+  features: PlanFeature[];
+}
+
+export const formOf = (plan: PlatformPlan): PlanForm => ({
+  name: plan.name,
+  price: String(plan.monthlyPriceMinor),
+  establishments: plan.limits.establishments === null ? '' : String(plan.limits.establishments),
+  tables: plan.limits.tablesPerEstablishment === null ? '' : String(plan.limits.tablesPerEstablishment),
+  staff: plan.limits.staffPerEstablishment === null ? '' : String(plan.limits.staffPerEstablishment),
+  features: plan.features,
+});
+
+const toInteger = (text: string) => Number(text.replace(/\s/g, ''));
+const toLimit = (text: string) => (text.trim() === '' ? null : toInteger(text));
+
+/** Les valeurs envoyées à l'API ; l'API reste seule juge de leur validité (spec 051, R2). */
+export const valuesOf = (form: PlanForm): PlanValues => ({
+  name: form.name.trim(),
+  monthlyPriceMinor: toInteger(form.price),
+  maxEstablishments: toLimit(form.establishments),
+  maxTablesPerEstablishment: toLimit(form.tables),
+  maxStaffPerEstablishment: toLimit(form.staff),
+  features: form.features,
+});
+
+const LIMIT_WORDS: Record<PlanPreview['overLimit'][number]['kind'], string> = {
+  establishments: 'établissements',
+  tables: 'tables dans un établissement',
+  staff: 'membres d’équipe dans un établissement',
+};
+
+const accountsWord = (count: number) => `${count} compte${count > 1 ? 's' : ''}`;
+const money = (minor: number) => formatMoney(minor, 'XOF');
+
+export interface PreviewLine {
+  text: string;
+  warning: boolean;
+}
+
+/** Spec 051, R8 : l'effet du changement, une ligne par conséquence. */
+export function previewLines(preview: PlanPreview, planName: string, labels: Record<PlanFeature, string>): PreviewLine[] {
+  const lines: PreviewLine[] = [];
+  const { accounts } = preview;
+  if (preview.price.before !== preview.price.after) {
+    lines.push({
+      text: `Prix : ${money(preview.price.before)} → ${money(preview.price.after)} par mois. Les reçus déjà émis ne changent pas ; le nouveau prix vaut pour le prochain paiement.`,
+      warning: preview.price.after > preview.price.before && accounts > 0,
+    });
+  }
+  for (const limit of preview.overLimit) {
+    lines.push(
+      limit.accounts === 0
+        ? { text: `Aucun compte n’a plus de ${limit.max} ${LIMIT_WORDS[limit.kind]}.`, warning: false }
+        : { text: `${accountsWord(limit.accounts)} ${limit.accounts > 1 ? 'ont' : 'a'} plus de ${limit.max} ${LIMIT_WORDS[limit.kind]} : rien n’est supprimé, mais ils ne pourront plus en créer.`, warning: true },
+    );
+  }
+  for (const feature of preview.featuresAdded) lines.push({ text: `${accountsWord(accounts)} ${planName} gagne${accounts > 1 ? 'nt' : ''} : ${labels[feature]}.`, warning: false });
+  for (const feature of preview.featuresRemoved) {
+    lines.push({ text: `${accountsWord(accounts)} ${planName} perd${accounts > 1 ? 'ent' : ''} : ${labels[feature]}. Ce qui est déjà créé reste visible côté client.`, warning: accounts > 0 });
+  }
+  if (lines.length === 0) lines.push({ text: 'Aucun compte ne gagne ni ne perd de droits.', warning: false });
+  return lines;
+}
+
+/** CA-051-08 : une saisie refusée désigne le ou les champs en cause, pas seulement « Données invalides ». */
+export function planErrorMessage(failure: unknown): string {
+  const { code, details } = toHttpError(failure);
+  if (code === 'VALIDATION_FAILED' && Array.isArray(details) && details.length > 0) return details.join(' ');
+  return errorMessage(failure);
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useFeature } from '@/hooks/use-account';
+import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Lock, Plus } from 'lucide-react';
 import { useState, type CSSProperties, type FormEvent } from 'react';
@@ -43,6 +43,7 @@ export function TeamPage() {
   const [dialog, setDialog] = useState<TeamDialog>(null);
   const canManageRoles = useCan('roles.manage');
   const customRoles = useFeature('custom_roles');
+  const customRolesPlan = useFeaturePlan('custom_roles');
   const close = () => setDialog(null);
 
   return (
@@ -58,8 +59,8 @@ export function TeamPage() {
             </Button>
           ) : (
             canManageRoles && (
-              // Spec 034, R7 : rôles personnalisés compris dans Pro ; le bouton reste visible, avec un cadenas.
-              <Button onClick={() => setDialog({ kind: 'role' })} disabled={!customRoles} title={customRoles ? undefined : 'Avec la formule Pro'}>
+              // Spec 034, R7 : le bouton reste visible, avec un cadenas.
+              <Button onClick={() => setDialog({ kind: 'role' })} disabled={!customRoles} title={customRoles ? undefined : `Avec la formule ${customRolesPlan}`}>
                 {customRoles ? <Plus className="size-4" aria-hidden /> : <Lock className="size-4" aria-hidden />}
                 Nouveau rôle
               </Button>

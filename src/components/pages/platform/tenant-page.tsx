@@ -12,13 +12,8 @@ import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
 import { ReceiptView } from '@/components/pages/subscription/receipt-view';
 import { METHOD_LABELS, STATE_LABELS } from '@/components/pages/subscription/subscription-logic';
+import { usePlatformPlans } from './plans-page';
 import { dateFr, STATE_TONE } from './tenants-page';
-
-const PLANS: { key: PlanKey; name: string; price: number }[] = [
-  { key: 'essentiel', name: 'Essentiel', price: 15_000 },
-  { key: 'pro', name: 'Pro', price: 35_000 },
-  { key: 'premium', name: 'Premium', price: 75_000 },
-];
 
 /** Spec 036, P2 et P3 ; spec 037, P1 : la fiche d'un compte client. */
 export function TenantPage({ id }: { id: string }) {
@@ -36,7 +31,7 @@ export function TenantPage({ id }: { id: string }) {
   const tenant = query.data;
   return (
     <>
-      <Link href="/plateforme" className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink">
+      <Link href="/plateforme/comptes" className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden />
         Comptes clients
       </Link>
@@ -85,6 +80,7 @@ export function TenantPage({ id }: { id: string }) {
 
 function Subscription({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChanged: (detail: PlatformTenantDetail) => void }) {
   const [plan, setPlan] = useState<PlanKey>(tenant.plan);
+  const plans = usePlatformPlans().data?.plans ?? [];
   const [days, setDays] = useState('7');
   const [reason, setReason] = useState('');
   const suspended = tenant.manuallySuspended || tenant.accountState === 'suspended';
@@ -107,7 +103,7 @@ function Subscription({ tenant, onChanged }: { tenant: PlatformTenantDetail; onC
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="flex items-end gap-2">
           <Select label="Formule" name="plan" value={plan} onChange={(event) => setPlan(event.target.value as PlanKey)}>
-            {PLANS.map((option) => (
+            {plans.map((option) => (
               <option key={option.key} value={option.key}>
                 {option.name}
               </option>
@@ -259,7 +255,8 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
   const [plan, setPlan] = useState<PlanKey>(tenant.plan);
   const [months, setMonths] = useState(1);
   const [shown, setShown] = useState<Receipt | null>(null);
-  const price = PLANS.find((option) => option.key === plan)!.price * months;
+  const plans = usePlatformPlans().data?.plans ?? [];
+  const price = (plans.find((option) => option.key === plan)?.monthlyPriceMinor ?? 0) * months;
   const record = useMutation({
     mutationFn: (body: Parameters<typeof platformApi.recordPayment>[1]) => platformApi.recordPayment(tenant.id, body),
     onSuccess: (receipt) => {
@@ -298,9 +295,9 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
       <h2 className="text-[15px] font-semibold text-ink">Enregistrer un paiement</h2>
       <form onSubmit={onSubmit} noValidate className="mt-3 grid gap-3 sm:grid-cols-2">
         <Select label="Formule payée" name="plan" value={plan} onChange={(event) => setPlan(event.target.value as PlanKey)}>
-          {PLANS.map((option) => (
+          {plans.map((option) => (
             <option key={option.key} value={option.key}>
-              {option.name} · {formatMoney(option.price, 'XOF')} / mois
+              {option.name} · {formatMoney(option.monthlyPriceMinor, 'XOF')} / mois
             </option>
           ))}
         </Select>
@@ -311,7 +308,7 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
             </option>
           ))}
         </Select>
-        <Input key={`${plan}-${months}`} label="Montant reçu (F CFA)" name="amount" inputMode="numeric" defaultValue={String(price)} />
+        <Input key={`${plan}-${months}-${price}`} label="Montant reçu (F CFA)" name="amount" inputMode="numeric" defaultValue={String(price)} />
         <Select label="Moyen" name="method" defaultValue="wave">
           {(Object.keys(METHOD_LABELS) as PaymentMethod[]).map((method) => (
             <option key={method} value={method}>

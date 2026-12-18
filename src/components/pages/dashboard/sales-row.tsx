@@ -1,7 +1,7 @@
 'use client';
 
 import { Lock } from 'lucide-react';
-import { useFeature } from '@/hooks/use-account';
+import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Clock, HandCoins, Minus, RotateCw, TrendingDown, TrendingUp, UserX, Wallet, type LucideIcon } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
@@ -25,6 +25,7 @@ export function SalesPeriodFilter({ period, onChange }: { period: SalesPeriod; o
   const segments = useSlidingIndicator(period);
   // Spec 034, R4 et R7 : les ventes de l'année, avec un cadenas hors des formules qui les comprennent.
   const yearly = useFeature('yearly_stats');
+  const yearlyPlan = useFeaturePlan('yearly_stats');
   return (
     <div ref={segments.container} role="tablist" aria-label="Période des ventes" className="relative flex gap-1 rounded-lg bg-sunken p-1">
       {segments.indicator}
@@ -36,7 +37,7 @@ export function SalesPeriodFilter({ period, onChange }: { period: SalesPeriod; o
           role="tab"
           aria-selected={period === option.value}
           disabled={option.value === 'year' && !yearly}
-          title={option.value === 'year' && !yearly ? 'Avec la formule Pro' : undefined}
+          title={option.value === 'year' && !yearly ? `Avec la formule ${yearlyPlan}` : undefined}
           onClick={() => onChange(option.value)}
           className={cn(
             'relative rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-300',

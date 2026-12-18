@@ -5,7 +5,7 @@ import { Download, FileText, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Button, Card } from '@/components/ui';
-import { useFeature } from '@/hooks/use-account';
+import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { useCurrency } from '@/hooks/use-currency';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { analyticsApi } from '@/services/api';
@@ -31,6 +31,7 @@ export function ExportPanel() {
   const establishmentId = useEstablishmentId();
   const currency = useCurrency();
   const exportsAllowed = useFeature('exports');
+  const exportsPlan = useFeaturePlan('exports');
   const optionsAllowed = useFeature('options');
   const [preset, setPreset] = useState<ExportPreset>('today');
   const [custom, setCustom] = useState({ from: '', to: '' });
@@ -96,7 +97,7 @@ export function ExportPanel() {
       ) : (
         <p className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-ink-3">
           <Lock className="size-3.5" aria-hidden />
-          L’export des ventes est compris dans la formule Pro.
+          L’export des ventes est compris dans la formule {exportsPlan}.
         </p>
       )}
       {optionsAllowed && options.data && options.data.length > 0 && (
