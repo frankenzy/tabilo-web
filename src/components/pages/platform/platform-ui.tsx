@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AccountState, PlanKey } from '@/contracts';
+import type { AccountState } from '@/contracts';
 import { cn } from '@/lib/utils';
 import { STATE_LABELS } from '@/components/pages/subscription/subscription-logic';
 import { initials } from './platform-dashboard-logic';
@@ -73,9 +73,3 @@ export function AccountStatus({ state, className }: { state: AccountState; class
     </span>
   );
 }
-
-export const PLAN_COLOR: Record<PlanKey, string> = {
-  essentiel: 'var(--color-ink-3)',
-  pro: 'var(--color-brand)',
-  premium: 'var(--color-ink)',
-};

@@ -12,7 +12,7 @@ const preview = (patch: Partial<PlanPreview>): PlanPreview => ({
 const essentiel: PlatformPlan = {
   key: 'essentiel', name: 'Essentiel', monthlyPriceMinor: 15_000,
   limits: { establishments: 1, tablesPerEstablishment: 15, staffPerEstablishment: null },
-  features: [], version: 1, updatedAt: null, updatedBy: null, accounts: 12, mrrMinor: 0,
+  features: [], version: 1, updatedAt: null, updatedBy: null, createdAt: null, createdBy: null, isTrial: false, deletable: false, accounts: 12, mrrMinor: 0,
 };
 
 describe('Spec 051 — forfaits modifiables', () => {

@@ -1,16 +1,16 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Check, Minus, Pencil } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { AlertTriangle, Check, FlaskConical, Minus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Button, Checkbox, Dialog, DialogActions, ErrorState, FormError, Input, Spinner, Textarea } from '@/components/ui';
 import type { PlanFeature, PlanPreview, PlatformPlan, PlatformPlans } from '@/contracts';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage, toHttpError } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
-import { formOf, planErrorMessage, previewLines, valuesOf, type PlanForm } from './platform-plans-logic';
-import { ConsoleHeader, PLAN_COLOR } from './platform-ui';
+import { EMPTY_PLAN_FORM, formOf, planColors, planErrorMessage, previewLines, valuesOf, type PlanForm } from './platform-plans-logic';
+import { ConsoleHeader } from './platform-ui';
 import { dateFr } from './tenants-page';
 
 export const PLATFORM_PLANS = ['platform', 'plans'] as const;
@@ -22,16 +22,25 @@ export function usePlatformPlans() {
 
 const money = (minor: number) => formatMoney(minor, 'XOF');
 
-/** Spec 051, P1 : les trois formules côte à côte. */
+/** Spec 053, R8. */
+const MAX_PLANS = 6;
+
+type Editing = { plan: PlatformPlan } | { plan: null };
+type Decision = { plan: PlatformPlan; action: 'trial' | 'delete' };
+
+/** Spec 051, P1 ; spec 053 : les forfaits côte à côte, du moins cher au plus cher. */
 export function PlansPage() {
   const query = usePlatformPlans();
-  const [editing, setEditing] = useState<PlatformPlan | null>(null);
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [decision, setDecision] = useState<Decision | null>(null);
 
   if (query.isPending) return <Spinner />;
   if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const labels = Object.fromEntries(query.data.features.map((feature) => [feature.key, feature.label])) as Record<PlanFeature, string>;
 
   const totalMrr = query.data.plans.reduce((sum, plan) => sum + plan.mrrMinor, 0);
+  const colors = planColors(query.data.plans.map((plan) => plan.key));
+  const full = query.data.plans.length >= MAX_PLANS;
 
   return (
     <div className="flex flex-col gap-6">
@@ -39,24 +48,52 @@ export function PlansPage() {
         title="Forfaits"
         description="Prix, limites et modules de chaque formule. Un changement s’applique à tous les comptes de la formule."
         aside={
-          <p className="text-right">
-            <span className="tabular block text-[28px] leading-none font-semibold tracking-[-0.03em] text-ink">{money(totalMrr)}</span>
-            <span className="text-[13px] text-ink-3">de revenu mensuel récurrent</span>
-          </p>
+          <div className="flex flex-wrap items-end gap-x-8 gap-y-4 max-sm:w-full max-sm:flex-col-reverse max-sm:items-stretch">
+            <Button onClick={() => setEditing({ plan: null })} disabled={full} title={full ? `${MAX_PLANS} forfaits au plus` : undefined}>
+              <Plus className="size-4" aria-hidden />
+              Nouveau forfait
+            </Button>
+            <p className="sm:text-right">
+              <span className="tabular block text-[28px] leading-none font-semibold tracking-[-0.03em] text-ink">{money(totalMrr)}</span>
+              <span className="text-[13px] text-ink-3">de revenu mensuel récurrent</span>
+            </p>
+          </div>
         }
       />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {query.data.plans.map((plan) => (
-          <PlanCard key={plan.key} plan={plan} catalog={query.data} share={totalMrr > 0 ? plan.mrrMinor / totalMrr : 0} onEdit={() => setEditing(plan)} />
+          <PlanCard
+            key={plan.key}
+            plan={plan}
+            catalog={query.data}
+            color={colors.get(plan.key)!}
+            share={totalMrr > 0 ? plan.mrrMinor / totalMrr : 0}
+            onEdit={() => setEditing({ plan })}
+            onDecide={(action) => setDecision({ plan, action })}
+          />
         ))}
       </div>
-      {editing && <EditPlanDialog plan={editing} catalog={query.data} labels={labels} onClose={() => setEditing(null)} />}
+      {editing && <EditPlanDialog plan={editing.plan} catalog={query.data} labels={labels} onClose={() => setEditing(null)} />}
+      {decision && <DecisionDialog decision={decision} trialName={query.data.plans.find((plan) => plan.isTrial)?.name} onClose={() => setDecision(null)} />}
     </div>
   );
 }
 
-function PlanCard({ plan, catalog, share, onEdit }: { plan: PlatformPlan; catalog: PlatformPlans; share: number; onEdit: () => void }) {
-  const color = PLAN_COLOR[plan.key];
+interface PlanCardProps {
+  plan: PlatformPlan;
+  catalog: PlatformPlans;
+  color: string;
+  share: number;
+  onEdit: () => void;
+  onDecide: (action: Decision['action']) => void;
+}
+
+function PlanCard({ plan, catalog, color, share, onEdit, onDecide }: PlanCardProps) {
+  const history = plan.updatedAt
+    ? `Modifié le ${dateFr(plan.updatedAt)}${plan.updatedBy ? ` par ${plan.updatedBy}` : ''}`
+    : plan.createdAt
+      ? `Créé le ${dateFr(plan.createdAt)}${plan.createdBy ? ` par ${plan.createdBy}` : ''}`
+      : 'Valeurs d’origine';
   return (
     <section className="relative flex flex-col overflow-hidden rounded-[24px] bg-surface p-6 shadow-[0_1px_2px_rgb(27_25_23/0.04)] ring-1 ring-line">
       <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: color }} />
@@ -64,6 +101,9 @@ function PlanCard({ plan, catalog, share, onEdit }: { plan: PlatformPlan; catalo
         <h2 className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em] text-ink">
           <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: color }} />
           {plan.name}
+          {plan.isTrial && (
+            <span className="rounded-full bg-progress-soft px-2 py-0.5 text-[11px] font-semibold tracking-normal text-progress">Formule d’essai</span>
+          )}
         </h2>
         <span className="tabular rounded-full bg-sunken px-2.5 py-0.5 text-[12px] font-medium text-ink-2">
           {plan.accounts} compte{plan.accounts > 1 ? 's' : ''}
@@ -111,9 +151,19 @@ function PlanCard({ plan, catalog, share, onEdit }: { plan: PlatformPlan; catalo
         })}
       </ul>
 
-      <footer className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
-        <p className="text-[12px] text-ink-3">{plan.updatedAt ? `Modifiée le ${dateFr(plan.updatedAt)}${plan.updatedBy ? ` par ${plan.updatedBy}` : ''}` : 'Valeurs d’origine'}</p>
-        <Button variant="secondary" size="sm" onClick={onEdit}>
+      <footer className="mt-auto flex items-center gap-1 border-t border-line pt-4">
+        <p className="mr-auto text-[12px] text-ink-3">{history}</p>
+        {!plan.isTrial && (
+          <IconAction label={`Faire de ${plan.name} la formule d’essai`} onClick={() => onDecide('trial')}>
+            <FlaskConical className="size-4" aria-hidden />
+          </IconAction>
+        )}
+        {plan.deletable && (
+          <IconAction label={`Supprimer ${plan.name}`} onClick={() => onDecide('delete')} danger>
+            <Trash2 className="size-4" aria-hidden />
+          </IconAction>
+        )}
+        <Button variant="secondary" size="sm" onClick={onEdit} className="ml-1">
           <Pencil className="size-3.5" aria-hidden />
           Modifier
         </Button>
@@ -131,19 +181,28 @@ function Limit({ label, value }: { label: string; value: number | null }) {
   );
 }
 
-/** P2 à P4 : saisir, voir l'effet (R8), donner un motif (R3), enregistrer. */
-function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan; catalog: PlatformPlans; labels: Record<PlanFeature, string>; onClose: () => void }) {
+/** Spec 051, P2 à P4 : saisir, voir l'effet (R8), donner un motif (R3), enregistrer. Spec 053, P1 : sans forfait, la même fenêtre crée ; un forfait neuf n'a pas d'effet à montrer. */
+function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan | null; catalog: PlatformPlans; labels: Record<PlanFeature, string>; onClose: () => void }) {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState<PlanForm>(() => formOf(plan));
+  const [form, setForm] = useState<PlanForm>(() => (plan ? formOf(plan) : EMPTY_PLAN_FORM));
   const [preview, setPreview] = useState<PlanPreview | null>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const set = (patch: Partial<PlanForm>) => setForm((current) => ({ ...current, ...patch }));
   const toggle = (feature: PlanFeature) =>
     set({ features: form.features.includes(feature) ? form.features.filter((key) => key !== feature) : [...form.features, feature] });
+  const name = valuesOf(form).name || plan?.name || '';
+
+  const saved = (result: PlatformPlans, message: string) => {
+    queryClient.setQueryData(PLATFORM_PLANS, result);
+    void queryClient.invalidateQueries({ queryKey: ['platform', 'dashboard'] });
+    toast.success(message);
+    onClose();
+  };
+  const failed = useStaleAware(setError);
 
   const check = useMutation({
-    mutationFn: () => platformApi.previewPlan(plan.key, valuesOf(form)),
+    mutationFn: (key: string) => platformApi.previewPlan(key, valuesOf(form)),
     onSuccess: (result) => {
       setError(null);
       setPreview(result);
@@ -151,28 +210,33 @@ function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan
     onError: (failure) => setError(planErrorMessage(failure)),
   });
   const save = useMutation({
-    mutationFn: () => platformApi.updatePlan(plan.key, { ...valuesOf(form), reason: reason.trim(), version: plan.version }),
-    onSuccess: (result) => {
-      queryClient.setQueryData(PLATFORM_PLANS, result);
-      void queryClient.invalidateQueries({ queryKey: ['platform', 'dashboard'] });
-      toast.success(`Formule ${result.plans.find((row) => row.key === plan.key)?.name ?? plan.name} enregistrée`);
-      onClose();
-    },
-    onError: (failure) => {
-      setError(planErrorMessage(failure));
-      if (toHttpError(failure).status === 409) void queryClient.invalidateQueries({ queryKey: PLATFORM_PLANS });
-    },
+    mutationFn: (current: PlatformPlan) => platformApi.updatePlan(current.key, { ...valuesOf(form), reason: reason.trim(), version: current.version }),
+    onSuccess: (result) => saved(result, `Formule ${name} enregistrée`),
+    onError: failed,
+  });
+  const create = useMutation({
+    mutationFn: () => platformApi.createPlan({ ...valuesOf(form), reason: reason.trim() }),
+    onSuccess: (result) => saved(result, `Forfait ${name} créé`),
+    onError: failed,
   });
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (preview) save.mutate();
-    else check.mutate();
+    if (!plan) create.mutate();
+    else if (preview) save.mutate(plan);
+    else check.mutate(plan.key);
   }
 
-  const name = valuesOf(form).name || plan.name;
+  const reasonField = (
+    <Textarea label="Motif" name="reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder={plan ? 'Offre de lancement Yopougon' : 'Offre petits maquis'} autoFocus={Boolean(preview)} />
+  );
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title={`Modifier ${plan.name}`} description={preview ? 'Vérifiez l’effet du changement, puis donnez un motif.' : undefined}>
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={plan ? `Modifier ${plan.name}` : 'Nouveau forfait'}
+      description={preview ? 'Vérifiez l’effet du changement, puis donnez un motif.' : undefined}
+    >
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         {preview ? (
           <>
@@ -184,12 +248,12 @@ function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan
                 </li>
               ))}
             </ul>
-            <Textarea label="Motif" name="reason" value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Offre de lancement Yopougon" autoFocus />
+            {reasonField}
           </>
         ) : (
           <>
-            <Input label="Nom" name="name" value={form.name} onChange={(event) => set({ name: event.target.value })} maxLength={30} />
-            <Input label="Prix mensuel (F CFA)" name="price" inputMode="numeric" value={form.price} onChange={(event) => set({ price: event.target.value })} />
+            <Input label="Nom" name="name" value={form.name} onChange={(event) => set({ name: event.target.value })} maxLength={30} placeholder={plan ? undefined : 'Starter'} autoFocus={!plan} />
+            <Input label="Prix mensuel (F CFA)" name="price" inputMode="numeric" value={form.price} onChange={(event) => set({ price: event.target.value })} placeholder={plan ? undefined : '10 000'} />
             <fieldset className="grid grid-cols-3 gap-3">
               <legend className="mb-1.5 text-[13px] text-ink-2">Limites, vide pour illimité</legend>
               <Input label="Établissements" name="establishments" inputMode="numeric" placeholder="Illimité" value={form.establishments} onChange={(event) => set({ establishments: event.target.value })} />
@@ -202,6 +266,7 @@ function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan
                 <Checkbox key={feature.key} label={feature.label} checked={form.features.includes(feature.key)} onChange={() => toggle(feature.key)} />
               ))}
             </fieldset>
+            {!plan && reasonField}
           </>
         )}
         <FormError message={error} />
@@ -215,11 +280,83 @@ function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan
               Annuler
             </Button>
           )}
-          <Button type="submit" loading={check.isPending || save.isPending}>
-            {preview ? 'Enregistrer' : 'Voir l’effet'}
+          <Button type="submit" loading={check.isPending || save.isPending || create.isPending}>
+            {!plan ? 'Créer' : preview ? 'Enregistrer' : 'Voir l’effet'}
           </Button>
         </DialogActions>
       </form>
     </Dialog>
+  );
+}
+
+/** Un refus 404 ou 409 signale un catalogue changé par un autre administrateur : on le recharge. */
+function useStaleAware(setError: (message: string) => void) {
+  const queryClient = useQueryClient();
+  return (failure: unknown) => {
+    setError(planErrorMessage(failure));
+    const { status } = toHttpError(failure);
+    if (status === 404 || status === 409) void queryClient.invalidateQueries({ queryKey: PLATFORM_PLANS });
+  };
+}
+
+/** Spec 053, R2, R7 et R12 : une décision sur un forfait, toujours avec un motif. */
+function DecisionDialog({ decision, trialName, onClose }: { decision: Decision; trialName?: string; onClose: () => void }) {
+  const queryClient = useQueryClient();
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const { plan, action } = decision;
+  const trial = action === 'trial';
+  const run = useMutation({
+    mutationFn: () => (trial ? platformApi.makeTrialPlan(plan.key, reason.trim()) : platformApi.deletePlan(plan.key, reason.trim())),
+    onSuccess: (result) => {
+      queryClient.setQueryData(PLATFORM_PLANS, result);
+      void queryClient.invalidateQueries({ queryKey: ['platform', 'dashboard'] });
+      toast.success(trial ? `${plan.name} est la formule d’essai` : `Forfait ${plan.name} supprimé`);
+      onClose();
+    },
+    onError: useStaleAware(setError),
+  });
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    run.mutate();
+  }
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title={trial ? `Essai en ${plan.name}` : `Supprimer ${plan.name}`}
+      description={
+        trial
+          ? `Les restaurants qui s’inscrivent démarreront leur essai en ${plan.name}${trialName ? ` au lieu de ${trialName}` : ''}. Ceux déjà en essai gardent leur formule.`
+          : 'Le forfait n’a ni compte ni paiement. Il disparaît de la console et de la page « Abonnement » des propriétaires.'
+      }
+    >
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <Textarea label="Motif" name="reason" value={reason} onChange={(event) => setReason(event.target.value)} autoFocus />
+        <FormError message={error} />
+        <DialogActions>
+          <Button type="button" variant="ghost" onClick={onClose}>
+            Annuler
+          </Button>
+          <Button type="submit" variant={trial ? 'primary' : 'danger'} loading={run.isPending}>
+            {trial ? 'Choisir pour l’essai' : 'Supprimer'}
+          </Button>
+        </DialogActions>
+      </form>
+    </Dialog>
+  );
+}
+
+function IconAction({ label, onClick, danger, children }: { label: string; onClick: () => void; danger?: boolean; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={`grid size-8 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunken ${danger ? 'hover:text-late' : 'hover:text-ink'}`}
+    >
+      {children}
+    </button>
   );
 }
