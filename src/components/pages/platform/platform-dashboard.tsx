@@ -3,10 +3,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDownRight, ArrowUpRight, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { EmptyState, ErrorState, Spinner } from '@/components/ui';
 import { SeriesChart } from '@/components/ui/charts/series-chart';
-import type { PaymentMethod, PlanKey, PlatformDashboard, PlatformTodoReason } from '@/contracts';
+import type { PaymentMethod, PlatformDashboard, PlatformTodoReason } from '@/contracts';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { cn } from '@/lib/utils';
@@ -15,9 +14,11 @@ import { METHOD_LABELS } from '@/components/pages/subscription/subscription-logi
 import {
   actionLabel, conversionRate, dayLabel, monthLabel, TODO_TITLES, todoDetail, todoMessage, trendPercent, whatsappUrl,
 } from './platform-dashboard-logic';
+import { ConsoleHeader, Monogram, Panel, PLAN_COLOR } from './platform-ui';
 
 const money = (minor: number) => formatMoney(minor, 'XOF');
 const today = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const clock = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const dateTime = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 const REASON_COLOR: Record<PlatformTodoReason, string> = {
@@ -26,11 +27,6 @@ const REASON_COLOR: Record<PlatformTodoReason, string> = {
   renewal_due: 'var(--color-progress)',
   near_limit: 'var(--color-brand)',
   inactive: 'var(--color-ink-3)',
-};
-const PLAN_COLOR: Record<PlanKey, string> = {
-  essentiel: 'var(--color-ink-3)',
-  pro: 'var(--color-brand)',
-  premium: 'var(--color-ink)',
 };
 const METHOD_COLOR: Record<PaymentMethod, string> = {
   orange_money: 'var(--color-brand)',
@@ -50,13 +46,20 @@ export function PlatformDashboardPage() {
   const data = query.data;
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-[13px] font-medium text-ink-3 first-letter:uppercase">{today.format(new Date())}</p>
-          <h1 className="mt-0.5 text-[26px] font-semibold tracking-[-0.02em] text-ink">Tableau de bord</h1>
-        </div>
-      </header>
+    <div className="flex flex-col gap-6">
+      <ConsoleHeader
+        eyebrow={<span className="first-letter:uppercase">{today.format(new Date())}</span>}
+        title="Tableau de bord"
+        aside={
+          <p className="inline-flex items-center gap-2 text-[13px] text-ink-3" title="Actualisé toutes les minutes">
+            <span className="relative flex size-2">
+              <span className="absolute inset-0 animate-ping rounded-full bg-done/60" />
+              <span className="relative size-2 rounded-full bg-done" />
+            </span>
+            Mis à jour à {clock.format(query.dataUpdatedAt)}
+          </p>
+        }
+      />
       <Hero data={data} />
       <div className="grid gap-5 lg:grid-cols-3">
         <Todo data={data} className="lg:col-span-2" />
@@ -68,18 +71,6 @@ export function PlatformDashboardPage() {
       </div>
       <Activity data={data} />
     </div>
-  );
-}
-
-function Panel({ title, aside, className, children }: { title: string; aside?: ReactNode; className?: string; children: ReactNode }) {
-  return (
-    <section className={cn('flex min-w-0 flex-col rounded-[20px] bg-surface p-5 shadow-[0_1px_2px_rgb(27_25_23/0.04)] ring-1 ring-line lg:p-6', className)}>
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h2>
-        {aside && <div className="text-[13px] text-ink-3">{aside}</div>}
-      </header>
-      <div className="mt-4 flex min-h-0 flex-1 flex-col">{children}</div>
-    </section>
   );
 }
 
@@ -205,13 +196,7 @@ function Todo({ data, className }: { data: PlatformDashboard; className?: string
             const whatsapp = whatsappUrl(item.phone, todoMessage(item));
             return (
               <li key={`${item.tenantId}-${item.reason}`} className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-paper">
-                <span
-                  aria-hidden
-                  className="grid size-9 shrink-0 place-items-center rounded-full text-[13px] font-semibold text-white"
-                  style={{ background: REASON_COLOR[item.reason] }}
-                >
-                  {item.name.trim().charAt(0).toUpperCase()}
-                </span>
+                <Monogram name={item.name} />
                 <div className="min-w-0 flex-1">
                   <Link href={`/plateforme/comptes/${item.tenantId}`} className="block truncate text-[14px] font-medium text-ink underline-offset-4 hover:underline">
                     {item.name}
@@ -373,11 +358,10 @@ function Activity({ data }: { data: PlatformDashboard }) {
   if (data.recentActivity.length === 0) return null;
   return (
     <Panel title="Activité récente" aside="actions de l’équipe TABILO">
-      <ol className="relative ml-1.5 border-l border-line">
+      <ol className="-my-2 divide-y divide-line">
         {data.recentActivity.map((entry) => (
-          <li key={entry.id} className="relative pb-4 pl-5 last:pb-0">
-            <span aria-hidden className="absolute top-1.5 -left-[4.5px] size-2 rounded-full bg-ink ring-4 ring-surface" />
-            <p className="text-[14px] text-ink">
+          <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
+            <p className="min-w-0 text-[14px] text-ink">
               <span className="font-medium">{actionLabel(entry.action)}</span>
               {entry.tenantId && entry.tenantName && (
                 <>
@@ -388,7 +372,7 @@ function Activity({ data }: { data: PlatformDashboard }) {
                 </>
               )}
             </p>
-            <p className="tabular mt-0.5 text-[12px] text-ink-3">
+            <p className="tabular shrink-0 text-[13px] text-ink-3">
               {dateTime.format(new Date(entry.createdAt))}
               {entry.adminName && ` · ${entry.adminName}`}
             </p>

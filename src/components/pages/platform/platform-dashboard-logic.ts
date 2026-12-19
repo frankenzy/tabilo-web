@@ -97,3 +97,23 @@ export const ACTION_LABELS: Record<string, string> = {
 };
 
 export const actionLabel = (action: string) => ACTION_LABELS[action] ?? action.replace('platform.', '');
+
+const DAY_MS = 86_400_000;
+
+/** Jours calendaires entre aujourd'hui et la date, négatif dans le passé. */
+export function daysFrom(iso: string, now = new Date()): number {
+  const day = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.round((day(new Date(iso)) - day(now)) / DAY_MS);
+}
+
+export function relativeDay(days: number): string {
+  if (days === 0) return 'aujourd’hui';
+  if (days === 1) return 'demain';
+  if (days === -1) return 'hier';
+  return days > 0 ? `dans ${plural(days, 'jour')}` : `il y a ${plural(-days, 'jour')}`;
+}
+
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return words.slice(0, 2).map((word) => word.charAt(0)).join('').toUpperCase() || '?';
+}
