@@ -33,6 +33,7 @@ export interface Me {
   email: string;
   firstName: string;
   lastName: string;
+  phone: string | null;
   mustChangePassword: boolean;
   tenant: { id: string; name: string };
   /** Specs 034 et 035 : abonnement du compte (cadenas, bandeaux). Absent d'une API plus ancienne. */
@@ -127,7 +128,7 @@ export interface PlatformTenantRow {
 
 export interface PlatformTenantDetail extends PlatformTenantRow {
   establishmentsList: { id: string; name: string; phone: string | null; address: string | null }[];
-  owners: { id: string; firstName: string; lastName: string; email: string; status: string }[];
+  owners: { id: string; firstName: string; lastName: string; email: string; phone: string | null; status: string }[];
   payments: Receipt[];
   log: { id: string; action: string; reason: string | null; adminName: string | null; createdAt: string }[];
 }
@@ -920,6 +921,11 @@ export type GuestRequest = z.infer<typeof guestRequestSchema>;
 export const PASSWORD_MIN_LENGTH = 10;
 const password = z.string().min(PASSWORD_MIN_LENGTH, `Au moins ${PASSWORD_MIN_LENGTH} caractères.`).max(128);
 const name = (label: string) => z.string().trim().min(1, `${label} requis.`).max(60);
+// Spec 055, R2 : espaces, points, tirets et indicatif ivoirien ignorés ; l'API enregistre « +225 » suivi des 10 chiffres.
+const ivorianPhone = z
+  .string()
+  .transform((value) => value.replace(/[\s.-]/g, '').replace(/^(\+|00)225/, ''))
+  .pipe(z.string().regex(/^\d{10}$/, 'Numéro ivoirien à 10 chiffres.'));
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email('Adresse e-mail invalide.'),
@@ -931,9 +937,12 @@ export const registerSchema = z.object({
   establishmentName: z.string().trim().min(2, "Nom de l'établissement requis.").max(80),
   firstName: name('Prénom'),
   lastName: name('Nom'),
+  phone: ivorianPhone,
   email: z.string().trim().toLowerCase().email('Adresse e-mail invalide.'),
   password,
 });
+
+export const profileSchema = z.object({ phone: ivorianPhone });
 
 export const changePasswordSchema = z
   .object({ currentPassword: z.string().min(1, 'Mot de passe actuel requis.'), newPassword: password })

@@ -92,7 +92,7 @@ describe('suivi client', () => {
 
 describe('validation des formulaires', () => {
   it('refuse un mot de passe trop court et normalise l’e-mail', () => {
-    const data = { organizationName: 'X SARL', establishmentName: 'Chez X', firstName: 'A', lastName: 'B', email: ' Awa@Example.TEST ', password: 'court' };
+    const data = { organizationName: 'X SARL', establishmentName: 'Chez X', firstName: 'A', lastName: 'B', phone: '0708091011', email: ' Awa@Example.TEST ', password: 'court' };
     expect(registerSchema.safeParse(data).success).toBe(false);
     const ok = registerSchema.parse({ ...data, password: 'assez-long-ici' });
     expect(ok.email).toBe('awa@example.test');

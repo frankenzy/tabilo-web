@@ -12,6 +12,7 @@ import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
 import { ReceiptView } from '@/components/pages/subscription/receipt-view';
 import { METHOD_LABELS } from '@/components/pages/subscription/subscription-logic';
+import { formatPhone } from '@/utils/phone';
 import { usePlatformPlans } from './plans-page';
 import { actionLabel, daysFrom, relativeDay } from './platform-dashboard-logic';
 import { AccountStatus, Monogram, Panel } from './platform-ui';
@@ -250,6 +251,11 @@ function Owners({ tenant }: { tenant: PlatformTenantDetail }) {
                 {owner.firstName} {owner.lastName}
               </span>
               <span className="block truncate text-ink-2">{owner.email}</span>
+              {owner.phone && (
+                <a href={`tel:${owner.phone}`} className="block text-ink-2 underline-offset-4 hover:underline">
+                  {formatPhone(owner.phone)}
+                </a>
+              )}
             </span>
             <Button variant="secondary" size="sm" loading={create.isPending} onClick={() => create.mutate(owner.id)}>
               <KeyRound className="size-4" aria-hidden />

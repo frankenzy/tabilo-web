@@ -62,6 +62,7 @@ test('le gérant crée son établissement', async () => {
   await owner.getByRole('button', { name: 'Suivant' }).click();
   await owner.getByLabel('Prénom').fill('Awa');
   await owner.getByLabel('Nom', { exact: true }).fill('Koné');
+  await owner.getByLabel('Téléphone').fill('07 08 09 10 11');
   await owner.getByLabel('Adresse e-mail').fill(OWNER.email);
   await owner.getByLabel('Mot de passe').fill('court');
   await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
