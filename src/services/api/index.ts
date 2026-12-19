@@ -55,8 +55,6 @@ export const requestsApi = {
   list: (e: string, filters: RequestFilters = {}) =>
     data(http.get<Page<ServiceRequest>>(`${est(e)}/requests`, { params: clean(filters) })),
   get: (e: string, id: string) => data(http.get<ServiceRequestDetail>(`${est(e)}/requests/${id}`)),
-  create: (e: string, body: { tableId: string; requestTypeId: string; note?: string; takeIt?: boolean }) =>
-    data(http.post<ServiceRequest>(`${est(e)}/requests`, body)),
   /** Spec 026, R4 : régler toutes les commandes servies non réglées de l'occupation d'une table. */
   settleTable: (e: string, tableId: string) =>
     data(http.post<SettleResult>(`${est(e)}/requests/settle-table`, { tableId })),

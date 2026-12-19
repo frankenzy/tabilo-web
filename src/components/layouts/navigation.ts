@@ -1,5 +1,5 @@
 import {
-  Armchair, BarChart3, BookOpen, ConciergeBell, CookingPot, CreditCard, History, LayoutDashboard, ScrollText, Settings, Users, type LucideIcon,
+  Armchair, BarChart3, BookOpen, CookingPot, CreditCard, History, LayoutDashboard, ScrollText, Settings, Users, type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -14,7 +14,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: '/app/tables', label: 'Tables', icon: Armchair, anyOf: ['analytics.read'] },
   { href: '/app/commandes', label: 'Commandes', icon: CookingPot, anyOf: ['requests.handle'] },
   { href: '/app/carte', label: 'Menus', icon: BookOpen, anyOf: ['requests.read'] },
-  { href: '/app/service', label: 'Service', icon: ConciergeBell, anyOf: ['requests.read'] },
   { href: '/app/equipe', label: 'Employés', icon: Users, anyOf: ['staff.manage'] },
   { href: '/app/statistiques', label: 'Rapport', icon: BarChart3, anyOf: ['analytics.read'] },
   { href: '/app/parametres', label: 'Paramètres', icon: Settings, anyOf: ['establishment.update', 'request_types.manage', 'escalation.manage'] },

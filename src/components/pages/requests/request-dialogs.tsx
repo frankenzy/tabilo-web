@@ -1,30 +1,28 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { ReceiptText } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { Badge, Button, Checkbox, Dialog, DialogActions, FormError, Select, Spinner, Textarea } from '@/components/ui';
+import { Badge, Button, Dialog, DialogActions, FormError, Select, Spinner, Textarea } from '@/components/ui';
 import { EVENT_LABELS, STATUS_LABELS, STATUS_TONE } from '@/constants/requests';
 import type { OrderReceipt, ServiceRequest } from '@/contracts';
 import { estKey, useEstablishmentId, useTimezone } from '@/hooks/use-establishment';
 import { receiptsApi, requestsApi } from '@/services/api';
 import { errorMessage, toHttpError } from '@/services/http';
 import { ReceiptDialog } from '@/components/pages/receipts/receipt-sheet';
-import { useAuthStore, useCan } from '@/stores/auth.store';
+import { useAuthStore } from '@/stores/auth.store';
 import { toast } from '@/stores/toast.store';
 import { formatDateTime, formatDuration } from '@/utils/time';
-import { useFloor, useRequestAction, useRequestTypes, useStaff } from './use-requests';
+import { useRequestAction, useStaff } from './use-requests';
 import { PrecisionBanner } from './precisions';
 import { OrderLines } from './order-lines';
 
 export type RequestDialog =
   | { kind: 'assign' | 'transfer' | 'release' | 'cancel' | 'detail'; request: ServiceRequest }
-  | { kind: 'create' }
   | null;
 
 export function RequestDialogs({ dialog, onClose }: { dialog: RequestDialog; onClose: () => void }) {
   if (!dialog) return null;
-  if (dialog.kind === 'create') return <CreateRequestDialog onClose={onClose} />;
   if (dialog.kind === 'detail') return <RequestDetail request={dialog.request} onClose={onClose} />;
   if (dialog.kind === 'assign' || dialog.kind === 'transfer') return <PersonDialog kind={dialog.kind} request={dialog.request} onClose={onClose} />;
   return <ReasonDialog kind={dialog.kind} request={dialog.request} onClose={onClose} />;
@@ -132,88 +130,6 @@ function ReasonDialog({ kind, request, onClose }: { kind: 'release' | 'cancel'; 
   );
 }
 
-/** Demande saisie par le personnel : pour un client sans smartphone, ou une demande faite de vive voix. */
-function CreateRequestDialog({ onClose }: { onClose: () => void }) {
-  const establishmentId = useEstablishmentId();
-  const queryClient = useQueryClient();
-  const floor = useFloor();
-  const types = useRequestTypes();
-  const canHandle = useCan('requests.handle');
-  const [tableId, setTableId] = useState('');
-  const [requestTypeId, setRequestTypeId] = useState('');
-  const [note, setNote] = useState('');
-  const [takeIt, setTakeIt] = useState(canHandle);
-  const [error, setError] = useState<string | null>(null);
-
-  const create = useMutation({
-    mutationFn: () => requestsApi.create(establishmentId, { tableId, requestTypeId, note: note.trim() || undefined, takeIt: canHandle && takeIt }),
-    onSuccess: () => {
-      toast.success('Demande créée');
-      void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'requests') });
-      void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'live') });
-      onClose();
-    },
-    onError: (e) => setError(errorMessage(e)),
-  });
-
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!tableId || !requestTypeId) return setError('Choisissez une table et un type de demande.');
-    setError(null);
-    create.mutate();
-  }
-
-  // Une commande se passe depuis la carte, par le client : le personnel ne crée que des demandes de service.
-  // Spec 029 : le personnel peut aussi saisir un appel pour une table.
-  const activeTypes = (types.data ?? []).filter((type) => type.isActive && (type.kind === 'service' || type.kind === 'call'));
-  const hasTables = (floor.data ?? []).some((area) => area.tables.length > 0);
-
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title="Nouvelle demande" description="Pour un client qui s’adresse directement à vous.">
-      {floor.isPending || types.isPending ? (
-        <Spinner />
-      ) : !hasTables ? (
-        <p className="text-sm text-ink-2">Aucune table n’est configurée. Ajoutez-en depuis l’écran Salle.</p>
-      ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4">
-          <Select label="Table" value={tableId} onChange={(e) => setTableId(e.target.value)}>
-            <option value="">Choisir…</option>
-            {(floor.data ?? []).map((area) => (
-              <optgroup key={area.id} label={area.name}>
-                {area.tables.map((table) => (
-                  <option key={table.id} value={table.id}>
-                    Table {table.label}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </Select>
-          <Select label="Demande" value={requestTypeId} onChange={(e) => setRequestTypeId(e.target.value)}>
-            <option value="">Choisir…</option>
-            {activeTypes.map((type) => (
-              <option key={type.id} value={type.id}>
-                {type.label}
-              </option>
-            ))}
-          </Select>
-          <Textarea label="Précision (facultatif)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} rows={2} />
-          {canHandle && <Checkbox label="Je m’en occupe" hint="La demande vous est affectée et acceptée." checked={takeIt} onChange={(e) => setTakeIt(e.target.checked)} />}
-          <FormError message={error} />
-          <DialogActions>
-            <Button variant="secondary" onClick={onClose}>
-              Annuler
-            </Button>
-            <Button type="submit" loading={create.isPending}>
-              Créer la demande
-            </Button>
-          </DialogActions>
-        </form>
-      )}
-    </Dialog>
-  );
-}
-
-/** Spec 049, R11 : le reçu d'une commande réglée, à tout moment (CA-049-14). */
 function ReceiptButton({ requestId }: { requestId: string }) {
   const establishmentId = useEstablishmentId();
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);

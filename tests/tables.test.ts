@@ -24,7 +24,7 @@ const TABLES = [
 
 describe('Spec 006 — vue des tables', () => {
   it('CA-006-01 — l’entrée « Tables » apparaît pour le gérant et le propriétaire, pas pour le serveur', () => {
-    const waiter = ['floor.read', 'sessions.manage', 'requests.read', 'requests.create', 'requests.handle', 'staff.read'];
+    const waiter = ['floor.read', 'sessions.manage', 'requests.read', 'requests.handle', 'staff.read'];
     expect(visibleNav(waiter).map((item) => item.label)).not.toContain('Tables');
     expect(visibleNav([...waiter, 'analytics.read']).map((item) => item.label)).toContain('Tables');
   });
