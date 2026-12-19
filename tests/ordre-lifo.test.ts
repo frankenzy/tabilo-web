@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { newestFirst, tableSheet } from '@/components/pages/requests/table-bill';
-import { byUrgency } from '@/components/pages/service/service-order';
 import type { ServiceRequest } from '@/contracts';
 
 /** Spec 048 — le plus récent d'abord, groupes épinglés en tête. */
@@ -19,13 +18,6 @@ describe('Spec 048 — ordre LIFO', () => {
     expect(sheet.bills.map((row) => row.id)).toEqual(['b1', 'b0']);
     expect(sheet.others.map((row) => row.id)).toEqual(['o2', 'o1']);
     expect(sheet.compact).toBe(true);
-  });
-
-  it('CA-048-04 — « Service » : une demande prioritaire ancienne reste au-dessus d’une demande normale récente', () => {
-    const urgentOld = request('u', 'order', 1, { priority: 'high' } as Partial<ServiceRequest>);
-    const recent = request('r', 'order', 9);
-    const older = request('o', 'order', 5);
-    expect([recent, older, urgentOld].sort(byUrgency).map((row) => row.id)).toEqual(['u', 'r', 'o']);
   });
 
   it('R1 — newestFirst', () => {

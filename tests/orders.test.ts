@@ -7,7 +7,7 @@ import type { MenuCategory, ServiceRequest } from '@/contracts';
 import { URGENCY_LABEL, URGENCY_TILE, urgencyOf } from '@/utils/urgency';
 
 const T0 = Date.parse('2026-11-12T12:00:00Z');
-const WAITER = ['floor.read', 'sessions.manage', 'requests.read', 'requests.create', 'requests.handle', 'staff.read'];
+const WAITER = ['floor.read', 'sessions.manage', 'requests.read', 'requests.handle', 'staff.read'];
 const viewer = (id: string, permissions = WAITER) => ({ id, can: (p: string) => permissions.includes(p) });
 
 let seq = 0;

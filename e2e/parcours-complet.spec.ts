@@ -142,16 +142,15 @@ test('le serveur se connecte, change son mot de passe et n’accède pas à l’
 
   // Premier écran autorisé du menu : « Commandes » pour un serveur.
   await expect(waiter).toHaveURL(/\/app\/commandes/);
-  await waiter.getByRole('link', { name: 'Service' }).click();
-  await expect(waiter).toHaveURL(/\/app\/service/);
-  await expect(waiter.getByText('Rien à prendre pour l’instant')).toBeVisible();
+  await expect(waiter.getByRole('link', { name: 'Service' })).toHaveCount(0);
   await expect(waiter.getByRole('link', { name: 'Employés' })).toHaveCount(0);
   await expectNoHorizontalScroll(waiter);
 
   await waiter.goto('/app/equipe');
   await expect(waiter.getByText('Accès réservé')).toBeVisible();
+  // Spec 054, CA-054-01 : la page « Service » n'existe plus.
   await waiter.goto('/app/service');
-  await expect(waiter.getByText('Rien à prendre pour l’instant')).toBeVisible();
+  await expect(waiter.getByRole('heading', { name: 'Page introuvable' })).toBeVisible();
 });
 
 test('le client scanne le QR et envoie une demande', async () => {
@@ -308,8 +307,8 @@ test('un QR inconnu est refusé proprement', async ({ browser }) => {
 
 test('l’espace de service reste utilisable sur tablette, et la déconnexion ferme l’accès', async () => {
   await waiter.setViewportSize({ width: 820, height: 1180 });
-  await waiter.goto('/app/service');
-  await expect(waiter.getByRole('heading', { name: 'Service' })).toBeVisible();
+  await waiter.goto('/app/commandes');
+  await expect(waiter.getByRole('heading', { name: 'Commandes' })).toBeVisible();
   await expectNoHorizontalScroll(waiter);
   await owner.setViewportSize(MOBILE);
   await owner.goto('/app/dashboard');
@@ -319,6 +318,6 @@ test('l’espace de service reste utilisable sur tablette, et la déconnexion fe
   await waiter.getByRole('button', { name: 'Mon compte' }).click();
   await waiter.getByRole('menuitem', { name: 'Se déconnecter' }).click();
   await expect(waiter).toHaveURL((url) => url.pathname === '/');
-  await waiter.goto('/app/service');
-  await expect(waiter).toHaveURL(/\/\?next=%2Fapp%2Fservice/);
+  await waiter.goto('/app/commandes');
+  await expect(waiter).toHaveURL(/\/\?next=%2Fapp%2Fcommandes/);
 });
