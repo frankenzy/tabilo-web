@@ -54,12 +54,12 @@ test('un espace protégé renvoie vers la connexion', async ({ browser }) => {
 });
 
 test('le gérant crée son établissement', async () => {
-  await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
-  await owner.getByRole('button', { name: 'Créer mon compte' }).click();
+  await owner.getByRole('button', { name: 'Suivant' }).click();
   await expect(owner.getByText('Nom de l\'entreprise requis.')).toBeVisible();
 
   await owner.getByLabel('Entreprise').fill('Maquis du Plateau SARL');
   await owner.getByLabel('Nom de l’établissement').fill('Maquis du Plateau');
+  await owner.getByRole('button', { name: 'Suivant' }).click();
   await owner.getByLabel('Prénom').fill('Awa');
   await owner.getByLabel('Nom', { exact: true }).fill('Koné');
   await owner.getByLabel('Adresse e-mail').fill(OWNER.email);
