@@ -47,6 +47,15 @@
   --radius-card: 14px;
   --shadow-pop: 0 12px 40px -12px rgb(27 25 23 / 0.25);
 
+  /* Formes partagées avec l'écran client : l'espace de gestion les redéfinit plus bas, le client garde celles-ci. */
+  --radius-button: 0.5rem;
+  --radius-control: 0.5rem;
+  --radius-dialog: 1rem;
+  --sheet-gap: 0px;
+  --radius-floating: 0px;
+  --dialog-close-bg: transparent;
+  --shadow-card: 0 0 #0000;
+
   /*
     Mouvements « à la Apple » : courbes douces qui démarrent vite et se posent lentement,
     durées courtes (200 à 450 ms), jamais de rebond appuyé.
@@ -231,6 +240,43 @@
 @keyframes attention {
   0%, 100% { box-shadow: 0 0 0 0 rgb(217 45 32 / 0.45); }
   50% { box-shadow: 0 0 0 6px rgb(217 45 32 / 0); }
+}
+
+/*
+ * Espace de gestion : formes continues et matière « verre » des interfaces Apple récentes.
+ * `:has` plutôt qu'une classe sur <html> : les fenêtres, rendues hors de l'arbre, en profitent aussi, sans script.
+ */
+:root:has([data-espace='gestion']) {
+  --radius-card: 22px;
+  --radius-button: 9999px;
+  --radius-control: 12px;
+  --radius-dialog: 28px;
+  --sheet-gap: 8px;
+  --radius-floating: 28px;
+  --dialog-close-bg: rgb(239 236 230 / 0.7);
+  --shadow-card: 0 1px 2px rgb(27 25 23 / 0.04), 0 10px 28px -14px rgb(27 25 23 / 0.16);
+  --shadow-pop: 0 24px 60px -20px rgb(27 25 23 / 0.35), 0 0 0 1px rgb(27 25 23 / 0.05);
+
+  & body {
+    /* Un fond légèrement teinté : sans profondeur derrière lui, le verre ne se lit pas. */
+    background:
+      radial-gradient(1100px 620px at 8% -10%, rgb(253 238 230 / 0.9), transparent 62%),
+      radial-gradient(900px 560px at 100% 0%, rgb(238 240 253 / 0.85), transparent 58%),
+      var(--color-paper);
+    background-attachment: fixed;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgb(255 255 255 / 0.68);
+    backdrop-filter: blur(28px) saturate(1.8);
+    -webkit-backdrop-filter: blur(28px) saturate(1.8);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      0 0 0 1px rgb(27 25 23 / 0.06),
+      0 14px 36px -18px rgb(27 25 23 / 0.3);
+  }
 }
 
 @layer base {

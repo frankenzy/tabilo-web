@@ -5,12 +5,13 @@ import {
 export interface NavItem {
   href: string;
   label: string;
+  short?: string;
   icon: LucideIcon;
   anyOf: string[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: '/app/dashboard', label: 'Tableau de bord', icon: LayoutDashboard, anyOf: ['analytics.read'] },
+  { href: '/app/dashboard', label: 'Tableau de bord', short: 'Accueil', icon: LayoutDashboard, anyOf: ['analytics.read'] },
   { href: '/app/tables', label: 'Tables', icon: Armchair, anyOf: ['analytics.read'] },
   { href: '/app/commandes', label: 'Commandes', icon: CookingPot, anyOf: ['requests.handle'] },
   { href: '/app/carte', label: 'Menus', icon: BookOpen, anyOf: ['requests.read'] },

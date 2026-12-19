@@ -47,7 +47,7 @@ export function useChartKind(storageId: string): [ChartKind, (kind: ChartKind) =
 export function ChartKindPicker({ value, onChange, label = 'Type de graphique' }: { value: ChartKind; onChange: (kind: ChartKind) => void; label?: string }) {
   const { container, register, indicator } = useSlidingIndicator(value);
   return (
-    <div ref={container} role="radiogroup" aria-label={label} className="relative flex gap-0.5 rounded-lg bg-sunken p-1">
+    <div ref={container} role="radiogroup" aria-label={label} className="relative flex gap-0.5 rounded-full bg-sunken/80 p-1">
       {indicator}
       {CHART_KINDS.map((kind) => {
         const Icon = ICONS[kind.value];
@@ -62,7 +62,7 @@ export function ChartKindPicker({ value, onChange, label = 'Type de graphique' }
             aria-label={kind.label}
             title={kind.label}
             onClick={() => onChange(kind.value)}
-            className={cn('relative grid size-7 place-items-center rounded-md transition-colors duration-300', active ? 'text-ink' : 'text-ink-3 hover:text-ink')}
+            className={cn('relative grid size-7 place-items-center rounded-full transition-colors duration-300', active ? 'text-ink' : 'text-ink-3 hover:text-ink')}
           >
             <Icon className="size-4" aria-hidden />
           </button>

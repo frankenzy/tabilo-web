@@ -22,8 +22,8 @@ import { TermsGate } from './terms-gate';
 import { Brand } from './brand';
 import { visibleNav, type NavItem } from './navigation';
 
-const MENU = 'z-50 rounded-xl bg-surface p-1 shadow-pop ring-1 ring-line animate-rise';
-const MENU_ITEM = 'flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink outline-none data-[highlighted]:bg-sunken';
+const MENU = 'glass z-50 rounded-[20px] p-1.5 animate-rise';
+const MENU_ITEM = 'flex cursor-pointer items-center gap-2.5 rounded-[14px] px-3 py-2 text-sm text-ink outline-none data-[highlighted]:bg-ink/[0.06]';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const establishmentId = useEstablishmentId();
@@ -36,9 +36,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isActive = (item: NavItem) => pathname === item.href || pathname.startsWith(`${item.href}/`);
 
   return (
-    <div className="min-h-dvh lg:pl-60">
-      <aside className="no-print fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface px-3 py-4 lg:flex">
-        <Link href="/app" className="px-2">
+    <div data-espace="gestion" className="min-h-dvh lg:pl-[16.5rem]">
+      <aside className="glass no-print fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[26px] px-3 py-4 lg:flex">
+        <Link href="/app" className="px-2.5 pt-1">
           <Brand />
         </Link>
         <div className="mt-5">
@@ -51,11 +51,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               href={item.href}
               aria-current={isActive(item) ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-                isActive(item) ? 'bg-ink text-white' : 'text-ink-2 hover:bg-sunken hover:text-ink',
+                'flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-[color,background-color,box-shadow] duration-200 ease-apple',
+                isActive(item)
+                  ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(0_0_0/0.14)]'
+                  : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink',
               )}
             >
-              <item.icon className="size-4" aria-hidden />
+              <item.icon className={cn('size-[18px]', isActive(item) ? 'text-brand' : 'text-ink-3')} aria-hidden />
               {item.label}
             </Link>
           ))}
@@ -63,12 +65,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <UserMenu side="top" />
       </aside>
 
-      <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-line bg-paper/90 px-4 backdrop-blur lg:px-8">
-        <div className="min-w-0 lg:hidden">
+      <header className="no-print pointer-events-none sticky top-0 z-30 flex items-center justify-between gap-2 px-3 pt-3 lg:px-8">
+        <div className="glass pointer-events-auto min-w-0 rounded-full py-1 pr-1 pl-1 lg:hidden">
           <EstablishmentSwitcher compact />
         </div>
         <div className="hidden lg:block" />
-        <div className="flex items-center gap-1">
+        <div className="glass pointer-events-auto flex h-11 items-center gap-0.5 rounded-full pr-1 pl-3">
           <ConnectionStatus />
           <Notifications />
           <div className="lg:hidden">
@@ -81,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <AccountBanner />
       <TermsGate />
 
-      <div key={pathname} className="w-full animate-page-in px-4 pt-6 pb-28 lg:px-8 lg:pb-12">
+      <div key={pathname} className="w-full animate-page-in px-4 pt-5 pb-32 lg:px-8 lg:pb-12">
         {children}
       </div>
 
@@ -90,22 +92,31 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Spec 049, R6 : le reçu s'ouvre après chaque règlement, sur toutes les pages. */}
       {establishmentId && <ReceiptSheet />}
 
-      <nav aria-label="Navigation principale" className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav
+        aria-label="Navigation principale"
+        className="glass no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-30 flex rounded-full p-1 lg:hidden"
+      >
         {primary.map((item) => (
           <Link
             key={item.href}
             href={item.href}
             aria-current={isActive(item) ? 'page' : undefined}
-            className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium', isActive(item) ? 'text-ink' : 'text-ink-3')}
+            className={cn(
+              'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10.5px] font-medium transition-colors duration-200',
+              isActive(item) ? 'bg-ink/[0.07] text-brand' : 'text-ink-2',
+            )}
           >
             <item.icon className="size-5" aria-hidden />
-            {item.label}
+            <span className="max-w-full truncate px-1">{item.short ?? item.label}</span>
           </Link>
         ))}
         {overflow.length > 0 && (
           <Menu.Root>
             <Menu.Trigger
-              className={cn('flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium', overflow.some(isActive) ? 'text-ink' : 'text-ink-3')}
+              className={cn(
+                'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10.5px] font-medium transition-colors duration-200',
+                overflow.some(isActive) ? 'bg-ink/[0.07] text-brand' : 'text-ink-2',
+              )}
             >
               <MoreHorizontal className="size-5" aria-hidden />
               Plus
@@ -148,7 +159,7 @@ function EstablishmentSwitcher({ compact }: { compact?: boolean }) {
   if (me.memberships.length < 2) return <div className="px-2">{label}</div>;
   return (
     <Menu.Root>
-      <Menu.Trigger className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-sunken" aria-label="Changer d’établissement">
+      <Menu.Trigger className="flex w-full items-center justify-between gap-2 rounded-full px-2 py-1.5 transition-colors hover:bg-ink/[0.05]" aria-label="Changer d’établissement">
         {label}
         <ChevronsUpDown className="size-4 shrink-0 text-ink-3" aria-hidden />
       </Menu.Trigger>
@@ -198,10 +209,10 @@ function Notifications() {
 
   return (
     <Menu.Root onOpenChange={(open) => !open && unread > 0 && readAll.mutate()}>
-      <Menu.Trigger className="relative rounded-lg p-2 text-ink-2 hover:bg-sunken hover:text-ink" aria-label={unread > 0 ? `Notifications, ${unread} non lues` : 'Notifications'}>
-        <Bell className="size-5" aria-hidden />
+      <Menu.Trigger className="relative grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-ink/[0.06] hover:text-ink" aria-label={unread > 0 ? `Notifications, ${unread} non lues` : 'Notifications'}>
+        <Bell className="size-[18px]" aria-hidden />
         {unread > 0 && (
-          <span className="tabular absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] leading-4 font-semibold text-white">
+          <span className="tabular absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] leading-4 font-semibold text-white">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -244,8 +255,11 @@ function UserMenu({ side, compact }: { side: 'top' | 'bottom'; compact?: boolean
 
   return (
     <Menu.Root>
-      <Menu.Trigger className={cn('flex items-center gap-2.5 rounded-lg text-left hover:bg-sunken', compact ? 'p-1' : 'w-full p-2')} aria-label="Mon compte">
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sunken text-xs font-semibold text-ink">{initials}</span>
+      <Menu.Trigger
+        className={cn('flex items-center gap-2.5 text-left transition-colors hover:bg-ink/[0.05]', compact ? 'rounded-full p-0.5' : 'w-full rounded-[18px] p-2')}
+        aria-label="Mon compte"
+      >
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-b from-ink-2 to-ink text-xs font-semibold text-white">{initials}</span>
         {!compact && (
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium text-ink">
