@@ -27,7 +27,7 @@ export default function Page() {
       <h2>3. Formules, essai et paiement</h2>
       <ul>
         <li>Le service est proposé selon les formules Essentiel, Pro et Premium, dont le contenu et le prix sont affichés dans la page « Abonnement ».</li>
-        <li>Un essai gratuit de 7 jours en formule Pro est ouvert à l’inscription.</li>
+        <li>Un essai gratuit de 3 jours est ouvert à l’inscription.</li>
         <li>
           L’abonnement se paie d’avance, pour 1, 3, 6 ou 12 mois, auprès de l’éditeur (espèces, Mobile Money ou virement) ; un reçu est remis pour chaque
           paiement.
