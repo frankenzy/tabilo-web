@@ -45,7 +45,8 @@ export interface Me {
   }[];
 }
 
-export type PlanKey = 'essentiel' | 'pro' | 'premium';
+/** Spec 053 : clé d'un forfait, tirée de son nom à la création (`essentiel`, `starter-2`). */
+export type PlanKey = string;
 export type AccountState = 'trial' | 'active' | 'past_due' | 'suspended';
 export type PlanFeature = 'bundles' | 'promotions' | 'yearly_stats' | 'custom_roles' | 'options' | 'exports' | 'loyalty';
 export type PaymentMethod = 'cash' | 'orange_money' | 'mtn_momo' | 'moov_money' | 'wave' | 'bank_transfer';
@@ -179,6 +180,12 @@ export interface PlatformPlan {
   version: number;
   updatedAt: string | null;
   updatedBy: string | null;
+  /** `null` pour les trois forfaits d'origine. */
+  createdAt: string | null;
+  createdBy: string | null;
+  isTrial: boolean;
+  /** Spec 053, R7 : ni compte, même fermé, ni paiement, et pas la formule d'essai. */
+  deletable: boolean;
   accounts: number;
   mrrMinor: number;
 }

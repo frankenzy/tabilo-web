@@ -14,7 +14,8 @@ import { METHOD_LABELS } from '@/components/pages/subscription/subscription-logi
 import {
   actionLabel, conversionRate, dayLabel, monthLabel, TODO_TITLES, todoDetail, todoMessage, trendPercent, whatsappUrl,
 } from './platform-dashboard-logic';
-import { ConsoleHeader, Monogram, Panel, PLAN_COLOR } from './platform-ui';
+import { planColors } from './platform-plans-logic';
+import { ConsoleHeader, Monogram, Panel } from './platform-ui';
 
 const money = (minor: number) => formatMoney(minor, 'XOF');
 const today = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -263,11 +264,12 @@ const share = (value: number, total: number) => (total > 0 ? Math.round((value /
 function Accounts({ data }: { data: PlatformDashboard }) {
   const { accounts } = data;
   const total = accounts.byPlan.reduce((sum, row) => sum + row.count, 0);
-  const parts = accounts.byPlan.map((row) => ({ key: row.plan, value: row.count, color: PLAN_COLOR[row.plan] }));
+  const colors = planColors(accounts.byPlan.map((row) => row.plan));
+  const parts = accounts.byPlan.map((row) => ({ key: row.plan, value: row.count, color: colors.get(row.plan)! }));
   return (
     <Panel title="Comptes par formule" aside={<span className="tabular">{total} au total</span>}>
       <StackedBar parts={parts} label={accounts.byPlan.map((row) => `${row.name} : ${row.count}`).join(', ')} />
-      <Legend rows={accounts.byPlan.map((row) => ({ key: row.plan, label: row.name, color: PLAN_COLOR[row.plan], value: String(row.count), share: share(row.count, total) }))} />
+      <Legend rows={accounts.byPlan.map((row) => ({ key: row.plan, label: row.name, color: colors.get(row.plan)!, value: String(row.count), share: share(row.count, total) }))} />
       <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-line pt-4">
         <SmallFigure label="Nouveaux" value={accounts.newThisMonth} tone={accounts.newThisMonth > 0 ? 'text-done' : undefined} prefix="+" />
         <SmallFigure label="Perdus" value={accounts.lostThisMonth} tone={accounts.lostThisMonth > 0 ? 'text-late' : undefined} prefix="−" />

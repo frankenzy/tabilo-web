@@ -21,6 +21,22 @@ export const formOf = (plan: PlatformPlan): PlanForm => ({
   features: plan.features,
 });
 
+export const EMPTY_PLAN_FORM: PlanForm = { name: '', price: '', establishments: '', tables: '', staff: '', features: [] };
+
+const ORIGINAL_COLORS: Record<string, string> = {
+  essentiel: 'var(--color-ink-3)',
+  pro: 'var(--color-brand)',
+  premium: 'var(--color-ink)',
+};
+/** Spec 053, R9 : des teintes sans sens d'état dans la console ; six, car les forfaits d'origine inutilisés peuvent être supprimés. */
+const EXTRA_COLORS = ['var(--color-ready)', 'var(--color-pay)', 'var(--color-message)', 'var(--color-call-ink)', 'var(--color-wait-ink)', 'var(--color-calm-ink)'];
+
+/** La couleur de chaque forfait, donnée par son rang parmi les forfaits créés : la même sur toutes les pages qui listent le catalogue. */
+export function planColors(keys: string[]): Map<string, string> {
+  const extras = keys.filter((key) => !(key in ORIGINAL_COLORS));
+  return new Map(keys.map((key) => [key, ORIGINAL_COLORS[key] ?? EXTRA_COLORS[extras.indexOf(key)]]));
+}
+
 const toInteger = (text: string) => Number(text.replace(/\s/g, ''));
 const toLimit = (text: string) => (text.trim() === '' ? null : toInteger(text));
 
