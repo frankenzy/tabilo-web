@@ -27,7 +27,7 @@ export function SalesPeriodFilter({ period, onChange }: { period: SalesPeriod; o
   const yearly = useFeature('yearly_stats');
   const yearlyPlan = useFeaturePlan('yearly_stats');
   return (
-    <div ref={segments.container} role="tablist" aria-label="Période des ventes" className="relative flex gap-1 rounded-lg bg-sunken p-1">
+    <div ref={segments.container} role="tablist" aria-label="Période des ventes" className="relative flex gap-1 rounded-full bg-sunken/80 p-1">
       {segments.indicator}
       {PERIODS.map((option) => (
         <button
@@ -40,7 +40,7 @@ export function SalesPeriodFilter({ period, onChange }: { period: SalesPeriod; o
           title={option.value === 'year' && !yearly ? `Avec la formule ${yearlyPlan}` : undefined}
           onClick={() => onChange(option.value)}
           className={cn(
-            'relative rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-300',
+            'relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-300',
             period === option.value ? 'text-ink' : 'text-ink-3 hover:text-ink',
           )}
         >

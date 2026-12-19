@@ -42,7 +42,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-lg font-medium whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-200 ease-apple select-none enabled:active:scale-[0.97]',
+        'inline-flex shrink-0 items-center justify-center rounded-(--radius-button) font-medium whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-200 ease-apple select-none enabled:active:scale-[0.97]',
         BUTTON_VARIANTS[variant],
         BUTTON_SIZES[size],
         className,
@@ -56,7 +56,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 });
 
 const CONTROL =
-  'w-full rounded-lg bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-line placeholder:text-ink-3 ' +
+  'w-full rounded-(--radius-control) bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-line placeholder:text-ink-3 ' +
   'focus:outline-none focus:ring-2 focus:ring-ink disabled:bg-sunken disabled:text-ink-3 aria-[invalid=true]:ring-late';
 
 interface FieldShellProps {
@@ -179,15 +179,15 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-[26px] w-[44px] shrink-0 items-center rounded-full transition-colors duration-300 ease-apple disabled:cursor-not-allowed disabled:opacity-45',
+        'relative inline-flex h-7 w-[52px] shrink-0 items-center rounded-full transition-colors duration-300 ease-apple disabled:cursor-not-allowed disabled:opacity-45',
         checked ? 'bg-done' : 'bg-line',
       )}
     >
       <span
         aria-hidden
         className={cn(
-          'absolute left-[3px] size-5 rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.2)] transition-transform duration-[380ms] ease-spring',
-          checked && 'translate-x-[18px]',
+          'absolute left-[3px] h-[22px] w-[30px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.2)] transition-transform duration-[380ms] ease-spring',
+          checked && 'translate-x-[16px]',
         )}
       />
     </button>
@@ -222,8 +222,8 @@ export function Dialog({ open, onOpenChange, title, description, children, varia
           className={cn(
             'fixed z-50 flex flex-col bg-surface shadow-pop focus:outline-none',
             variant === 'modal'
-              ? 'inset-x-0 bottom-0 max-h-[92dvh] animate-sheet-up rounded-t-2xl sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:animate-pop-in sm:rounded-2xl'
-              : 'inset-y-0 right-0 w-full max-w-lg animate-slide-in-right',
+              ? 'inset-x-(--sheet-gap) bottom-(--sheet-gap) max-h-[92dvh] animate-sheet-up rounded-t-(--radius-dialog) rounded-b-(--radius-floating) sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:animate-pop-in sm:rounded-(--radius-dialog)'
+              : 'inset-y-(--sheet-gap) right-(--sheet-gap) w-[calc(100%-2*var(--sheet-gap))] max-w-lg animate-slide-in-right rounded-(--radius-floating)',
           )}
         >
           <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3">
@@ -235,7 +235,7 @@ export function Dialog({ open, onOpenChange, title, description, children, varia
                 <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
               )}
             </div>
-            <DialogPrimitive.Close className="-mt-1 -mr-1 rounded-lg p-2 text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Fermer">
+            <DialogPrimitive.Close className="-mt-1 -mr-1 rounded-(--radius-button) bg-(--dialog-close-bg) p-2 text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Fermer">
               <X className="size-4" aria-hidden />
             </DialogPrimitive.Close>
           </div>
@@ -307,9 +307,9 @@ export function Spinner({ label = 'Chargement…', className }: { label?: string
 
 export function EmptyState({ icon, title, description, action }: { icon?: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-(--radius-card) border border-dashed border-line px-6 py-12 text-center">
-      {icon && <div className="mb-1 text-ink-3">{icon}</div>}
-      <p className="text-sm font-medium text-ink">{title}</p>
+    <div className="flex flex-col items-center gap-2 rounded-(--radius-card) bg-surface/60 px-6 py-14 text-center ring-1 ring-line/70">
+      {icon && <div className="mb-2 grid size-12 place-items-center rounded-full bg-sunken text-ink-3">{icon}</div>}
+      <p className="text-[15px] font-semibold tracking-tight text-ink">{title}</p>
       {description && <p className="max-w-sm text-sm text-ink-2">{description}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>
@@ -341,10 +341,10 @@ export function FormError({ message }: { message?: string | null }) {
 
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight text-ink">{title}</h1>
-        {description && <p className="mt-1 text-sm text-ink-2">{description}</p>}
+    <header className="mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0">
+        <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-ink sm:text-[32px]">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
@@ -353,7 +353,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 export function Card({ className, children, style }: { className?: string; children: ReactNode; style?: CSSProperties }) {
   return (
-    <section className={cn('rounded-(--radius-card) bg-surface ring-1 ring-line', className)} style={style}>
+    <section className={cn('rounded-(--radius-card) bg-surface shadow-(--shadow-card) ring-1 ring-line/70', className)} style={style}>
       {children}
     </section>
   );
@@ -390,7 +390,7 @@ export function useSlidingIndicator<T extends string | number>(value: T) {
   const indicator = box && (
     <span
       aria-hidden
-      className="pointer-events-none absolute rounded-lg bg-surface shadow-sm transition-[left,top,width,height] duration-[380ms] ease-apple"
+      className="pointer-events-none absolute rounded-full bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),0_3px_10px_-2px_rgb(0_0_0/0.12)] transition-[left,top,width,height] duration-[380ms] ease-apple"
       style={box}
     />
   );
@@ -400,7 +400,7 @@ export function useSlidingIndicator<T extends string | number>(value: T) {
 export function Tabs<T extends string>({ value, onChange, tabs, label }: TabsProps<T>) {
   const { container, register, indicator } = useSlidingIndicator(value);
   return (
-    <div ref={container} role="tablist" aria-label={label} className="relative flex gap-1 overflow-x-auto rounded-xl bg-sunken p-1">
+    <div ref={container} role="tablist" aria-label={label} className="relative flex gap-1 overflow-x-auto rounded-full bg-sunken/80 p-1">
       {indicator}
       {tabs.map((tab) => (
         <button
@@ -411,7 +411,7 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: TabsPro
           aria-selected={value === tab.value}
           onClick={() => onChange(tab.value)}
           className={cn(
-            'relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-300',
+            'relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-300',
             value === tab.value ? 'text-ink' : 'text-ink-2 hover:text-ink',
           )}
         >
@@ -462,7 +462,7 @@ export function Toaster() {
         <div
           key={toast.id}
           role={toast.tone === 'error' || toast.tone === 'alert' ? 'alert' : 'status'}
-          className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-surface/95 p-3 shadow-pop ring-1 ring-line backdrop-blur animate-toast-in"
+          className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[max(0.75rem,calc(var(--radius-dialog)-6px))] bg-surface/95 p-3 shadow-pop ring-1 ring-line backdrop-blur animate-toast-in"
         >
           <span className="mt-0.5">{TOAST_ICONS[toast.tone]}</span>
           <div className="min-w-0 flex-1">

@@ -115,7 +115,7 @@ export function TodaySection() {
                 ref={segments.container}
                 role="tablist"
                 aria-label="Découpage du graphique"
-                className="relative flex gap-1 rounded-lg bg-sunken p-1"
+                className="relative flex gap-1 rounded-full bg-sunken/80 p-1"
               >
                 {segments.indicator}
                 {BUCKETS.map((option) => (
@@ -127,7 +127,7 @@ export function TodaySection() {
                     aria-selected={query.bucket === option.value}
                     onClick={() => update({ bucket: option.value })}
                     className={cn(
-                      "relative rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-300",
+                      "relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-300",
                       query.bucket === option.value
                         ? "text-ink"
                         : "text-ink-3 hover:text-ink",

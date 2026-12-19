@@ -122,12 +122,12 @@ export function OrdersPage() {
     <>
       <header className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold tracking-tight text-ink">Commandes</h1>
-          <p className="mt-1 text-sm text-ink-2">
+          <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-ink sm:text-[32px]">Commandes</h1>
+          <p className="mt-1.5 text-[15px] text-ink-2">
             {view === 'served' ? 'Commandes servies aujourd’hui.' : separateKitchen ? 'Accepter, signaler prête, servir, régler.' : 'Accepter, servir, puis régler.'}
           </p>
         </div>
-        <div role="tablist" aria-label="Affichage" className="relative mr-6 flex shrink-0 items-center gap-5 rounded-xl bg-sunken p-2 sm:mr-12 lg:mr-20">
+        <div role="tablist" aria-label="Affichage" className="relative mr-6 flex shrink-0 items-center gap-5 rounded-full bg-sunken/80 p-2 sm:mr-12 lg:mr-20">
           {/*
             Fond blanc de l'icône active, qui glisse d'une icône à l'autre.
             Décalage = icône (44 px) + écart (20 px) + barre (1 px) + écart (20 px) = 85 px.
@@ -135,7 +135,7 @@ export function OrdersPage() {
           <span
             aria-hidden
             className={cn(
-              'pointer-events-none absolute top-2 left-2 size-11 rounded-lg bg-surface shadow-sm transition-transform duration-[420ms] ease-spring motion-reduce:transition-none',
+              'pointer-events-none absolute top-2 left-2 size-11 rounded-full bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),0_3px_10px_-2px_rgb(0_0_0/0.12)] transition-transform duration-[420ms] ease-spring motion-reduce:transition-none',
               view === 'served' && 'translate-x-[85px]',
             )}
           />
@@ -523,7 +523,7 @@ function ViewIcon({ active, onClick, label, icon: Icon, count }: { active: boole
       title={label}
       onClick={onClick}
       className={cn(
-        'relative z-10 grid size-11 place-items-center rounded-lg transition-colors duration-300',
+        'relative z-10 grid size-11 place-items-center rounded-full transition-colors duration-300',
         active ? 'text-ink' : 'text-ink-3 hover:text-ink',
       )}
     >
