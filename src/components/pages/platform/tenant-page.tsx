@@ -4,16 +4,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { Badge, Button, Card, Dialog, ErrorState, FormError, Input, PageHeader, Select, Spinner } from '@/components/ui';
+import { Badge, Button, Dialog, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
 import type { PaymentMethod, PlanKey, PlatformTenantDetail, Receipt } from '@/contracts';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
 import { ReceiptView } from '@/components/pages/subscription/receipt-view';
-import { METHOD_LABELS, STATE_LABELS } from '@/components/pages/subscription/subscription-logic';
+import { METHOD_LABELS } from '@/components/pages/subscription/subscription-logic';
 import { usePlatformPlans } from './plans-page';
-import { dateFr, STATE_TONE } from './tenants-page';
+import { actionLabel, daysFrom, relativeDay } from './platform-dashboard-logic';
+import { AccountStatus, Monogram, Panel } from './platform-ui';
+import { dateFr } from './tenants-page';
 
 /** Spec 036, P2 et P3 ; spec 037, P1 : la fiche d'un compte client. */
 export function TenantPage({ id }: { id: string }) {
@@ -29,52 +31,85 @@ export function TenantPage({ id }: { id: string }) {
   if (query.isPending) return <Spinner />;
   if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const tenant = query.data;
+  const due = daysFrom(tenant.paidUntil);
   return (
-    <>
-      <Link href="/plateforme/comptes" className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-2 hover:text-ink">
+    <div className="flex flex-col gap-6">
+      <Link href="/plateforme/comptes" className="inline-flex w-fit items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden />
         Comptes clients
       </Link>
-      <PageHeader
-        title={tenant.name}
-        description={`Client depuis le ${dateFr(tenant.createdAt)} · ${tenant.establishments} établissement(s) · ${tenant.tables} tables · ${tenant.orders30d} commandes en 30 jours`}
-        actions={<Badge tone={STATE_TONE[tenant.accountState]}>{STATE_LABELS[tenant.accountState]}</Badge>}
-      />
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex flex-col gap-5">
+      <section className="overflow-hidden rounded-[24px] bg-surface shadow-[0_1px_2px_rgb(27_25_23/0.04)] ring-1 ring-line">
+        <div className="flex flex-wrap items-center gap-5 p-6 lg:p-8">
+          <Monogram name={tenant.name} size="lg" />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] text-ink">{tenant.name}</h1>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-3">
+              <AccountStatus state={tenant.accountState} />
+              <span>Formule {tenant.planName}</span>
+              <span>Client depuis le {dateFr(tenant.createdAt)}</span>
+            </p>
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 border-t border-line bg-paper/50 sm:grid-cols-4">
+          <HeadFigure label="Échéance" value={dateFr(tenant.paidUntil)} detail={relativeDay(due)} alert={due < 0} />
+          <HeadFigure label="Établissements" value={String(tenant.establishments)} />
+          <HeadFigure label="Tables" value={String(tenant.tables)} />
+          <HeadFigure label="Commandes 30 j" value={tenant.orders30d.toLocaleString('fr-FR')} detail={tenant.lastActivity ? `dernière ${relativeDay(daysFrom(tenant.lastActivity))}` : 'aucune activité'} />
+        </dl>
+      </section>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex flex-col gap-6">
           <Subscription tenant={tenant} onChanged={refresh} />
           <Payments tenant={tenant} onChanged={() => refresh()} />
         </div>
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           <Owners tenant={tenant} />
-          <Closure tenant={tenant} onChanged={refresh} />
-          <Card className="p-5">
-            <h2 className="text-[15px] font-semibold text-ink">Établissements</h2>
-            <ul className="mt-2 flex flex-col gap-1.5 text-[14px]">
+          <Panel title="Établissements">
+            <ul className="flex flex-col gap-3 text-[14px]">
               {tenant.establishmentsList.map((establishment) => (
-                <li key={establishment.id}>
-                  <span className="font-medium text-ink">{establishment.name}</span>
-                  {establishment.phone && <span className="text-ink-2"> · {establishment.phone}</span>}
+                <li key={establishment.id} className="flex items-center gap-3">
+                  <Monogram name={establishment.name} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-ink">{establishment.name}</span>
+                    <span className="block truncate text-[13px] text-ink-3">{[establishment.phone, establishment.address].filter(Boolean).join(' · ') || 'Ni téléphone ni adresse'}</span>
+                  </span>
                 </li>
               ))}
             </ul>
-          </Card>
-          <Card className="p-5">
-            <h2 className="text-[15px] font-semibold text-ink">Journal</h2>
-            <ul className="mt-2 flex flex-col gap-2 text-[13px]">
-              {tenant.log.length === 0 && <li className="text-ink-3">Aucune action.</li>}
-              {tenant.log.map((entry) => (
-                <li key={entry.id} className="border-b border-line pb-2 last:border-0">
-                  <span className="font-medium text-ink">{entry.action.replace('platform.', '')}</span>
-                  <span className="text-ink-3"> · {dateFr(entry.createdAt)} · {entry.adminName ?? '—'}</span>
-                  {entry.reason && <span className="block text-ink-2">{entry.reason}</span>}
-                </li>
-              ))}
-            </ul>
-          </Card>
+          </Panel>
+          <Panel title="Journal" aside="actions de l’équipe TABILO">
+            {tenant.log.length === 0 ? (
+              <p className="text-[14px] text-ink-3">Aucune action.</p>
+            ) : (
+              <ol className="ml-1.5 border-l border-line">
+                {tenant.log.map((entry) => (
+                  <li key={entry.id} className="relative pb-4 pl-5 last:pb-0">
+                    <span aria-hidden className="absolute top-1.5 -left-[4.5px] size-2 rounded-full bg-ink ring-4 ring-surface" />
+                    <p className="text-[14px] font-medium text-ink">{actionLabel(entry.action)}</p>
+                    {entry.reason && <p className="mt-0.5 text-[13px] text-ink-2">« {entry.reason} »</p>}
+                    <p className="mt-0.5 text-[12px] text-ink-3">
+                      {dateFr(entry.createdAt)}
+                      {entry.adminName && ` · ${entry.adminName}`}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Panel>
+          <Closure tenant={tenant} onChanged={refresh} />
         </div>
       </div>
-    </>
+    </div>
+  );
+}
+
+function HeadFigure({ label, value, detail, alert }: { label: string; value: string; detail?: string; alert?: boolean }) {
+  return (
+    <div className="border-line px-6 py-4 not-first:border-l max-sm:nth-3:border-l-0 max-sm:nth-[n+3]:border-t lg:px-8">
+      <dt className="text-[12px] text-ink-3">{label}</dt>
+      <dd className="tabular mt-0.5 text-[18px] font-semibold tracking-[-0.02em] text-ink">{value}</dd>
+      {detail && <dd className={alert ? 'text-[12px] font-medium text-late' : 'text-[12px] text-ink-3'}>{detail}</dd>}
+    </div>
   );
 }
 
@@ -94,13 +129,8 @@ function Subscription({ tenant, onChanged }: { tenant: PlatformTenantDetail; onC
     onError: (error) => toast.error('Action impossible', errorMessage(error)),
   });
   return (
-    <Card className="p-5">
-      <h2 className="text-[15px] font-semibold text-ink">Abonnement</h2>
-      <p className="mt-1 text-[13px] text-ink-2">
-        Formule {tenant.planName} · échéance le {dateFr(tenant.paidUntil)}
-        {tenant.manuallySuspended && ' · suspendu par l’éditeur'}
-      </p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+    <Panel title="Abonnement" aside={tenant.manuallySuspended ? <span className="font-medium text-late">Suspendu par l’éditeur</span> : undefined}>
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex items-end gap-2">
           <Select label="Formule" name="plan" value={plan} onChange={(event) => setPlan(event.target.value as PlanKey)}>
             {plans.map((option) => (
@@ -141,7 +171,7 @@ function Subscription({ tenant, onChanged }: { tenant: PlatformTenantDetail; onC
           {suspended ? 'Réactiver' : 'Suspendre'}
         </Button>
       </div>
-    </Card>
+    </Panel>
   );
 }
 
@@ -161,11 +191,11 @@ function Closure({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChange
     onError: (error) => toast.error('Action impossible', errorMessage(error)),
   });
   if (tenant.erasedAt) {
-    return <Card className="p-5 text-[14px] text-ink-2">Compte effacé le {dateFr(tenant.erasedAt)}.</Card>;
+    return <Panel className="text-[14px] text-ink-2">Compte effacé le {dateFr(tenant.erasedAt)}.</Panel>;
   }
   if (tenant.closedAt) {
     return (
-      <Card className="p-5">
+      <Panel className="ring-late/30">
         <h2 className="text-[15px] font-semibold text-late">Compte fermé</h2>
         <p className="mt-1 text-[13px] text-ink-2">Effacement prévu le {tenant.deleteAfter ? dateFr(tenant.deleteAfter) : '—'}.</p>
         <div className="mt-3 flex items-end gap-2">
@@ -174,12 +204,12 @@ function Closure({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChange
             Rétablir
           </Button>
         </div>
-      </Card>
+      </Panel>
     );
   }
   return (
-    <Card className="p-5">
-      <h2 className="text-[15px] font-semibold text-ink">Fermer le compte</h2>
+    <Panel className="bg-late-soft/30 ring-late/25">
+      <h2 className="text-[15px] font-semibold text-late">Fermer le compte</h2>
       <p className="mt-1 text-[13px] text-ink-2">À la demande du client. Le compte est fermé aussitôt, puis effacé à la fin du délai ; on peut le rétablir d’ici là.</p>
       <div className="mt-3 flex flex-col gap-3">
         <Input label={`Recopiez le nom : ${tenant.name}`} name="confirmName" value={confirmName} onChange={(event) => setConfirmName(event.target.value)} />
@@ -199,7 +229,7 @@ function Closure({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChange
           Fermer le compte
         </Button>
       </div>
-    </Card>
+    </Panel>
   );
 }
 
@@ -211,9 +241,8 @@ function Owners({ tenant }: { tenant: PlatformTenantDetail }) {
     onError: (error) => toast.error('Lien impossible', errorMessage(error)),
   });
   return (
-    <Card className="p-5">
-      <h2 className="text-[15px] font-semibold text-ink">Propriétaire</h2>
-      <ul className="mt-2 flex flex-col gap-3">
+    <Panel title="Propriétaire">
+      <ul className="flex flex-col gap-3">
         {tenant.owners.map((owner) => (
           <li key={owner.id} className="flex items-center justify-between gap-3 text-[14px]">
             <span className="min-w-0">
@@ -246,7 +275,7 @@ function Owners({ tenant }: { tenant: PlatformTenantDetail }) {
           <p className="mt-2">Il ne sera plus affiché : copiez-le maintenant.</p>
         </div>
       )}
-    </Card>
+    </Panel>
   );
 }
 
@@ -291,9 +320,8 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
   }
 
   return (
-    <Card className="p-5">
-      <h2 className="text-[15px] font-semibold text-ink">Enregistrer un paiement</h2>
-      <form onSubmit={onSubmit} noValidate className="mt-3 grid gap-3 sm:grid-cols-2">
+    <Panel title="Enregistrer un paiement">
+      <form onSubmit={onSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
         <Select label="Formule payée" name="plan" value={plan} onChange={(event) => setPlan(event.target.value as PlanKey)}>
           {plans.map((option) => (
             <option key={option.key} value={option.key}>
@@ -327,16 +355,19 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
         </div>
       </form>
 
-      <h3 className="mt-6 text-[14px] font-semibold text-ink">Historique</h3>
-      <ul className="mt-2 flex flex-col">
-        {tenant.payments.length === 0 && <li className="text-[13px] text-ink-3">Aucun paiement.</li>}
+      <h3 className="mt-7 text-[13px] font-medium text-ink-3">Historique des paiements</h3>
+      <ul className="mt-2 flex flex-col divide-y divide-line">
+        {tenant.payments.length === 0 && <li className="py-2 text-[14px] text-ink-3">Aucun paiement.</li>}
         {tenant.payments.map((payment) => (
-          <li key={payment.id} className="flex flex-wrap items-center gap-2 border-b border-line py-2 text-[14px] last:border-0">
-            <button type="button" onClick={() => setShown(payment)} className="font-medium text-ink underline-offset-4 hover:underline">
+          <li key={payment.id} className={`flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-[14px] ${payment.cancelledAt ? 'opacity-60' : ''}`}>
+            <button type="button" onClick={() => setShown(payment)} className="tabular w-24 text-left font-medium text-ink underline-offset-4 hover:underline">
               N° {payment.number}
             </button>
-            <span className="text-ink-2">
-              {formatMoney(payment.amountMinor, 'XOF')} · {METHOD_LABELS[payment.method]} · {payment.months} mois · {payment.planName} · {dateFr(payment.createdAt)}
+            <span className="min-w-0 flex-1">
+              <span className={`tabular block font-semibold text-ink ${payment.cancelledAt ? 'line-through' : ''}`}>{formatMoney(payment.amountMinor, 'XOF')}</span>
+              <span className="block text-[13px] text-ink-3">
+                {METHOD_LABELS[payment.method]} · {payment.months} mois · {payment.planName} · {dateFr(payment.createdAt)}
+              </span>
             </span>
             {payment.cancelledAt ? (
               <Badge tone="late">Annulé</Badge>
@@ -344,7 +375,6 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
               <Button
                 size="sm"
                 variant="ghost"
-                className="ml-auto"
                 loading={cancel.isPending}
                 onClick={() => {
                   const reason = window.prompt(`Motif de l’annulation du reçu ${payment.number} ?`)?.trim();
@@ -362,6 +392,6 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
           <ReceiptView receipt={shown} />
         </Dialog>
       )}
-    </Card>
+    </Panel>
   );
 }

@@ -20,8 +20,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" className={`${GeistSans.variable} ${geistMono.variable}`}>
-      <body className="min-h-dvh">
+    // Des extensions (correcteurs, traducteurs) ajoutent leurs attributs sur <html> et <body> avant React.
+    <html lang="fr" className={`${GeistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <body className="min-h-dvh" suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>
