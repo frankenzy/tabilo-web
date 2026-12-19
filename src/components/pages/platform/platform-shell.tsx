@@ -15,7 +15,7 @@ export const PLATFORM_ME = ['platform', 'me'] as const;
 
 const NAV = [
   { href: '/plateforme', label: 'Tableau de bord', short: 'Accueil', icon: LayoutDashboard },
-  { href: '/plateforme/comptes', label: 'Comptes', icon: Store },
+  { href: '/plateforme/comptes', label: 'Gestion des clients', short: 'Clients', icon: Store },
   { href: '/plateforme/forfaits', label: 'Forfaits', icon: Layers },
 ];
 
