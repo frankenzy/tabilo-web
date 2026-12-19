@@ -26,6 +26,7 @@ export const authApi = {
     }
   },
   me: () => data(http.get<Me>('/auth/me')),
+  updateProfile: (body: { phone: string }) => data(http.patch<Me>('/auth/me', body)),
   async changePassword(body: { currentPassword: string; newPassword: string }): Promise<void> {
     const response = await http.post<Tokens>('/auth/change-password', body, { withCredentials: true });
     setAccessToken(response.data.accessToken);

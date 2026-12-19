@@ -20,7 +20,7 @@ export default function Page() {
       </p>
       <h2>2. Quelles données ?</h2>
       <ul>
-        <li>Équipe des établissements : nom, prénom, adresse e-mail, rôle, historique des connexions et des actions (journal).</li>
+        <li>Équipe des établissements : nom, prénom, adresse e-mail, téléphone, rôle, historique des connexions et des actions (journal).</li>
         <li>Clients à table : aucun compte ni nom. Une session anonyme liée à la table, les commandes et demandes passées, et, si l’établissement l’a activé, une distance approximative à l’établissement au moment de commander (jamais la position elle-même).</li>
         <li>Données techniques : adresse IP et type d’appareil, pour la sécurité.</li>
       </ul>

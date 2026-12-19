@@ -52,8 +52,10 @@ test('le gérant ouvre son établissement et une table', async () => {
   await owner.goto('/inscription');
   await owner.getByLabel('Entreprise').fill('Chez Tantie SARL');
   await owner.getByLabel('Nom de l’établissement').fill('Chez Tantie');
+  await owner.getByRole('button', { name: 'Suivant' }).click();
   await owner.getByLabel('Prénom').fill('Awa');
   await owner.getByLabel('Nom', { exact: true }).fill('Koné');
+  await owner.getByLabel('Téléphone').fill('07 08 09 10 11');
   await owner.getByLabel('Adresse e-mail').fill(OWNER.email);
   await owner.getByLabel('Mot de passe').fill(OWNER.password);
   await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
@@ -440,7 +442,7 @@ test('CA-019-02 à 05 — sur tablette : colonne large à la verticale, commande
   await panel.getByRole('button', { name: /^Commander pour / }).dblclick();
   expect((await sent).request().postDataJSON().note).toBe('Sans glaçons');
   await expect(panel.getByText('C’est parti !')).toBeVisible();
-  await panel.getByRole('button', { name: 'Continuer' }).click();
+  await panel.getByRole('button', { name: 'Suivant' }).click();
   await expect(panel.getByRole('region', { name: 'Vos demandes en cours' }).getByRole('article', { name: /^Commande, Envoyée/ }).first()).toBeVisible();
   await expect(panel.getByText('Touchez + sur un plat pour l’ajouter.')).toBeVisible();
 
