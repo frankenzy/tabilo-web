@@ -1,5 +1,6 @@
 import type {
-  PaymentMethod, PlanKey, PlanPreview, PlanValues, PlatformDashboard, PlatformPlans, PlatformTenantDetail, PlatformTenantRow, Receipt,
+  FinanceCategory, FinanceEntries, FinanceEntry, FinanceEntryKind, FinanceOverview, FinancePayment, FinanceReceivables, FinanceRecurring, FinanceTransfer,
+  FinanceTreasury, PaymentMethod, PlanKey, PlanPreview, PlanValues, PlatformDashboard, PlatformPlans, PlatformTenantDetail, PlatformTenantRow, Receipt,
 } from '@/contracts';
 import { httpPlatform } from '@/services/http';
 
@@ -37,4 +38,51 @@ export const platformApi = {
   close: (id: string, body: { confirmName: string; reason: string; days: number }) => data(httpPlatform.post<PlatformTenantDetail>(`/platform/tenants/${id}/close`, body)),
   restore: (id: string, reason: string) => data(httpPlatform.post<PlatformTenantDetail>(`/platform/tenants/${id}/restore`, { reason })),
   cancelPayment: (paymentId: string, reason: string) => data(httpPlatform.post<Receipt>(`/platform/payments/${paymentId}/cancel`, { reason })),
+};
+
+export interface FinanceEntryInput {
+  amountMinor: number;
+  date: string;
+  category: FinanceCategory;
+  account: PaymentMethod;
+  label: string;
+  supplier?: string;
+  note?: string;
+}
+
+export interface FinanceEntriesQuery {
+  period: string;
+  kind?: FinanceEntryKind;
+  account?: PaymentMethod;
+  category?: FinanceCategory;
+}
+
+const FINANCE = '/platform/finance';
+
+/** Spec 057 : finance de la plateforme. */
+export const financeApi = {
+  overview: (period: string) => data(httpPlatform.get<FinanceOverview>(`${FINANCE}/overview`, { params: { period } })),
+  entries: (query: FinanceEntriesQuery) => data(httpPlatform.get<FinanceEntries>(`${FINANCE}/entries`, { params: query })),
+  createEntry: (body: FinanceEntryInput & { kind: FinanceEntryKind; recurringId?: string; recurringMonth?: string }) =>
+    data(httpPlatform.post<FinanceEntry>(`${FINANCE}/entries`, body)),
+  updateEntry: (id: string, body: FinanceEntryInput & { reason: string; version: number }) => data(httpPlatform.put<FinanceEntry>(`${FINANCE}/entries/${id}`, body)),
+  cancelEntry: (id: string, reason: string) => data(httpPlatform.post<FinanceEntry>(`${FINANCE}/entries/${id}/cancel`, { reason })),
+  /** Octets bruts : le type du fichier voyage dans l'en-tête Content-Type. */
+  setAttachment: (id: string, file: Blob) => data(httpPlatform.put(`${FINANCE}/entries/${id}/attachment`, file, { headers: { 'Content-Type': file.type } })),
+  attachment: (id: string) => data(httpPlatform.get<Blob>(`${FINANCE}/entries/${id}/attachment`, { responseType: 'blob' })),
+  payments: (query: { period: string; account?: PaymentMethod }) =>
+    data(httpPlatform.get<{ items: FinancePayment[]; totalMinor: number }>(`${FINANCE}/payments`, { params: query })),
+  treasury: (period: string) => data(httpPlatform.get<FinanceTreasury>(`${FINANCE}/treasury`, { params: { period } })),
+  setOpeningBalance: (account: PaymentMethod, body: { amountMinor: number; date: string; reason: string }) =>
+    data(httpPlatform.put(`${FINANCE}/opening-balances/${account}`, body)),
+  createTransfer: (body: { fromAccount: PaymentMethod; toAccount: PaymentMethod; amountMinor: number; feeMinor: number; date: string; note?: string }) =>
+    data(httpPlatform.post<FinanceTransfer>(`${FINANCE}/transfers`, body)),
+  cancelTransfer: (id: string, reason: string) => data(httpPlatform.post<FinanceTransfer>(`${FINANCE}/transfers/${id}/cancel`, { reason })),
+  recurring: () => data(httpPlatform.get<FinanceRecurring[]>(`${FINANCE}/recurring`)),
+  createRecurring: (body: { label: string; category: FinanceCategory; account: PaymentMethod; amountMinor: number; supplier?: string; dayOfMonth: number }) =>
+    data(httpPlatform.post<FinanceRecurring[]>(`${FINANCE}/recurring`, body)),
+  skipRecurring: (id: string, month: string) => data(httpPlatform.post(`${FINANCE}/recurring/${id}/skip`, { month })),
+  stopRecurring: (id: string, reason: string) => data(httpPlatform.post<FinanceRecurring[]>(`${FINANCE}/recurring/${id}/stop`, { reason })),
+  receivables: () => data(httpPlatform.get<FinanceReceivables>(`${FINANCE}/receivables`)),
+  export: (period: string) => data(httpPlatform.get<Blob>(`${FINANCE}/export.xlsx`, { params: { period }, responseType: 'blob' })),
 };
