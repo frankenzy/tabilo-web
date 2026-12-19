@@ -1059,3 +1059,176 @@ export interface ReceiptLink {
   token: string;
   expiresAt: string;
 }
+
+/** Spec 057 : finance de la plateforme (console). */
+export type FinanceEntryKind = 'expense' | 'income';
+export type FinanceCategory =
+  | 'hosting' | 'telecom' | 'equipment' | 'marketing' | 'transport' | 'salaries' | 'fees' | 'legal' | 'other'
+  | 'contribution' | 'grant' | 'service' | 'other_income';
+
+export interface FinanceOverview {
+  period: string;
+  collected: { subscriptionsMinor: number; otherMinor: number; totalMinor: number };
+  spentMinor: number;
+  resultMinor: number;
+  months: { month: string; collectedMinor: number; spentMinor: number; resultMinor: number }[];
+  byCategory: { category: FinanceCategory; amountMinor: number; percent: number }[];
+  treasuryMinor: number;
+  receivables: { upcomingMinor: number; upcomingCount: number; overdueMinor: number; overdueCount: number };
+}
+
+export interface FinanceEntry {
+  id: string;
+  kind: FinanceEntryKind;
+  amountMinor: number;
+  date: string;
+  category: FinanceCategory;
+  account: PaymentMethod;
+  label: string;
+  supplier: string | null;
+  note: string | null;
+  transferId: string | null;
+  recurringId: string | null;
+  version: number;
+  createdBy: string | null;
+  createdAt: string;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  attachment: { mime: string; size: number } | null;
+}
+
+export interface FinanceProposal {
+  recurringId: string;
+  month: string;
+  dueDate: string;
+  label: string;
+  category: FinanceCategory;
+  account: PaymentMethod;
+  amountMinor: number;
+  supplier: string | null;
+}
+
+export interface FinanceEntries {
+  pending: FinanceProposal[];
+  items: FinanceEntry[];
+  totalMinor: number;
+}
+
+export interface FinancePayment {
+  id: string;
+  number: string;
+  tenantId: string;
+  tenantName: string;
+  amountMinor: number;
+  account: PaymentMethod;
+  plan: PlanKey;
+  months: number;
+  createdAt: string;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+}
+
+export interface FinanceTransfer {
+  id: string;
+  fromAccount: PaymentMethod;
+  toAccount: PaymentMethod;
+  amountMinor: number;
+  feeMinor: number;
+  date: string;
+  note: string | null;
+  createdBy: string | null;
+  createdAt: string;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+}
+
+export interface FinanceTreasury {
+  accounts: { account: PaymentMethod; balanceMinor: number; opening: { amountMinor: number; date: string; isDefault: boolean } }[];
+  totalMinor: number;
+  transfers: FinanceTransfer[];
+}
+
+export interface FinanceRecurring {
+  id: string;
+  label: string;
+  category: FinanceCategory;
+  account: PaymentMethod;
+  amountMinor: number;
+  supplier: string | null;
+  dayOfMonth: number;
+  startMonth: string;
+  stoppedAt: string | null;
+}
+
+export interface FinanceReceivable {
+  tenantId: string;
+  name: string;
+  state: AccountState;
+  plan: PlanKey;
+  planName: string;
+  dueAt: string;
+  expectedMinor: number;
+  days: number;
+}
+
+export interface FinanceReceivables {
+  upcoming: FinanceReceivable[];
+  overdue: FinanceReceivable[];
+  upcomingMinor: number;
+  overdueMinor: number;
+}
+
+const PAYMENT_METHODS = ['cash', 'orange_money', 'mtn_momo', 'moov_money', 'wave', 'bank_transfer'] as const;
+const FINANCE_CATEGORIES = [
+  'hosting', 'telecom', 'equipment', 'marketing', 'transport', 'salaries', 'fees', 'legal', 'other', 'contribution', 'grant', 'service', 'other_income',
+] as const;
+const francs = (label: string, { allowNegative = false, allowZero = false } = {}) =>
+  z
+    .string()
+    .transform((value) => value.replace(/[\s\u00a0\u202f]/g, '').replace(/F(CFA)?$/i, ''))
+    .pipe(z.string().regex(allowNegative ? /^-?\d+$/ : /^\d+$/, `${label} : un nombre entier de F CFA.`))
+    .transform(Number)
+    .pipe(z.number().min(allowNegative ? -1_000_000_000 : allowZero ? 0 : 1, `${label} : ${allowZero ? 0 : 1} F CFA au moins.`).max(1_000_000_000, `${label} : trop élevé.`));
+const financeDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choisissez une date.');
+const optionalText = (max: number) => z.string().trim().max(max).transform((value) => value || undefined);
+const financeLabel = z.string().trim().min(2, 'Libellé : 2 caractères au moins.').max(120, 'Libellé : 120 caractères au plus.');
+export const financeReasonSchema = z.object({ reason: z.string().trim().min(3, 'Motif : 3 caractères au moins.').max(200) });
+
+/** Spec 057, R5 et R6 bis : saisie d'une dépense ou d'une autre entrée. */
+export const financeEntrySchema = z.object({
+  amountMinor: francs('Montant'),
+  date: financeDate,
+  category: z.enum(FINANCE_CATEGORIES, 'Choisissez une catégorie.'),
+  account: z.enum(PAYMENT_METHODS, 'Choisissez une caisse.'),
+  label: financeLabel,
+  supplier: optionalText(120),
+  note: optionalText(500),
+});
+
+/** Spec 057, R9. */
+export const financeTransferSchema = z
+  .object({
+    fromAccount: z.enum(PAYMENT_METHODS, 'Choisissez une caisse.'),
+    toAccount: z.enum(PAYMENT_METHODS, 'Choisissez une caisse.'),
+    amountMinor: francs('Montant'),
+    feeMinor: z.string().transform((value) => value.trim() || '0').pipe(francs('Frais', { allowZero: true })),
+    date: financeDate,
+    note: optionalText(500),
+  })
+  .refine((value) => value.fromAccount !== value.toAccount, { path: ['toAccount'], message: 'Choisissez une autre caisse que celle de départ.' });
+
+/** Spec 057, R10. */
+export const financeRecurringSchema = z.object({
+  label: financeLabel,
+  category: z.enum(FINANCE_CATEGORIES, 'Choisissez une catégorie.'),
+  account: z.enum(PAYMENT_METHODS, 'Choisissez une caisse.'),
+  amountMinor: francs('Montant habituel'),
+  supplier: optionalText(120),
+  dayOfMonth: z.coerce.number('Jour : de 1 à 28.').int('Jour : de 1 à 28.').min(1, 'Jour : de 1 à 28.').max(28, 'Jour : de 1 à 28.'),
+});
+
+/** Spec 057, R3. */
+export const financeOpeningSchema = financeReasonSchema.extend({
+  amountMinor: francs('Solde', { allowNegative: true }),
+  date: financeDate,
+});
