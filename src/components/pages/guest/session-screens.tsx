@@ -13,7 +13,7 @@ const reminderDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: '
  * Spec 027, R4 : toutes les commandes du client sont servies et réglées.
  * Lisible sans lire : grande coche verte, le repère du client.
  * Spec 046, R7 : `gift` montre le cadeau débloqué par ce règlement (feux d'artifice, déballage).
- * Spec 047, R3 à R5 : la croix ramène à la carte ; « Commander encore » et « Libérer la table », côte à côte.
+ * Spec 047, R3 à R5 : la croix ramène à la carte ; « Libérer la table » en bouton clair, « Commander encore » seul bouton plein.
  * Spec 049, R5 : `receipt` montre le reçu sous le message.
  */
 export function SettledScreen({
@@ -74,22 +74,22 @@ export function SettledScreen({
         {gift}
         {receipt}
       </div>
-      <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          onClick={onOrderAgain}
-          className="flex h-14 items-center justify-center gap-2 rounded-full bg-ink px-2.5 text-[15px] font-semibold whitespace-nowrap text-white active:scale-[0.97]"
-        >
-          <UtensilsCrossed className="size-[18px]" aria-hidden />
-          Commander encore
-        </button>
+      <div className="mx-auto flex w-full max-w-md flex-col gap-2.5">
         <button
           type="button"
           onClick={() => setConfirm(true)}
-          className="flex h-14 items-center justify-center gap-2 rounded-full bg-brand px-2.5 text-[15px] font-semibold whitespace-nowrap text-white shadow-[0_10px_22px_-10px_var(--color-brand)] active:scale-[0.97]"
+          className="flex h-14 items-center justify-center gap-2 rounded-full bg-surface px-4 text-[15px] font-semibold text-ink ring-1 ring-line active:scale-[0.97]"
         >
           <LogOut className="size-[18px]" aria-hidden />
           Libérer la table
+        </button>
+        <button
+          type="button"
+          onClick={onOrderAgain}
+          className="flex h-14 items-center justify-center gap-2 rounded-full bg-brand px-4 text-[15px] font-semibold text-white shadow-[0_10px_22px_-10px_var(--color-brand)] active:scale-[0.97]"
+        >
+          <UtensilsCrossed className="size-[18px]" aria-hidden />
+          Commander encore
         </button>
       </div>
 

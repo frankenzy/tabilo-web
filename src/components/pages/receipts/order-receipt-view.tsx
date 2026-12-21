@@ -56,24 +56,26 @@ export function OrderReceiptView({ receipt, link, compact = false }: { receipt: 
   return (
     <div className="mx-auto w-full max-w-[380px]">
       <ReceiptCard receipt={receipt} compact={compact} />
-      <div className="mt-3 grid grid-cols-2 gap-2.5">
+      <div className="mt-3 flex justify-center gap-3">
         <button
           type="button"
           onClick={() => void share()}
           disabled={busy !== null}
-          className="flex h-12 items-center justify-center gap-2 rounded-full bg-[#25D366] px-3 text-[15px] font-semibold text-white active:scale-[0.97] disabled:opacity-60"
+          aria-label="Partager"
+          title="Partager"
+          className="grid size-12 place-items-center rounded-full bg-surface text-[#25D366] ring-1 ring-line active:scale-90 disabled:opacity-60"
         >
-          {busy === 'share' ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <WhatsAppIcon className="size-5" />}
-          Partager
+          {busy === 'share' ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <WhatsAppIcon className="size-6" />}
         </button>
         <button
           type="button"
           onClick={() => void download()}
           disabled={busy !== null}
-          className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-3 text-[15px] font-semibold text-white active:scale-[0.97] disabled:opacity-60"
+          aria-label="Télécharger"
+          title="Télécharger"
+          className="grid size-12 place-items-center rounded-full bg-surface text-ink ring-1 ring-line active:scale-90 disabled:opacity-60"
         >
           {busy === 'download' ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <ArrowDownToLine className="size-5" aria-hidden />}
-          Télécharger
         </button>
       </div>
     </div>
