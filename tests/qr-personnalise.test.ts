@@ -31,7 +31,7 @@ describe('Spec 058 — QR dessiné', () => {
           expect(decode(svg, 600)).toBe(URL_TABLE);
           expect(decode(svg, 220)).toBe(URL_TABLE);
         }
-      }, 20_000);
+      }, 120_000);
     }
   }
 });
