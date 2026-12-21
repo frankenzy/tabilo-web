@@ -28,7 +28,7 @@ export function BrandingSettings({ data }: { data: Establishment }) {
   const savedColor = data.brandColor ?? DEFAULT_BRAND;
   const savedWelcome = data.welcomeText ?? '';
   const savedQrStyle = data.qrStyle ?? 'dots';
-  const savedQrCenter = data.qrCenter ?? 'logo';
+  const savedQrCenter = data.qrCenter ?? 'table';
   const [color, setColor] = useState(savedColor);
   const [qrStyle, setQrStyle] = useState<QrStyle>(savedQrStyle);
   const [qrCenter, setQrCenter] = useState(savedQrCenter);
@@ -206,7 +206,15 @@ function PhonePreview({ name, logoImageId, color, welcome }: { name: string; log
 const QR_STYLE_OPTIONS: { value: QrStyle; label: string }[] = [
   { value: 'dots', label: 'Points' },
   { value: 'rounded', label: 'Arrondi' },
+  { value: 'bubbles', label: 'Bulles' },
 ];
+type QrCenterChoice = 'table' | 'logo' | 'letters';
+const QR_CENTER_OPTIONS: { value: QrCenterChoice; label: string }[] = [
+  { value: 'table', label: 'Numéro de table' },
+  { value: 'logo', label: 'Logo' },
+  { value: 'letters', label: 'Lettres' },
+];
+const QR_PREVIEW_TABLE = '12';
 const QR_PREVIEW_URL = 'https://tabilo.app/t/apercu-du-qr-de-table';
 
 /** Spec 058 : chaque vignette est le QR réel dans ce style, avec la couleur et le centre en cours (CA-058-08). */
@@ -223,18 +231,18 @@ function QrSettings({
   logoImageId: string | null;
   color: string;
   style: QrStyle;
-  center: 'logo' | 'letters';
+  center: QrCenterChoice;
   onStyle: (style: QrStyle) => void;
-  onCenter: (center: 'logo' | 'letters') => void;
+  onCenter: (center: QrCenterChoice) => void;
 }) {
   const logo = useLogoDataUrl(logoImageId);
-  const effectiveCenter = logoImageId ? center : 'letters';
+  const effectiveCenter = center === 'logo' && !logoImageId ? 'letters' : center;
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="mb-1 text-[13px] font-medium text-ink">QR des tables</legend>
-      <div role="radiogroup" aria-label="Style du QR" className="flex gap-3">
+      <div role="radiogroup" aria-label="Style du QR" className="flex flex-wrap gap-3">
         {QR_STYLE_OPTIONS.map((option) => {
-          const svg = styledQrSvg(QR_PREVIEW_URL, qrDesignOf({ name, brandColor: color, qrStyle: option.value, qrCenter: effectiveCenter }, logo.data));
+          const svg = styledQrSvg(QR_PREVIEW_URL, qrDesignOf({ name, brandColor: color, qrStyle: option.value, qrCenter: effectiveCenter }, logo.data, QR_PREVIEW_TABLE));
           return (
             <button
               key={option.value}
@@ -251,18 +259,18 @@ function QrSettings({
           );
         })}
       </div>
-      <div role="radiogroup" aria-label="Centre du QR" className="flex gap-2">
-        {(['logo', 'letters'] as const).map((option) => (
+      <div role="radiogroup" aria-label="Centre du QR" className="flex flex-wrap gap-2">
+        {QR_CENTER_OPTIONS.map((option) => (
           <Button
-            key={option}
+            key={option.value}
             type="button"
             role="radio"
-            aria-checked={effectiveCenter === option}
-            variant={effectiveCenter === option ? 'primary' : 'secondary'}
-            disabled={option === 'logo' && !logoImageId}
-            onClick={() => onCenter(option)}
+            aria-checked={effectiveCenter === option.value}
+            variant={effectiveCenter === option.value ? 'primary' : 'secondary'}
+            disabled={option.value === 'logo' && !logoImageId}
+            onClick={() => onCenter(option.value)}
           >
-            {option === 'logo' ? 'Logo' : 'Lettres'}
+            {option.label}
           </Button>
         ))}
       </div>

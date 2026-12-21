@@ -489,8 +489,8 @@ export interface Establishment {
   brandColor?: string;
   welcomeText?: string | null;
   /** Spec 058 : style et centre du QR des tables. */
-  qrStyle?: 'dots' | 'rounded';
-  qrCenter?: 'logo' | 'letters';
+  qrStyle?: 'dots' | 'rounded' | 'bubbles';
+  qrCenter?: 'table' | 'logo' | 'letters';
 }
 
 export interface AppNotification {

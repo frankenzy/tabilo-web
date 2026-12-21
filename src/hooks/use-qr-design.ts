@@ -5,7 +5,10 @@ import { brandOf } from '@/constants/branding';
 import type { Establishment } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { establishmentApi, menuImageUrl } from '@/services/api';
-import { initials, type QrDesign, type QrStyle } from '@/utils/qr';
+import { initials, type QrCardContent, type QrDesign, type QrStyle } from '@/utils/qr';
+
+/** Spec 058, R3 : au-delà, le numéro ne tient pas au centre sans casser la lecture. */
+const TABLE_IN_CENTER_MAX = 4;
 
 async function imageDataUrl(url: string): Promise<string> {
   const response = await fetch(url);
@@ -29,21 +32,39 @@ export function useLogoDataUrl(logoImageId: string | null) {
   });
 }
 
-/** Spec 058, R3 : sans logo, ou s'il ne se charge pas, le centre porte les initiales. */
-export function qrDesignOf(settings: { name: string; brandColor?: string; qrStyle?: string; qrCenter?: string }, logoDataUrl: string | undefined): QrDesign {
+type QrSettings = Pick<Establishment, 'brandColor' | 'qrStyle' | 'qrCenter'> & { name: string };
+
+/** Spec 058, R3 : numéro trop long → logo ; sans logo, ou s'il ne se charge pas → initiales. */
+export function qrDesignOf(settings: QrSettings, logoDataUrl: string | undefined, tableLabel: string): QrDesign {
+  const brand = brandOf(settings.brandColor);
+  const center = settings.qrCenter ?? 'table';
+  const tableFits = tableLabel.length <= TABLE_IN_CENTER_MAX;
   return {
     style: (settings.qrStyle ?? 'dots') as QrStyle,
-    color: brandOf(settings.brandColor).brand,
-    center: settings.qrCenter !== 'letters' && logoDataUrl ? { logoDataUrl } : { letters: initials(settings.name) },
+    color: brand.brand,
+    colorDeep: brand.strong,
+    center:
+      center === 'table' && tableFits
+        ? { text: tableLabel }
+        : center !== 'letters' && logoDataUrl
+          ? { logoDataUrl }
+          : { text: initials(settings.name) },
   };
 }
 
-export function useQrDesign(): QrDesign | undefined {
+export function qrCardOf(settings: QrSettings, logoDataUrl: string | undefined, tableLabel: string): QrCardContent {
+  return { name: settings.name, tableLabel, background: brandOf(settings.brandColor).soft, logoDataUrl };
+}
+
+/** Réglages enregistrés de l'établissement, prêts à dessiner le QR et la carte de chaque table. */
+export function useQrDesign() {
   const establishmentId = useEstablishmentId();
   const establishment = useQuery({ queryKey: estKey(establishmentId, 'establishment'), queryFn: () => establishmentApi.get(establishmentId) });
-  const data: Establishment | undefined = establishment.data;
-  const logoImageId = data?.qrCenter === 'letters' ? null : (data?.logoImageId ?? null);
-  const logo = useLogoDataUrl(logoImageId);
-  if (!data || (logoImageId && logo.isPending)) return undefined;
-  return qrDesignOf(data, logo.data);
+  const data = establishment.data;
+  const logo = useLogoDataUrl(data?.logoImageId ?? null);
+  if (!data || (data.logoImageId && logo.isPending)) return undefined;
+  return {
+    designFor: (tableLabel: string) => qrDesignOf(data, logo.data, tableLabel),
+    cardFor: (tableLabel: string) => qrCardOf(data, logo.data, tableLabel),
+  };
 }
