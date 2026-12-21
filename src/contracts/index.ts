@@ -406,7 +406,6 @@ export interface QrCode {
   printedAt?: string | null;
   areaName: string;
   url: string;
-  svg: string;
   createdAt: string;
 }
 
@@ -489,6 +488,9 @@ export interface Establishment {
   logoImageId?: string | null;
   brandColor?: string;
   welcomeText?: string | null;
+  /** Spec 058 : style et centre du QR des tables. */
+  qrStyle?: 'dots' | 'rounded';
+  qrCenter?: 'logo' | 'letters';
 }
 
 export interface AppNotification {

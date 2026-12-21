@@ -10,11 +10,12 @@ import { brandOf } from '@/constants/branding';
 import type { QrCode } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
-import { establishmentApi, floorApi, menuImageUrl } from '@/services/api';
+import { establishmentApi, floorApi } from '@/services/api';
 import { useMembership } from '@/stores/auth.store';
 import { toast } from '@/stores/toast.store';
 import { errorMessage } from '@/services/http';
-import { svgDataUrl } from '@/utils/qr';
+import { useQrDesign } from '@/hooks/use-qr-design';
+import { styledQrSvg, svgDataUrl, type QrDesign } from '@/utils/qr';
 import { paginate, TEMPLATES, type QrTemplate } from './qr-templates';
 
 /**
@@ -37,6 +38,7 @@ export function QrSheetPage() {
   const selected = shown.filter((qr) => !unchecked.has(qr.tableId));
   const spec = TEMPLATES[template];
   const color = brandOf(establishment.data?.brandColor).brand;
+  const design = useQrDesign();
   const logoImageId = establishment.data?.logoImageId ?? null;
 
   const printed = useMutation({
@@ -72,7 +74,7 @@ export function QrSheetPage() {
           </Link>
           <Button
             onClick={() => (selected.length === 0 ? toast.error('Aucune table choisie') : window.print())}
-            disabled={qrs.isPending}
+            disabled={qrs.isPending || !design}
           >
             <Printer className="size-4" aria-hidden />
             Imprimer {selected.length > 0 ? `(${selected.length})` : ''}
@@ -145,12 +147,12 @@ export function QrSheetPage() {
                   // Chevalet : la face du haut est retournée, pour être lisible une fois pliée.
                   <div key={qr.tableId} className="flex flex-col" style={{ width: `${spec.width}mm` }}>
                     <div className="rotate-180">
-                      <QrFace qr={qr} name={name} logoImageId={logoImageId} color={color} template={template} />
+                      <QrFace qr={qr} name={name} logoImageId={logoImageId} color={color} design={design} template={template} />
                     </div>
-                    <QrFace qr={qr} name={name} logoImageId={logoImageId} color={color} template={template} />
+                    <QrFace qr={qr} name={name} logoImageId={logoImageId} color={color} design={design} template={template} />
                   </div>
                 ) : (
-                  <QrFace key={qr.tableId} qr={qr} name={name} logoImageId={logoImageId} color={color} template={template} />
+                  <QrFace key={qr.tableId} qr={qr} name={name} logoImageId={logoImageId} color={color} design={design} template={template} />
                 ),
               )}
             </section>
@@ -161,11 +163,8 @@ export function QrSheetPage() {
   );
 }
 
-/**
- * Spec 042, R1 et R3 : une face — bandeau à la couleur, logo (ou initiale), nom, « Table n », QR noir sur blanc
- * (logo au centre seulement s'il existe, correction H), pictogramme et « Scannez pour commander ».
- */
-function QrFace({ qr, name, logoImageId, color, template }: { qr: QrCode; name: string; logoImageId: string | null; color: string; template: QrTemplate }) {
+/** Spec 042, R1 ; le QR est dessiné selon la spec 058. */
+function QrFace({ qr, name, logoImageId, color, design, template }: { qr: QrCode; name: string; logoImageId: string | null; color: string; design: QrDesign | undefined; template: QrTemplate }) {
   const spec = TEMPLATES[template];
   const compact = template === 'sticker';
   return (
@@ -183,15 +182,10 @@ function QrFace({ qr, name, logoImageId, color, template }: { qr: QrCode; name: 
       )}
       <p className={cn('tabular font-bold text-black', compact ? 'mt-[1.5mm] text-[5mm]' : 'mt-[3mm] text-[9mm] leading-none')}>Table {qr.tableLabel}</p>
       {!compact && <p className="text-[3.2mm] text-neutral-600">{qr.areaName}</p>}
-      <div className="relative mt-[2mm]" style={{ width: `${spec.qr}mm`, height: `${spec.qr}mm` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- QR généré par l'API, en URL data */}
-        <img src={svgDataUrl(qr.svg)} alt={`QR code de la table ${qr.tableLabel}`} className="size-full" />
-        {logoImageId && (
-          // R3 : logo au centre, 18 % du côté, sur fond blanc ; la correction H absorbe la zone masquée.
-          <span className="absolute top-1/2 left-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[1mm] bg-white p-[0.6mm]" style={{ width: '18%', height: '18%' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- logo servi par l'API */}
-            <img src={menuImageUrl(logoImageId)} alt="" className="size-full rounded-[0.6mm] object-cover" />
-          </span>
+      <div className="mt-[2mm]" style={{ width: `${spec.qr}mm`, height: `${spec.qr}mm` }}>
+        {design && (
+          // eslint-disable-next-line @next/next/no-img-element -- QR dessiné dans le navigateur, en URL data
+          <img src={svgDataUrl(styledQrSvg(qr.url, design))} alt={`QR code de la table ${qr.tableLabel}`} className="size-full" />
         )}
       </div>
       <p className={cn('flex items-center gap-[1.5mm] font-semibold text-black', compact ? 'mt-[1mm] text-[3mm]' : 'mt-[3mm] text-[4mm]')}>

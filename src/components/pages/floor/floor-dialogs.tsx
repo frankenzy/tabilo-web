@@ -9,7 +9,8 @@ import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { floorApi } from '@/services/api';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
-import { downloadPng, downloadSvg, svgDataUrl } from '@/utils/qr';
+import { useQrDesign } from '@/hooks/use-qr-design';
+import { downloadPng, downloadSvg, styledQrSvg, svgDataUrl } from '@/utils/qr';
 
 /**
  * Fenêtres de configuration de la salle : zones, tables, QR codes.
@@ -260,6 +261,8 @@ function QrDialog({ table, onClose }: { table: FloorTable; onClose: () => void }
     onError: (error) => toast.error('Régénération impossible', errorMessage(error)),
   });
   const qr = codes.data?.find((code) => code.tableId === table.id);
+  const design = useQrDesign();
+  const svg = qr && design ? styledQrSvg(qr.url, design) : null;
   const filename = `tabilo-table-${table.label}`;
 
   async function copy(url: string) {
@@ -273,11 +276,11 @@ function QrDialog({ table, onClose }: { table: FloorTable; onClose: () => void }
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()} title={`QR code · Table ${table.label}`} description="À imprimer et à poser sur la table.">
-      {codes.isPending ? (
+      {codes.isPending || (qr && !svg) ? (
         <Spinner />
       ) : codes.isError ? (
         <ErrorState message={errorMessage(codes.error)} onRetry={() => void codes.refetch()} />
-      ) : !qr ? (
+      ) : !qr || !svg ? (
         <p className="text-sm text-ink-2">Cette table n’a pas de QR code actif.</p>
       ) : confirming ? (
         <div>
@@ -297,17 +300,17 @@ function QrDialog({ table, onClose }: { table: FloorTable; onClose: () => void }
       ) : (
         <div className="flex flex-col items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- image générée, encodée en URL data */}
-          <img src={svgDataUrl(qr.svg)} alt={`QR code de la table ${table.label}`} className="size-56 rounded-xl ring-1 ring-line" />
+          <img src={svgDataUrl(svg)} alt={`QR code de la table ${table.label}`} className="size-56 rounded-xl ring-1 ring-line" />
           <button type="button" onClick={() => void copy(qr.url)} className="flex max-w-full items-center gap-1.5 text-[13px] text-ink-2 hover:text-ink">
             <Copy className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate">{qr.url}</span>
           </button>
           <div className="grid w-full grid-cols-2 gap-2">
-            <Button variant="secondary" onClick={() => void downloadPng(qr.svg, filename).catch(() => toast.error('Export PNG impossible'))}>
+            <Button variant="secondary" onClick={() => void downloadPng(svg, filename).catch(() => toast.error('Export PNG impossible'))}>
               <Download className="size-4" aria-hidden />
               PNG
             </Button>
-            <Button variant="secondary" onClick={() => downloadSvg(qr.svg, filename)}>
+            <Button variant="secondary" onClick={() => downloadSvg(svg, filename)}>
               <Download className="size-4" aria-hidden />
               SVG
             </Button>
