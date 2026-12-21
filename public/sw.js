@@ -4,7 +4,8 @@
  * une page hors ligne. Les appels API ne sont JAMAIS mis en cache : une demande affichée
  * doit toujours refléter l'état du serveur.
  */
-const CACHE = 'tabilo-static-v1';
+// v2 : l'activation supprime le cache v1, qui a pu garder une réponse en erreur (page sans style).
+const CACHE = 'tabilo-static-v2';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (event) => {
@@ -26,8 +27,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match(request).then(
         (hit) => hit || fetch(request).then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          // Une erreur (404 pendant un déploiement…) mise en cache serait servie pour toujours.
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
           return response;
         }),
       ),
