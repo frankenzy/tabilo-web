@@ -21,13 +21,13 @@ describe('Spec 058 — QR dessiné', () => {
     expect(initials('Glacier')).toBe('G');
   });
 
-  const styles: QrStyle[] = ['dots', 'rounded'];
-  const centers: QrCenter[] = [{ logoDataUrl: LOGO }, { letters: 'MI' }];
+  const styles: QrStyle[] = ['dots', 'rounded', 'bubbles'];
+  const centers: QrCenter[] = [{ logoDataUrl: LOGO }, { text: 'MI' }, { text: '12' }, { text: 'T15B' }];
   for (const style of styles) {
     for (const center of centers) {
-      it(`CA-058-06 — lisible : ${style}, ${'logoDataUrl' in center ? 'logo' : 'lettres'}, huit couleurs, 600 et 220 px`, () => {
+      it(`CA-058-06 — lisible : ${style}, ${'logoDataUrl' in center ? 'logo' : center.text}, huit couleurs, 600 et 220 px`, () => {
         for (const key of BRAND_COLORS) {
-          const svg = styledQrSvg(URL_TABLE, { style, color: BRAND_PALETTE[key].brand, center });
+          const svg = styledQrSvg(URL_TABLE, { style, color: BRAND_PALETTE[key].brand, colorDeep: BRAND_PALETTE[key].strong, center });
           expect(decode(svg, 600)).toBe(URL_TABLE);
           expect(decode(svg, 220)).toBe(URL_TABLE);
         }

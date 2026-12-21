@@ -10,7 +10,7 @@ import { floorApi } from '@/services/api';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { useQrDesign } from '@/hooks/use-qr-design';
-import { downloadPng, downloadSvg, styledQrSvg, svgDataUrl } from '@/utils/qr';
+import { downloadPng, downloadSvg, qrCardSvg, svgDataUrl } from '@/utils/qr';
 
 /**
  * Fenêtres de configuration de la salle : zones, tables, QR codes.
@@ -262,7 +262,7 @@ function QrDialog({ table, onClose }: { table: FloorTable; onClose: () => void }
   });
   const qr = codes.data?.find((code) => code.tableId === table.id);
   const design = useQrDesign();
-  const svg = qr && design ? styledQrSvg(qr.url, design) : null;
+  const svg = qr && design ? qrCardSvg(qr.url, design.designFor(table.label), design.cardFor(table.label)) : null;
   const filename = `tabilo-table-${table.label}`;
 
   async function copy(url: string) {
@@ -300,7 +300,7 @@ function QrDialog({ table, onClose }: { table: FloorTable; onClose: () => void }
       ) : (
         <div className="flex flex-col items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- image générée, encodée en URL data */}
-          <img src={svgDataUrl(svg)} alt={`QR code de la table ${table.label}`} className="size-56 rounded-xl ring-1 ring-line" />
+          <img src={svgDataUrl(svg)} alt={`QR code de la table ${table.label}`} className="w-56" />
           <button type="button" onClick={() => void copy(qr.url)} className="flex max-w-full items-center gap-1.5 text-[13px] text-ink-2 hover:text-ink">
             <Copy className="size-3.5 shrink-0" aria-hidden />
             <span className="truncate">{qr.url}</span>

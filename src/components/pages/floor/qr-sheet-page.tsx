@@ -147,12 +147,12 @@ export function QrSheetPage() {
                   // Chevalet : la face du haut est retournée, pour être lisible une fois pliée.
                   <div key={qr.tableId} className="flex flex-col" style={{ width: `${spec.width}mm` }}>
                     <div className="rotate-180">
-                      <QrFace qr={qr} name={name} logoImageId={logoImageId} color={color} design={design} template={template} />
+                      <QrFace qr={qr} name={name} logoImageId={logoImageId} color={color} design={design?.designFor(qr.tableLabel)} template={template} />
                     </div>
-                    <QrFace qr={qr} name={name} logoImageId={logoImageId} color={color} design={design} template={template} />
+                    <QrFace qr={qr} name={name} logoImageId={logoImageId} color={color} design={design?.designFor(qr.tableLabel)} template={template} />
                   </div>
                 ) : (
-                  <QrFace key={qr.tableId} qr={qr} name={name} logoImageId={logoImageId} color={color} design={design} template={template} />
+                  <QrFace key={qr.tableId} qr={qr} name={name} logoImageId={logoImageId} color={color} design={design?.designFor(qr.tableLabel)} template={template} />
                 ),
               )}
             </section>
