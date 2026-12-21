@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { BellRing, Clock3, LayoutGrid, QrCode, Timer, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -151,7 +152,7 @@ function ArrivalToast({ request }: { request: PreviewRequest }) {
 export function AuthShowcase() {
   const { requests, arrivals, latest } = useLiveRequests();
   return (
-    <section className="relative isolate flex flex-col overflow-hidden rounded-3xl bg-brand-soft px-8 pt-16 pb-10 lg:col-span-2 lg:min-h-[560px] lg:px-12 lg:pt-[18vh]">
+    <section className="relative isolate flex flex-col overflow-hidden rounded-3xl bg-brand-soft px-6 py-8 sm:px-8 sm:pt-16 sm:pb-10 lg:col-span-2 lg:min-h-[560px] lg:px-12 lg:pt-[18vh]">
       <svg aria-hidden viewBox="0 0 800 600" preserveAspectRatio="none" className="absolute inset-0 -z-10 size-full text-brand/10">
         <path
           className="origin-bottom-left animate-[showcase-wave_14s_ease-in-out_infinite]"
@@ -167,8 +168,11 @@ export function AuthShowcase() {
       </svg>
       <div aria-hidden className="absolute -top-24 -left-24 -z-10 size-96 animate-[showcase-glow_16s_ease-in-out_infinite] rounded-full bg-white/50 blur-3xl" />
 
+      <Link href="/" aria-label="Accueil TABILO" className="mb-6 self-start lg:hidden">
+        <Brand className="text-xl [&>span]:size-9 [&>span]:text-base" />
+      </Link>
       <p className="animate-page-in text-sm font-medium text-brand-strong">Restaurants · cafés · glaciers</p>
-      <h1 className="mt-3 max-w-2xl animate-page-in text-4xl leading-[1.05] font-semibold tracking-tight text-ink [animation-delay:80ms] sm:text-5xl">
+      <h1 className="mt-3 max-w-2xl animate-page-in text-3xl leading-[1.05] font-semibold tracking-tight text-ink [animation-delay:80ms] sm:text-5xl">
         Plus aucune demande oubliée en salle.
       </h1>
       <p className="mt-5 max-w-xl animate-page-in text-base text-ink-2 [animation-delay:160ms]">
