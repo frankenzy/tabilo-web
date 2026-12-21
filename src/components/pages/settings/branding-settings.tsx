@@ -13,7 +13,9 @@ import { establishmentApi } from '@/services/api';
 import { restoreSession } from '@/services/auth/session';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
+import { qrDesignOf, useLogoDataUrl } from '@/hooks/use-qr-design';
 import { ImageError, shrinkLogo } from '@/utils/image';
+import { styledQrSvg, svgDataUrl, type QrStyle } from '@/utils/qr';
 
 /**
  * Spec 031, P1 : logo, couleur de la palette et mot d'accueil, avec un aperçu du téléphone du client.
@@ -25,18 +27,22 @@ export function BrandingSettings({ data }: { data: Establishment }) {
   const key = estKey(establishmentId, 'establishment');
   const savedColor = data.brandColor ?? DEFAULT_BRAND;
   const savedWelcome = data.welcomeText ?? '';
+  const savedQrStyle = data.qrStyle ?? 'dots';
+  const savedQrCenter = data.qrCenter ?? 'logo';
   const [color, setColor] = useState(savedColor);
+  const [qrStyle, setQrStyle] = useState<QrStyle>(savedQrStyle);
+  const [qrCenter, setQrCenter] = useState(savedQrCenter);
   const [welcome, setWelcome] = useState(savedWelcome);
   const [logoError, setLogoError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const dirty = color !== savedColor || welcome.trim() !== savedWelcome;
+  const dirty = color !== savedColor || welcome.trim() !== savedWelcome || qrStyle !== savedQrStyle || qrCenter !== savedQrCenter;
 
   const onSaved = (updated: Establishment, message: string) => {
     queryClient.setQueryData(key, updated);
     toast.success(message);
   };
   const save = useMutation({
-    mutationFn: () => establishmentApi.update(establishmentId, { brandColor: color, welcomeText: welcome.trim() || null }),
+    mutationFn: () => establishmentApi.update(establishmentId, { brandColor: color, welcomeText: welcome.trim() || null, qrStyle, qrCenter }),
     onSuccess: (updated) => {
       onSaved(updated, 'Apparence enregistrée');
       setWelcome(updated.welcomeText ?? '');
@@ -143,6 +149,16 @@ export function BrandingSettings({ data }: { data: Establishment }) {
           </span>
         </label>
 
+        <QrSettings
+          name={data.name}
+          logoImageId={data.logoImageId ?? null}
+          color={color}
+          style={qrStyle}
+          center={qrCenter}
+          onStyle={setQrStyle}
+          onCenter={setQrCenter}
+        />
+
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <div>
           <Button type="button" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
@@ -184,5 +200,73 @@ function PhonePreview({ name, logoImageId, color, welcome }: { name: string; log
       </div>
       <p className="mt-4 text-center text-[10px] text-ink-3">Service assuré avec TABILO</p>
     </div>
+  );
+}
+
+const QR_STYLE_OPTIONS: { value: QrStyle; label: string }[] = [
+  { value: 'dots', label: 'Points' },
+  { value: 'rounded', label: 'Arrondi' },
+];
+const QR_PREVIEW_URL = 'https://tabilo.app/t/apercu-du-qr-de-table';
+
+/** Spec 058 : chaque vignette est le QR réel dans ce style, avec la couleur et le centre en cours (CA-058-08). */
+function QrSettings({
+  name,
+  logoImageId,
+  color,
+  style,
+  center,
+  onStyle,
+  onCenter,
+}: {
+  name: string;
+  logoImageId: string | null;
+  color: string;
+  style: QrStyle;
+  center: 'logo' | 'letters';
+  onStyle: (style: QrStyle) => void;
+  onCenter: (center: 'logo' | 'letters') => void;
+}) {
+  const logo = useLogoDataUrl(logoImageId);
+  const effectiveCenter = logoImageId ? center : 'letters';
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-1 text-[13px] font-medium text-ink">QR des tables</legend>
+      <div role="radiogroup" aria-label="Style du QR" className="flex gap-3">
+        {QR_STYLE_OPTIONS.map((option) => {
+          const svg = styledQrSvg(QR_PREVIEW_URL, qrDesignOf({ name, brandColor: color, qrStyle: option.value, qrCenter: effectiveCenter }, logo.data));
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={style === option.value}
+              onClick={() => onStyle(option.value)}
+              className={cn('flex w-32 flex-col items-center gap-1.5 rounded-xl p-2 text-[13px] font-medium text-ink ring-1 ring-line', style === option.value && 'ring-2 ring-ink')}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- QR dessiné dans le navigateur, en URL data */}
+              <img src={svgDataUrl(svg)} alt="" className="size-28" />
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+      <div role="radiogroup" aria-label="Centre du QR" className="flex gap-2">
+        {(['logo', 'letters'] as const).map((option) => (
+          <Button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={effectiveCenter === option}
+            variant={effectiveCenter === option ? 'primary' : 'secondary'}
+            disabled={option === 'logo' && !logoImageId}
+            onClick={() => onCenter(option)}
+          >
+            {option === 'logo' ? 'Logo' : 'Lettres'}
+          </Button>
+        ))}
+      </div>
+      {!logoImageId && <p className="text-[12px] text-ink-3">Ajoutez un logo pour le placer au centre du QR.</p>}
+    </fieldset>
   );
 }
