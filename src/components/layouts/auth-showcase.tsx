@@ -173,11 +173,10 @@ export function AuthShowcase() {
       </Link>
       <p className="animate-page-in text-sm font-medium text-brand-strong">Restaurants · cafés · glaciers</p>
       <h1 className="mt-3 max-w-2xl animate-page-in text-3xl leading-[1.05] font-semibold tracking-tight text-ink [animation-delay:80ms] sm:text-5xl">
-        Plus aucune demande oubliée en salle.
+        Restez à votre table, le service vient à vous
       </h1>
       <p className="mt-5 max-w-xl animate-page-in text-base text-ink-2 [animation-delay:160ms]">
-        TABILO relie chaque table à votre équipe : le client demande depuis son téléphone, le serveur prend en charge,
-        le gérant supervise les délais.
+        Profitez de votre moment en toute discrétion. Avec TABILO, faites vos demandes depuis votre téléphone.
       </p>
 
       <div aria-hidden className="absolute -right-24 -bottom-16 hidden origin-bottom-right -rotate-6 lg:block xl:-right-10 2xl:scale-125">
