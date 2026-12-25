@@ -71,6 +71,9 @@ export interface AccountInfo {
 export interface Receipt {
   id: string;
   number: string;
+  /** Spec 059, R9 : prix normal, réduction de parrainage, montant payé. */
+  listAmountMinor: number;
+  discountMinor: number;
   amountMinor: number;
   method: PaymentMethod;
   reference: string | null;
@@ -130,6 +133,7 @@ export interface PlatformTenantDetail extends PlatformTenantRow {
   establishmentsList: { id: string; name: string; phone: string | null; address: string | null }[];
   owners: { id: string; firstName: string; lastName: string; email: string; phone: string | null; status: string }[];
   payments: Receipt[];
+  referral: { code: string; influencerName: string; status: ReferralStatus; nextDiscountRateBps: number } | null;
   log: { id: string; action: string; reason: string | null; adminName: string | null; createdAt: string }[];
 }
 
@@ -1233,4 +1237,148 @@ export const financeRecurringSchema = z.object({
 export const financeOpeningSchema = financeReasonSchema.extend({
   amountMinor: francs('Solde', { allowNegative: true }),
   date: financeDate,
+});
+
+/** Spec 059 : parrainage. */
+export type ReferralStatus = 'signed_up' | 'active' | 'ended' | 'under_review' | 'rejected';
+export type ReferralSource = 'link' | 'typed_code' | 'admin';
+export type InfluencerStatus = 'pending' | 'active' | 'suspended' | 'rejected';
+export type PayoutStatus = 'draft' | 'approved' | 'paid' | 'failed';
+
+export interface ReferralCodeCheck {
+  valid: boolean;
+  discountRateBps: number;
+  linkMemoryDays: number;
+}
+
+export interface ReferralCode {
+  id: string;
+  code: string;
+  label: string | null;
+  customRateBps: number | null;
+  customDurationMonths: number | null;
+  isActive: boolean;
+  expiresAt: string | null;
+}
+
+export interface Influencer {
+  id: string;
+  fullName: string;
+  displayName: string;
+  phone: string;
+  email: string | null;
+  socials: string | null;
+  payoutOperator: PaymentMethod;
+  payoutPhone: string;
+  payoutName: string;
+  status: InfluencerStatus;
+  createdAt: string;
+  codes: ReferralCode[];
+  signedUp: number;
+  paying: number;
+  pendingMinor: number;
+  approvedMinor: number;
+  paidMinor: number;
+}
+
+export interface ReferralRow {
+  id: string;
+  tenantId: string;
+  tenantName: string;
+  influencerName: string;
+  code: string;
+  source: ReferralSource;
+  status: ReferralStatus;
+  reviewReason: string | null;
+  rateBps: number;
+  createdAt: string;
+  firstPaidAt: string | null;
+  endsAt: string | null;
+  earnedMinor: number;
+}
+
+export interface Payout {
+  id: string;
+  influencerId: string;
+  influencerName: string;
+  period: string;
+  commissions: number;
+  grossMinor: number;
+  withholdingMinor: number;
+  netMinor: number;
+  operator: PaymentMethod;
+  phone: string;
+  accountName: string;
+  status: PayoutStatus;
+  transactionRef: string | null;
+  failureReason: string | null;
+  paidAt: string | null;
+  influencerActive: boolean;
+  blockedUntil: string | null;
+}
+
+export interface PayoutList {
+  period: string;
+  items: Payout[];
+  toSendMinor: number;
+}
+
+export interface ReferralSettings {
+  rateBps: number;
+  durationMonths: number;
+  discountRateBps: number;
+  withholdingRateBps: number;
+  linkMemoryDays: number;
+  holdDays: number;
+  minPayoutMinor: number;
+}
+
+const percentToBps = (label: string) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,2}([.,]\d{1,2})?$/, `${label} : un pourcentage, 50 au plus.`)
+    .transform((value) => Math.round(Number(value.replace(',', '.')) * 100))
+    .pipe(z.number().max(5000, `${label} : 50 % au plus.`));
+const wholeNumber = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d+$/, `${label} : un nombre entier.`)
+    .transform(Number)
+    .pipe(z.number().min(min, `${label} : ${min} au moins.`).max(max, `${label} : ${max} au plus.`));
+const blankToUndefined = (value: unknown) => (typeof value === 'string' && value.trim() === '' ? undefined : value);
+
+export const influencerSchema = z.object({
+  fullName: z.string().trim().min(2, 'Nom requis.').max(80),
+  displayName: z.string().trim().min(2, 'Nom public requis.').max(60),
+  phone: ivorianPhone,
+  email: z.preprocess(blankToUndefined, z.string().trim().toLowerCase().email('Adresse e-mail invalide.').optional()),
+  socials: optionalText(300),
+  payoutOperator: z.enum(['wave', 'orange_money', 'mtn_momo', 'moov_money'], 'Choisissez un opérateur.'),
+  payoutPhone: ivorianPhone,
+  payoutName: z.string().trim().min(2, 'Nom du compte requis.').max(80),
+});
+
+export const referralCodeSchema = z.object({
+  code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{4,12}$/, 'Code : 4 à 12 lettres ou chiffres.'),
+  label: optionalText(40),
+  customRateBps: z.preprocess(blankToUndefined, percentToBps('Taux').optional()),
+  customDurationMonths: z.preprocess(blankToUndefined, wholeNumber('Durée', 1, 60).optional()),
+  expiresAt: z.preprocess(blankToUndefined, financeDate.transform((day) => `${day}T23:59:59.999Z`).optional()),
+});
+
+export const attachReferralSchema = financeReasonSchema.extend({
+  tenantId: z.string().min(1, 'Choisissez un restaurant.'),
+  code: z.string().trim().toUpperCase().min(1, 'Code requis.').max(12),
+});
+
+export const referralSettingsSchema = z.object({
+  rateBps: percentToBps('Commission'),
+  durationMonths: wholeNumber('Durée', 1, 60),
+  discountRateBps: percentToBps('Réduction'),
+  withholdingRateBps: percentToBps('Retenue'),
+  linkMemoryDays: wholeNumber('Mémoire du lien', 1, 365),
+  holdDays: wholeNumber('Délai', 0, 90),
+  minPayoutMinor: francs('Minimum'),
 });

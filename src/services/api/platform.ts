@@ -1,6 +1,7 @@
 import type {
   FinanceCategory, FinanceEntries, FinanceEntry, FinanceEntryKind, FinanceOverview, FinancePayment, FinanceReceivables, FinanceRecurring, FinanceTransfer,
-  FinanceTreasury, PaymentMethod, PlanKey, PlanPreview, PlanValues, PlatformDashboard, PlatformPlans, PlatformTenantDetail, PlatformTenantRow, Receipt,
+  FinanceTreasury, PaymentMethod, PlanKey, PlanPreview, PlanValues, PlatformDashboard, PlatformPlans, PlatformTenantDetail, PlatformTenantRow, Receipt, Influencer, PayoutList,
+  ReferralRow, ReferralSettings,
 } from '@/contracts';
 import { httpPlatform } from '@/services/http';
 
@@ -11,6 +12,7 @@ export interface PlatformAdmin {
   id: string;
   name: string;
   email: string;
+  isOwner: boolean;
 }
 
 export const platformApi = {
@@ -32,7 +34,7 @@ export const platformApi = {
   reactivate: (id: string, reason: string) => data(httpPlatform.post<PlatformTenantDetail>(`/platform/tenants/${id}/reactivate`, { reason })),
   resetLink: (id: string, userId: string) =>
     data(httpPlatform.post<{ url: string; expiresAt: string; email: string }>(`/platform/tenants/${id}/owners/${userId}/reset-link`)),
-  recordPayment: (id: string, body: { amountMinor: number; method: PaymentMethod; reference?: string; months: number; plan: PlanKey }) =>
+  recordPayment: (id: string, body: { listAmountMinor: number; method: PaymentMethod; reference?: string; months: number; plan: PlanKey }) =>
     data(httpPlatform.post<Receipt>(`/platform/tenants/${id}/payments`, body)),
   /** Spec 041, R4 et R5 : fermer un compte (effacé à la fin du délai), le rétablir. */
   close: (id: string, body: { confirmName: string; reason: string; days: number }) => data(httpPlatform.post<PlatformTenantDetail>(`/platform/tenants/${id}/close`, body)),
@@ -85,4 +87,46 @@ export const financeApi = {
   stopRecurring: (id: string, reason: string) => data(httpPlatform.post<FinanceRecurring[]>(`${FINANCE}/recurring/${id}/stop`, { reason })),
   receivables: () => data(httpPlatform.get<FinanceReceivables>(`${FINANCE}/receivables`)),
   export: (period: string) => data(httpPlatform.get<Blob>(`${FINANCE}/export.xlsx`, { params: { period }, responseType: 'blob' })),
+};
+
+export interface InfluencerInput {
+  fullName: string;
+  displayName: string;
+  phone: string;
+  email?: string;
+  socials?: string;
+  payoutOperator: PaymentMethod;
+  payoutPhone: string;
+  payoutName: string;
+}
+
+export interface ReferralCodeInput {
+  code: string;
+  label?: string;
+  customRateBps?: number;
+  customDurationMonths?: number;
+  expiresAt?: string;
+}
+
+const REFERRALS = '/platform/referrals';
+
+/** Spec 059 : parrainage. */
+export const referralsApi = {
+  influencers: () => data(httpPlatform.get<Influencer[]>(`${REFERRALS}/influencers`)),
+  createInfluencer: (body: InfluencerInput) => data(httpPlatform.post<Influencer[]>(`${REFERRALS}/influencers`, body)),
+  updateInfluencer: (id: string, body: InfluencerInput) => data(httpPlatform.put<Influencer[]>(`${REFERRALS}/influencers/${id}`, body)),
+  setInfluencerStatus: (id: string, status: 'active' | 'suspended', reason: string) =>
+    data(httpPlatform.post<Influencer[]>(`${REFERRALS}/influencers/${id}/status`, { status, reason })),
+  createCode: (influencerId: string, body: ReferralCodeInput) => data(httpPlatform.post<Influencer[]>(`${REFERRALS}/influencers/${influencerId}/codes`, body)),
+  setCodeActive: (id: string, isActive: boolean) => data(httpPlatform.post<Influencer[]>(`${REFERRALS}/codes/${id}/active`, { isActive })),
+  links: () => data(httpPlatform.get<ReferralRow[]>(`${REFERRALS}/links`)),
+  attach: (body: { tenantId: string; code: string; reason: string }) => data(httpPlatform.post<ReferralRow[]>(`${REFERRALS}/links`, body)),
+  review: (id: string, accept: boolean, reason: string) => data(httpPlatform.post<ReferralRow[]>(`${REFERRALS}/links/${id}/review`, { accept, reason })),
+  payouts: (period: string) => data(httpPlatform.get<PayoutList>(`${REFERRALS}/payouts`, { params: { period } })),
+  preparePayouts: (period: string) => data(httpPlatform.post<PayoutList>(`${REFERRALS}/payouts/prepare`, { period })),
+  approvePayout: (id: string, password: string) => data(httpPlatform.post<PayoutList>(`${REFERRALS}/payouts/${id}/approve`, { password })),
+  payPayout: (id: string, password: string, transactionRef: string) => data(httpPlatform.post<PayoutList>(`${REFERRALS}/payouts/${id}/pay`, { password, transactionRef })),
+  failPayout: (id: string, reason: string) => data(httpPlatform.post<PayoutList>(`${REFERRALS}/payouts/${id}/fail`, { reason })),
+  settings: () => data(httpPlatform.get<ReferralSettings>(`${REFERRALS}/settings`)),
+  updateSettings: (body: ReferralSettings) => data(httpPlatform.put<ReferralSettings>(`${REFERRALS}/settings`, body)),
 };

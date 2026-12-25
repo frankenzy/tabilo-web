@@ -9,6 +9,8 @@ import { fieldErrors, PASSWORD_MIN_LENGTH, registerSchema } from '@/contracts';
 import { authApi } from '@/services/api';
 import { restoreSession } from '@/services/auth/session';
 import { errorMessage } from '@/services/http';
+import { ReferralCodeField } from '@/components/pages/auth/referral-code-field';
+import { forgetLink, type ReferralEntry } from '@/utils/referral';
 
 const establishmentStepSchema = registerSchema.pick({ organizationName: true, establishmentName: true });
 const STEPS = [
@@ -23,6 +25,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [referral, setReferral] = useState<ReferralEntry | null>(null);
 
   useEffect(() => {
     const firstField = step === 1 ? 'organizationName' : 'firstName';
@@ -52,7 +55,8 @@ export default function RegisterPage() {
     try {
       // Fuseau du navigateur : celui de l'établissement dans la quasi-totalité des cas, modifiable ensuite.
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      await authApi.register({ ...parsed.data, timezone, acceptTerms: true });
+      await authApi.register({ ...parsed.data, timezone, acceptTerms: true, ...(referral ?? {}) });
+      forgetLink();
       if (!(await restoreSession())) throw new Error('session');
       // Spec 006, R12 : le nouveau propriétaire crée sa salle depuis « Tables ».
       router.replace('/app/tables');
@@ -98,6 +102,7 @@ export default function RegisterPage() {
         <div className={step === 1 ? 'flex flex-col gap-4' : 'hidden'}>
           <Input label="Entreprise" name="organizationName" autoComplete="organization" error={errors.organizationName} />
           <Input label="Nom de l’établissement" name="establishmentName" error={errors.establishmentName} hint="Affiché à vos clients après le scan." />
+          <ReferralCodeField onChange={setReferral} />
           <Button type="submit" size="lg" className="mt-1">
             Suivant
           </Button>

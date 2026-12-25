@@ -10,11 +10,13 @@ import { platformApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
+import { rateOf } from '@/utils/referral';
 import { ReceiptView } from '@/components/pages/subscription/receipt-view';
 import { METHOD_LABELS } from '@/components/pages/subscription/subscription-logic';
 import { formatPhone } from '@/utils/phone';
 import { usePlatformPlans } from './plans-page';
 import { actionLabel, daysFrom, relativeDay } from './platform-dashboard-logic';
+import { REFERRAL_STATUS_LABELS } from './referral-logic';
 import { AccountStatus, Monogram, Panel } from './platform-ui';
 import { dateFr } from './tenants-page';
 
@@ -48,6 +50,11 @@ export function TenantPage({ id }: { id: string }) {
               <AccountStatus state={tenant.accountState} />
               <span>Formule {tenant.planName}</span>
               <span>Client depuis le {dateFr(tenant.createdAt)}</span>
+              {tenant.referral && (
+                <span>
+                  Parrainé par {tenant.referral.influencerName} ({tenant.referral.code}) · {REFERRAL_STATUS_LABELS[tenant.referral.status].toLowerCase()}
+                </span>
+              )}
             </p>
           </div>
         </div>
@@ -290,13 +297,18 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
   const [plan, setPlan] = useState<PlanKey>(tenant.plan);
   const [months, setMonths] = useState(1);
   const [shown, setShown] = useState<Receipt | null>(null);
+  const [typedAmount, setTypedAmount] = useState<string | null>(null);
   const plans = usePlatformPlans().data?.plans ?? [];
   const price = (plans.find((option) => option.key === plan)?.monthlyPriceMinor ?? 0) * months;
+  const listAmount = typedAmount ?? String(price);
+  const listAmountMinor = Number(listAmount.replace(/\s/g, ''));
+  const discountMinor = Number.isInteger(listAmountMinor) ? rateOf(listAmountMinor, tenant.referral?.nextDiscountRateBps ?? 0) : 0;
   const record = useMutation({
     mutationFn: (body: Parameters<typeof platformApi.recordPayment>[1]) => platformApi.recordPayment(tenant.id, body),
     onSuccess: (receipt) => {
       toast.success(`Reçu ${receipt.number} créé`);
       setShown(receipt);
+      setTypedAmount(null);
       onChanged();
     },
     onError: (failure) => setError(errorMessage(failure)),
@@ -313,11 +325,10 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const amountMinor = Number(String(form.get('amount') ?? '').replace(/\s/g, ''));
-    if (!Number.isInteger(amountMinor) || amountMinor <= 0) return setError('Montant en F CFA, entier et positif.');
+    if (!Number.isInteger(listAmountMinor) || listAmountMinor <= 0) return setError('Montant en F CFA, entier et positif.');
     setError(null);
     record.mutate({
-      amountMinor,
+      listAmountMinor,
       method: form.get('method') as PaymentMethod,
       reference: String(form.get('reference') ?? '').trim() || undefined,
       months,
@@ -328,21 +339,27 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
   return (
     <Panel title="Enregistrer un paiement">
       <form onSubmit={onSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
-        <Select label="Formule payée" name="plan" value={plan} onChange={(event) => setPlan(event.target.value as PlanKey)}>
+        <Select label="Formule payée" name="plan" value={plan} onChange={(event) => { setPlan(event.target.value as PlanKey); setTypedAmount(null); }}>
           {plans.map((option) => (
             <option key={option.key} value={option.key}>
               {option.name} · {formatMoney(option.monthlyPriceMinor, 'XOF')} / mois
             </option>
           ))}
         </Select>
-        <Select label="Durée" name="months" value={String(months)} onChange={(event) => setMonths(Number(event.target.value))}>
+        <Select label="Durée" name="months" value={String(months)} onChange={(event) => { setMonths(Number(event.target.value)); setTypedAmount(null); }}>
           {[1, 3, 6, 12].map((value) => (
             <option key={value} value={value}>
               {value} mois
             </option>
           ))}
         </Select>
-        <Input key={`${plan}-${months}-${price}`} label="Montant reçu (F CFA)" name="amount" inputMode="numeric" defaultValue={String(price)} />
+        <Input
+          label={discountMinor > 0 ? 'Prix normal (F CFA)' : 'Montant reçu (F CFA)'}
+          name="amount"
+          inputMode="numeric"
+          value={listAmount}
+          onChange={(event) => setTypedAmount(event.target.value)}
+        />
         <Select label="Moyen" name="method" defaultValue="wave">
           {(Object.keys(METHOD_LABELS) as PaymentMethod[]).map((method) => (
             <option key={method} value={method}>
@@ -351,6 +368,11 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
           ))}
         </Select>
         <Input label="Référence (facultatif)" name="reference" maxLength={80} />
+        {discountMinor > 0 && (
+          <p className="tabular rounded-xl bg-done-soft px-3 py-2.5 text-[14px] text-done sm:col-span-2">
+            Premier paiement parrainé, − {formatMoney(discountMinor, 'XOF')} : encaissez <strong>{formatMoney(listAmountMinor - discountMinor, 'XOF')}</strong>.
+          </p>
+        )}
         <div className="flex items-end">
           <Button type="submit" loading={record.isPending} className="w-full">
             Enregistrer et créer le reçu
