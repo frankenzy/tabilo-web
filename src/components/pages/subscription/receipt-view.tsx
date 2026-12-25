@@ -21,6 +21,12 @@ export function ReceiptView({ receipt }: { receipt: Receipt }) {
     ['Moyen de paiement', METHOD_LABELS[receipt.method]],
     ...(receipt.reference ? ([['Référence', receipt.reference]] as [string, string][]) : []),
     ['Date', dateFr(receipt.createdAt)],
+    ...(receipt.discountMinor > 0
+      ? ([
+          ['Prix normal', formatMoney(receipt.listAmountMinor, 'XOF')],
+          ['Réduction de parrainage', `− ${formatMoney(receipt.discountMinor, 'XOF')}`],
+        ] as [string, string][])
+      : []),
   ];
   return (
     <div className="mx-auto w-full max-w-[380px]">

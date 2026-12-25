@@ -1,8 +1,8 @@
 import type {
   AppNotification, Area, AuditEntry, LoyaltyPrize, LoyaltyProgram, LoyaltyRedemption, EscalationRule, Establishment, LiveOverview, Me, MenuCategory, MenuItem, Page, QrCode, SalesOverview, SalesPeriod, TableOccupation, TablesOverview, Timeline, TimelineQuery, TodayOverview,
-  OptionSale, OrderReceipt, Receipt, ReceiptLink, Report, RequestType, SalesSummary, Role, ServiceRequest, ServiceRequestDetail, StaffMember, SubscriptionOverview, Table, UnpaidAlert, UnpaidAlertResolution, WrittenOff,
+  OptionSale, OrderReceipt, Receipt, ReceiptLink, ReferralCodeCheck, Report, RequestType, SalesSummary, Role, ServiceRequest, ServiceRequestDetail, StaffMember, SubscriptionOverview, Table, UnpaidAlert, UnpaidAlertResolution, WrittenOff,
 } from '@/contracts';
-import { API_BASE, http, httpAuth } from '@/services/http';
+import { API_BASE, http, httpAuth, httpGuest } from '@/services/http';
 import { setAccessToken } from '@/services/auth/auth-token';
 
 /** Un fichier, une fonction par opération : les composants n'appellent jamais axios. */
@@ -33,6 +33,7 @@ export const authApi = {
   },
   /** Spec 036, R5 : nouveau mot de passe avec le lien donné par TABILO. */
   resetPassword: (body: { token: string; password: string }) => httpAuth.post('/auth/reset-password', body),
+  checkReferralCode: (code: string) => data(httpGuest.get<ReferralCodeCheck>(`/referral-codes/${encodeURIComponent(code)}`)),
 };
 
 export interface RequestFilters {

@@ -22,6 +22,8 @@ export default function Page() {
       <ul>
         <li>Équipe des établissements : nom, prénom, adresse e-mail, téléphone, rôle, historique des connexions et des actions (journal).</li>
         <li>Clients à table : aucun compte ni nom. Une session anonyme liée à la table, les commandes et demandes passées, et, si l’établissement l’a activé, une distance approximative à l’établissement au moment de commander (jamais la position elle-même).</li>
+        <li>Influenceurs partenaires : nom, téléphone, adresse e-mail, réseaux, compte Mobile Money et versements.</li>
+        <li>Établissements parrainés : le code utilisé à l’inscription et l’influenceur à qui il appartient. L’influenceur ne reçoit ni le nom ni les coordonnées de l’établissement.</li>
         <li>Données techniques : adresse IP et type d’appareil, pour la sécurité.</li>
       </ul>
       <h2>3. Pourquoi ?</h2>
@@ -45,7 +47,8 @@ export default function Page() {
       <h2>6. Cookies</h2>
       <p>
         TABILO n’utilise ni publicité ni mesure d’audience. Les seuls cookies sont ceux qui maintiennent votre connexion ; sur la page des clients à table, la
-        session est conservée dans le navigateur le temps du repas.
+        session est conservée dans le navigateur le temps du repas. Si vous ouvrez le lien d’un influenceur, son code est gardé dans votre navigateur, 30 jours en
+        général, pour préremplir l’inscription ; il est effacé dès le compte créé.
       </p>
       <h2>7. Vos droits</h2>
       <p>

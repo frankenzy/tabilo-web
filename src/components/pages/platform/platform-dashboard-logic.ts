@@ -93,6 +93,9 @@ export const ACTION_LABELS: Record<string, string> = {
   'platform.reset_link_created': 'Lien de réinitialisation créé',
   'platform.payment_recorded': 'Paiement enregistré',
   'platform.payment_cancelled': 'Paiement annulé',
+  'platform.referral.attached': 'Parrainage rattaché',
+  'platform.referral.accepted': 'Parrainage accepté',
+  'platform.referral.rejected': 'Parrainage refusé',
   'platform.plan_definition_updated': 'Forfait modifié',
 };
 

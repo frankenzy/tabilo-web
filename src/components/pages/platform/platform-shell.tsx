@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Layers, LayoutDashboard, LogOut, ShieldCheck, Store, Wallet } from 'lucide-react';
+import { Layers, LayoutDashboard, LogOut, Megaphone, ShieldCheck, Store, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
@@ -18,6 +18,7 @@ const NAV = [
   { href: '/plateforme/comptes', label: 'Gestion des clients', short: 'Clients', icon: Store },
   { href: '/plateforme/forfaits', label: 'Forfaits', icon: Layers },
   { href: '/plateforme/finance', label: 'Finance', icon: Wallet },
+  { href: '/plateforme/parrainage', label: 'Parrainage', icon: Megaphone },
 ];
 
 /**
