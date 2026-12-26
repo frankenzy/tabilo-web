@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accountBanner, daysLeft, hasFeature, whatsappLink } from '@/components/pages/subscription/subscription-logic';
+import { accountBanner, daysLeft, firstPaymentSaving, hasFeature, paymentMessage, whatsappLink } from '@/components/pages/subscription/subscription-logic';
 import { visibleNav } from '@/components/layouts/navigation';
 import type { AccountInfo } from '@/contracts';
 
@@ -38,5 +38,21 @@ describe('Specs 034 et 035 — abonnement', () => {
     expect(visibleNav(['roles.manage']).map((item) => item.label)).toContain('Abonnement');
     expect(visibleNav(['establishment.update', 'analytics.read']).map((item) => item.label)).not.toContain('Abonnement');
     expect(whatsappLink('+225 05 84 77 73 67')).toBe('https://wa.me/2250584777367');
+  });
+
+  it('CA-059-33 — économie du premier paiement, sur toute la durée payée', () => {
+    const available = { referralBenefit: { status: 'available', code: 'AWA10', discountRateBps: 1000 } } as const;
+    expect(firstPaymentSaving(available, 35_000, 1)).toBe(3_500);
+    expect(firstPaymentSaving(available, 35_000, 12)).toBe(42_000);
+    expect(firstPaymentSaving({ referralBenefit: { status: 'under_review', code: 'AWA10' } }, 35_000, 1)).toBe(0);
+    expect(firstPaymentSaving({ referralBenefit: null }, 35_000, 1)).toBe(0);
+  });
+
+  it('CA-059-34 — message WhatsApp avec le compte, la formule et le code, seulement s’il y a un avantage', () => {
+    const account = { tenantName: 'Chez Koffi', planName: 'Pro' };
+    const message = paymentMessage({ ...account, referralBenefit: { status: 'available', code: 'AWA10', discountRateBps: 1000 } });
+    for (const detail of ['Chez Koffi', 'Pro', 'AWA10']) expect(message).toContain(detail);
+    expect(whatsappLink('+225 05 84 77 73 67', message)).toMatch(/^https:\/\/wa\.me\/2250584777367\?text=.*AWA10/);
+    expect(paymentMessage({ ...account, referralBenefit: null })).toBeUndefined();
   });
 });

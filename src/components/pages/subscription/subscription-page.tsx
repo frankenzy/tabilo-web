@@ -11,7 +11,8 @@ import { privacyApi, subscriptionApi } from '@/services/api';
 import { toast } from '@/stores/toast.store';
 import { errorMessage, toHttpError } from '@/services/http';
 import { formatMoney } from '@/utils/money';
-import { METHOD_LABELS, STATE_LABELS, whatsappLink } from './subscription-logic';
+import { percent } from '@/utils/referral';
+import { firstPaymentSaving, METHOD_LABELS, paymentMessage, STATE_LABELS, whatsappLink } from './subscription-logic';
 
 const dateFr = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 const limit = (max: number | null) => (max === null ? 'illimité' : String(max));
@@ -39,6 +40,7 @@ export function SubscriptionPage() {
       <PageHeader title="Abonnement" description="Votre formule, ce que vous utilisez et vos paiements." />
       <div className="grid max-w-5xl gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-5">
+          <ReferralBenefitCard data={data} />
           <CurrentPlan data={data} />
           <Catalog data={data} />
         </div>
@@ -48,6 +50,25 @@ export function SubscriptionPage() {
         </div>
       </div>
     </>
+  );
+}
+
+function ReferralBenefitCard({ data }: { data: SubscriptionOverview }) {
+  const benefit = data.referralBenefit;
+  if (!benefit) return null;
+  if (benefit.status === 'under_review') return <Card className="p-5 text-[14px] text-ink-2">Code {benefit.code} en cours de vérification.</Card>;
+  const plan = data.catalog.find((candidate) => candidate.current);
+  const saving = (months: number) => formatMoney(firstPaymentSaving(data, plan?.monthlyPriceMinor ?? 0, months), 'XOF');
+  return (
+    <section className="rounded-(--radius-card) bg-done-soft p-5 text-done">
+      <p className="text-[13px]">Code {benefit.code}</p>
+      <h2 className="mt-0.5 text-lg font-semibold">{percent(benefit.discountRateBps)} de réduction sur votre premier paiement</h2>
+      {plan && plan.monthlyPriceMinor > 0 && (
+        <p className="mt-1 text-[14px]">
+          Formule {plan.name} : vous économisez {saving(1)} pour 1 mois, {saving(12)} pour 12 mois.
+        </p>
+      )}
+    </section>
   );
 }
 
@@ -101,7 +122,7 @@ function CurrentPlan({ data }: { data: SubscriptionOverview }) {
         ))}
       </ul>
       <a
-        href={whatsappLink(data.contact)}
+        href={whatsappLink(data.contact, paymentMessage(data))}
         target="_blank"
         rel="noreferrer"
         className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-done px-4 text-[14px] font-semibold text-white"
@@ -118,22 +139,28 @@ function Catalog({ data }: { data: SubscriptionOverview }) {
     <Card className="p-5">
       <h2 className="text-[15px] font-semibold text-ink">Les formules</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {data.catalog.map((plan) => (
-          <div key={plan.key} className={cn('rounded-xl p-4 ring-1', plan.current ? 'bg-ink text-white ring-ink' : 'bg-surface ring-line')}>
-            <p className="text-[15px] font-semibold">{plan.name}</p>
-            <p className="tabular mt-1 text-xl font-semibold">
-              {formatMoney(plan.monthlyPriceMinor, 'XOF')}
-              <span className={cn('text-[12px] font-normal', plan.current ? 'text-white/70' : 'text-ink-3')}> / mois</span>
-            </p>
-            <ul className={cn('mt-3 flex flex-col gap-1 text-[13px]', plan.current ? 'text-white/85' : 'text-ink-2')}>
-              <li>{limit(plan.limits.establishments)} établissement{plan.limits.establishments === 1 ? '' : 's'}</li>
-              <li>{limit(plan.limits.tablesPerEstablishment)} tables</li>
-              <li>{limit(plan.limits.staffPerEstablishment)} membres d’équipe</li>
-              {plan.features.length > 0 && <li>Formules, promotions, statistiques, rôles</li>}
-            </ul>
-            {plan.current && <p className="mt-3 text-[12px] font-semibold">Votre formule</p>}
-          </div>
-        ))}
+        {data.catalog.map((plan) => {
+          const saving = firstPaymentSaving(data, plan.monthlyPriceMinor, 1);
+          return (
+            <div key={plan.key} className={cn('rounded-xl p-4 ring-1', plan.current ? 'bg-ink text-white ring-ink' : 'bg-surface ring-line')}>
+              <p className="text-[15px] font-semibold">{plan.name}</p>
+              <p className="tabular mt-1 text-xl font-semibold">
+                {formatMoney(plan.monthlyPriceMinor, 'XOF')}
+                <span className={cn('text-[12px] font-normal', plan.current ? 'text-white/70' : 'text-ink-3')}> / mois</span>
+              </p>
+              {saving > 0 && (
+                <p className={cn('text-[12px] font-medium', plan.current ? 'text-white' : 'text-done')}>{formatMoney(plan.monthlyPriceMinor - saving, 'XOF')} / mois au premier paiement</p>
+              )}
+              <ul className={cn('mt-3 flex flex-col gap-1 text-[13px]', plan.current ? 'text-white/85' : 'text-ink-2')}>
+                <li>{limit(plan.limits.establishments)} établissement{plan.limits.establishments === 1 ? '' : 's'}</li>
+                <li>{limit(plan.limits.tablesPerEstablishment)} tables</li>
+                <li>{limit(plan.limits.staffPerEstablishment)} membres d’équipe</li>
+                {plan.features.length > 0 && <li>Formules, promotions, statistiques, rôles</li>}
+              </ul>
+              {plan.current && <p className="mt-3 text-[12px] font-semibold">Votre formule</p>}
+            </div>
+          );
+        })}
       </div>
     </Card>
   );
@@ -194,6 +221,7 @@ function Payments({ data }: { data: SubscriptionOverview }) {
                   <span className="block text-[12px] text-ink-3">
                     {METHOD_LABELS[payment.method]} · {payment.months} mois · {dateFr(payment.createdAt)}
                   </span>
+                  {payment.discountMinor > 0 && !payment.cancelledAt && <span className="block text-[12px] text-done">{formatMoney(payment.discountMinor, 'XOF')} de réduction</span>}
                 </span>
                 {payment.cancelledAt && <Badge tone="late">Annulé</Badge>}
               </Link>
