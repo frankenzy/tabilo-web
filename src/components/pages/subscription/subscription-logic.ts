@@ -1,4 +1,5 @@
-import type { AccountInfo, AccountState, PaymentMethod, PlanFeature } from '@/contracts';
+import type { AccountInfo, AccountState, PaymentMethod, PlanFeature, SubscriptionOverview } from '@/contracts';
+import { rateOf } from '@/utils/referral';
 
 /** Specs 034 à 037 : logique pure de l'abonnement côté interface (testée sans navigateur). */
 
@@ -66,6 +67,20 @@ export function accountBanner(account: AccountInfo | undefined, owner: boolean, 
 }
 
 /** Lien WhatsApp à partir du numéro affiché (+225 05 84 77 73 67 → wa.me/2250584777367). */
-export function whatsappLink(contact: string): string {
-  return `https://wa.me/${contact.replace(/\D/g, '')}`;
+export function whatsappLink(contact: string, message?: string): string {
+  const conversation = `https://wa.me/${contact.replace(/\D/g, '')}`;
+  return message ? `${conversation}?text=${encodeURIComponent(message)}` : conversation;
+}
+
+type BenefitSource = Pick<SubscriptionOverview, 'referralBenefit'>;
+
+/** Spec 059, R27 et R28 : économie au premier paiement, 0 sans avantage disponible. */
+export function firstPaymentSaving({ referralBenefit }: BenefitSource, monthlyPriceMinor: number, months: number): number {
+  return referralBenefit?.status === 'available' ? rateOf(monthlyPriceMinor * months, referralBenefit.discountRateBps) : 0;
+}
+
+/** Spec 059, R29. */
+export function paymentMessage({ referralBenefit, tenantName, planName }: BenefitSource & Pick<SubscriptionOverview, 'tenantName' | 'planName'>): string | undefined {
+  if (referralBenefit?.status !== 'available') return undefined;
+  return `Bonjour, je souhaite payer l’abonnement de ${tenantName} (formule ${planName}) avec mon code de parrainage ${referralBenefit.code}.`;
 }

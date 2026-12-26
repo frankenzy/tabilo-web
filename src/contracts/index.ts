@@ -97,13 +97,17 @@ export interface PlanDefinition {
   current: boolean;
 }
 
+export type ReferralBenefit = { status: 'available'; code: string; discountRateBps: number } | { status: 'under_review'; code: string };
+
 export interface SubscriptionOverview {
+  tenantName: string;
   plan: PlanKey;
   planName: string;
   state: AccountState;
   paidUntil: string;
   graceUntil: string;
   contact: string;
+  referralBenefit: ReferralBenefit | null;
   usage: Record<'establishments' | 'tables' | 'staff', { used: number; max: number | null }>;
   features: { key: PlanFeature; label: string; included: boolean; availableIn: string | null }[];
   catalog: PlanDefinition[];
