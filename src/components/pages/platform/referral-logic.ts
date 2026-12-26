@@ -1,4 +1,5 @@
-import type { InfluencerStatus, Payout, PayoutStatus, PaymentMethod, ReferralSource, ReferralStatus } from '@/contracts';
+import type { InfluencerStatus, Payout, PayoutStatus, PaymentMethod, ReferralCode, ReferralSettings, ReferralSource, ReferralStatus } from '@/contracts';
+import { percent } from '@/utils/referral';
 
 export const REFERRALS_KEY = ['platform', 'referrals'] as const;
 
@@ -23,6 +24,33 @@ export const PAYOUT_STATUS_LABELS: Record<PayoutStatus, string> = { draft: 'À v
 export const PAYOUT_STATUS_TONES: Record<PayoutStatus, Tone> = { draft: 'wait', approved: 'progress', paid: 'done', failed: 'late' };
 
 export const referralLink = (origin: string, code: string) => `${origin}/p/${code}`;
+
+const CODE_MIN_LENGTH = 4;
+const CODE_MAX_LENGTH = 12;
+
+/** Spec 059, R24 : le nombre du code est la réduction que lit le restaurant, pas la commission. */
+export function suggestCode(name: string, discountRateBps: number, takenCodes: ReadonlySet<string>): string {
+  const stem = name.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!stem) return '';
+  const discount = discountRateBps > 0 && discountRateBps % 100 === 0 ? String(discountRateBps / 100) : '';
+  for (let attempt = 1; ; attempt++) {
+    const ending = attempt === 1 ? discount : `${discount}${attempt}`;
+    const code = stem.slice(0, CODE_MAX_LENGTH - ending.length) + ending;
+    if (code.length >= CODE_MIN_LENGTH && !takenCodes.has(code)) return code;
+  }
+}
+
+export function shareMessage(
+  influencerName: string,
+  code: Pick<ReferralCode, 'code' | 'customRateBps' | 'customDurationMonths'>,
+  link: string,
+  settings: Pick<ReferralSettings, 'rateBps' | 'durationMonths' | 'discountRateBps'>,
+): string {
+  const lines = [`Bonjour ${influencerName}, voici votre code TABILO : ${code.code}`, `Votre lien à partager : ${link}`];
+  if (settings.discountRateBps > 0) lines.push(`Un restaurant qui s’inscrit avec ce code a ${percent(settings.discountRateBps)} de réduction sur son premier paiement.`);
+  lines.push(`Vous gagnez ${percent(code.customRateBps ?? settings.rateBps)} de ses paiements pendant ${code.customDurationMonths ?? settings.durationMonths} mois.`);
+  return lines.join('\n\n');
+}
 
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 

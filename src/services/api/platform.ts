@@ -113,7 +113,7 @@ const REFERRALS = '/platform/referrals';
 /** Spec 059 : parrainage. */
 export const referralsApi = {
   influencers: () => data(httpPlatform.get<Influencer[]>(`${REFERRALS}/influencers`)),
-  createInfluencer: (body: InfluencerInput) => data(httpPlatform.post<Influencer[]>(`${REFERRALS}/influencers`, body)),
+  createInfluencer: (body: InfluencerInput & { firstCode: ReferralCodeInput }) => data(httpPlatform.post<Influencer[]>(`${REFERRALS}/influencers`, body)),
   updateInfluencer: (id: string, body: InfluencerInput) => data(httpPlatform.put<Influencer[]>(`${REFERRALS}/influencers/${id}`, body)),
   setInfluencerStatus: (id: string, status: 'active' | 'suspended', reason: string) =>
     data(httpPlatform.post<Influencer[]>(`${REFERRALS}/influencers/${id}/status`, { status, reason })),

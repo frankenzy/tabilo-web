@@ -9,12 +9,12 @@ import { toast } from '@/stores/toast.store';
 import { FINANCE_KEY } from './finance-logic';
 import { REFERRALS_KEY } from './referral-logic';
 
-export function useReferralMutation<T>(mutationFn: (values: T) => Promise<unknown>, success: string, onDone?: () => void) {
+export function useReferralMutation<T, R>(mutationFn: (values: T) => Promise<R>, success: string | null, onDone?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
     onSuccess: () => {
-      toast.success(success);
+      if (success) toast.success(success);
       void queryClient.invalidateQueries({ queryKey: REFERRALS_KEY });
       void queryClient.invalidateQueries({ queryKey: FINANCE_KEY });
       onDone?.();

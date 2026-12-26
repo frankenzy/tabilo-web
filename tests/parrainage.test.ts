@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import nextConfig from '../next.config';
-import { payoutObstacle, referralLink } from '@/components/pages/platform/referral-logic';
-import { influencerSchema, referralCodeSchema, referralSettingsSchema } from '@/contracts';
+import { whatsappUrl } from '@/components/pages/platform/platform-dashboard-logic';
+import { payoutObstacle, referralLink, shareMessage, suggestCode } from '@/components/pages/platform/referral-logic';
+import { influencerSchema, newInfluencerSchema, referralCodeSchema, referralSettingsSchema } from '@/contracts';
 import { applyLinkMemory, forgetLink, percent, rateOf, referralEntry, rememberedLink, rememberLink } from '@/utils/referral';
 
 const DAY = 86_400_000;
@@ -66,6 +67,34 @@ describe('Spec 059 — parrainage', () => {
     expect(payoutObstacle({ ...payout, blockedUntil: '2027-01-08T00:00:00.000Z' })).toContain('8 janvier');
     expect(payoutObstacle({ ...payout, influencerActive: false })).toBe('Influenceur suspendu');
     expect(payoutObstacle({ ...payout, status: 'paid', influencerActive: false })).toBeNull();
+  });
+
+  const creation = {
+    displayName: 'Awa', fullName: 'Awa Koné', phone: '01 01 01 01 01', payoutOperator: 'wave', code: 'AWA10',
+    payoutPhone: '', payoutName: '', email: '', socials: '', customRateBps: '', customDurationMonths: '', expiresAt: '',
+  };
+
+  it('CA-059-27 et CA-059-30 — compte de versement repris du téléphone, sauf compte différent', () => {
+    expect(newInfluencerSchema.parse(creation)).toMatchObject({ payoutPhone: '0101010101', payoutName: 'Awa Koné', firstCode: { code: 'AWA10' } });
+    expect(newInfluencerSchema.parse({ ...creation, payoutPhone: '0505050505', payoutName: 'Yao Koné' })).toMatchObject({ phone: '0101010101', payoutPhone: '0505050505', payoutName: 'Yao Koné' });
+  });
+
+  it('CA-059-29 — code proposé d’après le nom et la réduction', () => {
+    expect(suggestCode('Awa Koné', 1000, new Set())).toBe('AWAKONE10');
+    expect(suggestCode('Awa Koné', 1000, new Set(['AWAKONE10']))).toBe('AWAKONE102');
+    expect(suggestCode('Mariam la Gourmande', 1000, new Set())).toBe('MARIAMLAGO10');
+    expect(suggestCode('Awa', 0, new Set())).toBe('AWA2');
+    expect(suggestCode(' ', 1000, new Set())).toBe('');
+  });
+
+  it('CA-059-31 — message WhatsApp avec les conditions du code', () => {
+    const settings = { rateBps: 2000, durationMonths: 12, discountRateBps: 1000 };
+    const general = shareMessage('Awa', { code: 'AWA10', customRateBps: null, customDurationMonths: null }, 'https://tabilo.ci/p/AWA10', settings);
+    expect(general).toContain('https://tabilo.ci/p/AWA10');
+    expect(general).toContain('10 % de réduction');
+    expect(general).toContain('20 % de ses paiements pendant 12 mois');
+    expect(shareMessage('Awa', { code: 'AWA10', customRateBps: 2500, customDurationMonths: 6 }, '', settings)).toContain('25 % de ses paiements pendant 6 mois');
+    expect(whatsappUrl('+2250101010101', general)).toMatch(/^https:\/\/wa\.me\/2250101010101\?text=/);
   });
 
   it('lit les saisies de la console', () => {

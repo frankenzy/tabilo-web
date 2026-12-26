@@ -1368,6 +1368,20 @@ export const referralCodeSchema = z.object({
   expiresAt: z.preprocess(blankToUndefined, financeDate.transform((day) => `${day}T23:59:59.999Z`).optional()),
 });
 
+/** Spec 059, R22 et R23 : sans compte différent, le versement va au téléphone et au nom réel de l'influenceur. */
+export const newInfluencerSchema = influencerSchema
+  .extend({
+    payoutPhone: z.preprocess(blankToUndefined, ivorianPhone.optional()),
+    payoutName: optionalText(80),
+    ...referralCodeSchema.omit({ label: true }).shape,
+  })
+  .transform(({ code, customRateBps, customDurationMonths, expiresAt, ...profile }) => ({
+    ...profile,
+    payoutPhone: profile.payoutPhone ?? profile.phone,
+    payoutName: profile.payoutName ?? profile.fullName,
+    firstCode: { code, customRateBps, customDurationMonths, expiresAt },
+  }));
+
 export const attachReferralSchema = financeReasonSchema.extend({
   tenantId: z.string().min(1, 'Choisissez un restaurant.'),
   code: z.string().trim().toUpperCase().min(1, 'Code requis.').max(12),
