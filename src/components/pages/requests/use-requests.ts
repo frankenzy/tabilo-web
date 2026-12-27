@@ -73,13 +73,14 @@ const SUCCESS: Partial<Record<RequestAction, string>> = {
 export function useRequestAction() {
   const establishmentId = useEstablishmentId();
   const queryClient = useQueryClient();
+  /** La promesse rendue garde le bouton occupé jusqu'à l'arrivée de la liste à jour. */
   const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'requests') });
     void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'live') });
     void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'tables-overview') });
     void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'today') });
     // Spec 026 : la fiche de table suit les règlements.
     void queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'table-occupation') });
+    return queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'requests') });
   };
   return useMutation({
     mutationFn: ({ id, action, body }: { id: string; action: RequestAction; body?: object }) =>
@@ -89,11 +90,11 @@ export function useRequestAction() {
       if (message) toast.success(message);
       // Spec 049, R6 : le reçu du règlement s'ouvre aussitôt.
       showReceipts(result.receipts);
-      refresh();
+      return refresh();
     },
     onError: (error) => {
       toast.error('Action impossible', errorMessage(error));
-      refresh();
+      return refresh();
     },
   });
 }

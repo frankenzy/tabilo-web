@@ -78,7 +78,7 @@ const TOOLTIP = {
   labelStyle: { color: 'var(--color-ink)', fontWeight: 600 },
   itemStyle: { color: 'var(--color-ink-2)' },
 };
-const MOTION = { isAnimationActive: true, animationDuration: 650, animationEasing: 'ease-out' as const };
+const MOTION = { isAnimationActive: 'auto' as const, animationDuration: 650, animationEasing: 'ease-out' as const };
 
 interface SeriesChartProps {
   kind: ChartKind;

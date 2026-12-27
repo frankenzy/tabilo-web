@@ -206,7 +206,7 @@ function ReportView({ report }: { report: Report }) {
         </Card>
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <BreakdownTable title="Par type de demande" heading="Type" rows={report.byType} currency={amountCurrency} />
         <BreakdownTable title="Par zone" heading="Zone" rows={report.byArea} currency={amountCurrency} />
         <BreakdownTable title="Tables les plus sollicitées" heading="Table" rows={report.byTable} currency={amountCurrency} />
@@ -305,7 +305,7 @@ function SalesSection({ report }: { report: Report }) {
         <Figure label="Panier moyen" value={sales.averageMinor === null ? '—' : money(sales.averageMinor)} hint="par commande servie" />
       </dl>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-ink">Montant servi par {unit}</h3>

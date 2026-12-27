@@ -34,7 +34,7 @@ function IncomingCallsInner() {
   const now = useNow();
   const [tableId, setTableId] = useState<string | null>(null);
   const incoming = useMemo(() => incomingCalls(active.data?.items ?? []), [active.data]);
-  const shown = incoming.slice(-MAX_SHOWN);
+  const shown = incoming.slice(0, MAX_SHOWN);
   const hidden = incoming.length - shown.length;
 
   return (
@@ -44,12 +44,12 @@ function IncomingCallsInner() {
           aria-live="polite"
           className="no-print pointer-events-none fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-30 mx-auto flex max-w-md flex-col gap-2 lg:right-8 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-[380px]"
         >
-          {hidden > 0 && (
-            <span className="pointer-events-auto self-center rounded-full bg-ink/80 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur">+{hidden}</span>
-          )}
           {shown.map((request) => (
             <CallToast key={request.id} request={request} now={now} onOpen={() => setTableId(request.table.id)} />
           ))}
+          {hidden > 0 && (
+            <span className="pointer-events-auto self-center rounded-full bg-ink/80 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur">+{hidden}</span>
+          )}
         </div>
       )}
       {tableId && <TableSheetHost tableId={tableId} onClose={() => setTableId(null)} />}
