@@ -2,15 +2,14 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, Check, CheckCheck, ChevronDown, ClipboardList, CookingPot, Info, MoreHorizontal, Search, X, type LucideIcon } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { ArrowDown, Check, CheckCheck, ClipboardList, CookingPot, Info, MoreHorizontal, Search, X, type LucideIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { CategoryImage } from '@/components/pages/menu/category-image';
 import { capabilitiesOf, type Viewer } from '@/components/pages/requests/capabilities';
 import { RequestCard } from '@/components/pages/requests/request-card';
 import { RequestDialogs, type RequestDialog } from '@/components/pages/requests/request-dialogs';
 import { useActiveRequests, useFloor, useRequestAction, useRequestTypes, useUnpaidOrders } from '@/components/pages/requests/use-requests';
-import { Button, EmptyState, ErrorState, Spinner } from '@/components/ui';
+import { Button, EmptyState, ErrorState, FilterSelect, moveChoiceWithKeys, Spinner } from '@/components/ui';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
 import type { ServiceRequest } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
@@ -27,6 +26,8 @@ import {
   type DishImage, type OrderFilters, type WhoFilter, type OrderColumn, type OrderStep, type StepTone,
 } from './orders-logic';
 import { RequestMarker, ZoneFlag, zoneLabel } from '@/components/pages/requests/client-tags';
+import { ArrivalItem, ArrivalScope } from '@/components/ui/arrival';
+import { Skeleton, SkeletonScreen } from '@/components/ui/skeleton';
 
 /** Spec 007 : écran « Commandes », pensé pour une tablette en cuisine ou au comptoir. */
 
@@ -34,7 +35,7 @@ type View = 'live' | 'served';
 
 const STEP_STYLE: Record<StepTone, string> = {
   red: 'bg-late text-white hover:brightness-95',
-  orange: 'bg-brand text-white hover:bg-brand-strong',
+  orange: 'bg-brand-fill text-white hover:brightness-90',
   violet: 'bg-ready text-white hover:brightness-95',
   green: 'bg-done text-white hover:brightness-95',
   ink: 'bg-ink text-white hover:brightness-110',
@@ -92,7 +93,19 @@ export function OrdersPage() {
   const demandsSection = useRef<HTMLElement>(null);
   const images = useMemo(() => dishImages(menu.data), [menu.data]);
 
-  if (active.isPending || establishment.isPending) return <Spinner />;
+  if (active.isPending || establishment.isPending) {
+    return (
+      <SkeletonScreen>
+        <Skeleton className="h-16 w-3/5 max-sm:h-20.5" />
+        <Skeleton className="mt-4 h-37 md:h-25 xl:h-11" />
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-72" />
+          ))}
+        </div>
+      </SkeletonScreen>
+    );
+  }
   if (active.isError || establishment.isError) {
     return (
       <ErrorState
@@ -122,7 +135,7 @@ export function OrdersPage() {
   const demandsLabel = `${demands.length} demande${demands.length > 1 ? 's' : ''}`;
 
   return (
-    <>
+    <ArrivalScope>
       <header className="mb-2 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-ink sm:text-[32px]">Commandes</h1>
@@ -130,7 +143,7 @@ export function OrdersPage() {
             {view === 'served' ? 'Commandes servies aujourd’hui.' : separateKitchen ? 'Accepter, signaler prête, servir, régler.' : 'Accepter, servir, puis régler.'}
           </p>
         </div>
-        <div role="tablist" aria-label="Affichage" className="relative mr-6 flex shrink-0 items-center gap-5 rounded-full bg-sunken/80 p-2 sm:mr-12 lg:mr-20">
+        <div role="tablist" aria-label="Affichage" onKeyDown={moveChoiceWithKeys} className="relative mr-6 flex shrink-0 items-center gap-5 rounded-full bg-sunken/80 p-2 sm:mr-12 lg:mr-20">
           {/*
             Fond blanc de l'icône active, qui glisse d'une icône à l'autre.
             Décalage = icône (44 px) + écart (20 px) + barre (1 px) + écart (20 px) = 85 px.
@@ -138,7 +151,7 @@ export function OrdersPage() {
           <span
             aria-hidden
             className={cn(
-              'pointer-events-none absolute top-2 left-2 size-11 rounded-full bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),0_3px_10px_-2px_rgb(0_0_0/0.12)] transition-transform duration-[420ms] ease-spring motion-reduce:transition-none',
+              'pointer-events-none absolute top-2 left-2 size-11 rounded-full bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),0_3px_10px_-2px_rgb(0_0_0/0.12)] transition-transform duration-(--duree-micro) ease-spring motion-reduce:transition-none',
               view === 'served' && 'translate-x-[85px]',
             )}
           />
@@ -170,7 +183,7 @@ export function OrdersPage() {
           {grid.length > 0 && demands.length > 0 && (
             <button
               type="button"
-              onClick={() => demandsSection.current?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => demandsSection.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
               className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-wait px-4 text-[14px] font-semibold text-wait-ink"
             >
               {demandsLabel}
@@ -180,10 +193,10 @@ export function OrdersPage() {
           {/* Spec 007, R3 : une seule grille, la couleur dit l'étape. 2 cartes sur téléphone, 3 sur tablette, 4 sur ordinateur. */}
           {grid.length > 0 && (
             <ul className="mt-5 grid grid-cols-2 items-start gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
-              {grid.map((request, index) => (
-                <li key={request.id} className="stagger min-w-0 animate-item-in" style={{ '--i': Math.min(index, 12) } as CSSProperties}>
+              {grid.map((request) => (
+                <ArrivalItem key={request.id} id={request.id} className="min-w-0">
                   {card(request)}
-                </li>
+                </ArrivalItem>
               ))}
             </ul>
           )}
@@ -192,7 +205,7 @@ export function OrdersPage() {
               <h2 id="demands-title" className="text-[17px] font-semibold text-ink">Demandes</h2>
               <ul className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {demands.map((request) => (
-                  <li key={request.id} className="min-w-0 animate-item-in">
+                  <ArrivalItem key={request.id} id={request.id} className="min-w-0">
                     <RequestCard
                       request={request}
                       now={now}
@@ -201,7 +214,7 @@ export function OrdersPage() {
                       onAction={(name) => action.mutate({ id: request.id, action: name })}
                       onDialog={setDialog}
                     />
-                  </li>
+                  </ArrivalItem>
                 ))}
               </ul>
             </section>
@@ -210,7 +223,7 @@ export function OrdersPage() {
       )}
 
       <RequestDialogs dialog={dialog} onClose={() => setDialog(null)} />
-    </>
+    </ArrivalScope>
   );
 }
 
@@ -239,7 +252,7 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
   return (
     <article
       aria-label={`Table ${request.table.label}, commande, ${STATUS_PILL[column].toLowerCase()}${precisionLabel(request.note)}${zoneLabel(request.zone) ? `, ${zoneLabel(request.zone)}` : ''}`}
-      className="flex flex-col overflow-hidden rounded-(--radius-card) bg-surface ring-1 ring-line transition-[transform,box-shadow] duration-300 ease-apple hover:-translate-y-0.5 hover:shadow-lg"
+      className="flex flex-col overflow-hidden rounded-(--radius-card) bg-surface ring-1 ring-line transition-[transform,box-shadow] duration-(--duree-micro) ease-apple hover:-translate-y-0.5 hover:shadow-lg"
       data-testid={`order-${request.id}`}
       data-column={column}
     >
@@ -473,7 +486,7 @@ function OrderToolbar({
           value={filters.query}
           onChange={(event) => onChange({ ...filters, query: event.target.value })}
           placeholder="Table, plat ou note…"
-          className="h-11 w-full rounded-(--radius-card) bg-surface pr-9 pl-9 text-sm text-ink ring-1 ring-line outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-brand [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 w-full rounded-(--radius-card) bg-surface pr-9 pl-9 text-sm text-ink ring-1 ring-line-strong outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-brand [&::-webkit-search-cancel-button]:hidden"
         />
         {filters.query && (
           <button
@@ -487,7 +500,7 @@ function OrderToolbar({
         )}
       </label>
       {statuses && (
-        <FilterSelect label="État" value={filters.status} onChange={(status) => onChange({ ...filters, status: status as OrderFilters['status'] })}>
+        <FilterSelect label="État" value={filters.status} onChange={(event) => onChange({ ...filters, status: event.target.value as OrderFilters['status'] })}>
           <option value="all">Tous les états</option>
           {statuses.map((status) => (
             <option key={status.value} value={status.value}>
@@ -496,7 +509,7 @@ function OrderToolbar({
           ))}
         </FilterSelect>
       )}
-      <FilterSelect label="Zone" value={filters.areaId} onChange={(areaId) => onChange({ ...filters, areaId })}>
+      <FilterSelect label="Zone" value={filters.areaId} onChange={(event) => onChange({ ...filters, areaId: event.target.value })}>
         <option value="all">Toutes les zones</option>
         {areas.map((area) => (
           <option key={area.id} value={area.id}>
@@ -504,7 +517,7 @@ function OrderToolbar({
           </option>
         ))}
       </FilterSelect>
-      <FilterSelect label="Qui" value={filters.who} className={statuses ? 'col-span-2 md:col-span-1' : undefined} onChange={(who) => onChange({ ...filters, who: who as WhoFilter })}>
+      <FilterSelect label="Qui" value={filters.who} className={statuses ? 'col-span-2 md:col-span-1' : undefined} onChange={(event) => onChange({ ...filters, who: event.target.value as WhoFilter })}>
         {(Object.keys(WHO_LABELS) as WhoFilter[]).map((who) => (
           <option key={who} value={who}>
             {WHO_LABELS[who]}
@@ -512,24 +525,6 @@ function OrderToolbar({
         ))}
       </FilterSelect>
     </section>
-  );
-}
-
-function FilterSelect({
-  label, value, onChange, children, className,
-}: { label: string; value: string; onChange: (value: string) => void; children: ReactNode; className?: string }) {
-  return (
-    <label className={cn('relative', className)}>
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full appearance-none truncate rounded-(--radius-card) bg-surface pr-9 pl-3 text-sm font-medium text-ink ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
-      >
-        {children}
-      </select>
-      <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-2" aria-hidden />
-    </label>
   );
 }
 
@@ -555,17 +550,18 @@ function ViewIcon({ active, onClick, label, icon: Icon, count }: { active: boole
       type="button"
       role="tab"
       aria-selected={active}
+      tabIndex={active ? 0 : -1}
       aria-label={count !== undefined ? `${label} (${count})` : label}
       title={label}
       onClick={onClick}
       className={cn(
-        'relative z-10 grid size-11 place-items-center rounded-full transition-colors duration-300',
+        'relative z-10 grid size-11 place-items-center rounded-full transition-colors duration-(--duree-micro)',
         active ? 'text-ink' : 'text-ink-3 hover:text-ink',
       )}
     >
       <Icon className="size-5" aria-hidden />
       {count !== undefined && count > 0 && (
-        <span key={count} className="tabular absolute -top-1 -right-1 grid min-w-5 animate-pop-in place-items-center rounded-full bg-brand px-1 text-[11px] leading-5 font-semibold text-white">
+        <span key={count} className="tabular absolute -top-1 -right-1 grid min-w-5 animate-pop-in place-items-center rounded-full bg-brand-fill px-1 text-[11px] leading-5 font-semibold text-white">
           {count}
         </span>
       )}

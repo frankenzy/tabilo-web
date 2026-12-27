@@ -3,14 +3,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Badge, Button, Dialog, DialogActions, EmptyState, ErrorState, FormError, Input, Spinner } from '@/components/ui';
+import { Badge, Button, Card, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, Spinner } from '@/components/ui';
 import type { Payout } from '@/contracts';
 import { platformApi, referralsApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { formatPhone } from '@/utils/phone';
 import { ACCOUNT_LABELS, currentMonth, isCurrentOrFuture, money, periodLabel, shiftPeriod, type Period } from './finance-logic';
 import { PLATFORM_ME } from './platform-shell';
-import { Panel } from './platform-ui';
 import { payoutObstacle, PAYOUT_STATUS_LABELS, PAYOUT_STATUS_TONES, REFERRALS_KEY } from './referral-logic';
 import { ReasonDialog, useReferralMutation } from './referral-ui';
 
@@ -28,7 +27,7 @@ export function PayoutsTab() {
     if (next.kind === 'month') setMonth(next.month);
   };
   return (
-    <Panel>
+    <Card className="p-5 lg:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center rounded-full p-1 ring-1 ring-line">
           <button type="button" onClick={() => shift(-1)} className="rounded-full p-1.5 text-ink-2 hover:bg-sunken hover:text-ink" aria-label="Mois précédent">
@@ -61,7 +60,7 @@ export function PayoutsTab() {
         />
       )}
       {opened && opened.action !== 'fail' && <ConfirmPayoutDialog payout={opened.payout} action={opened.action} onClose={() => setOpened(null)} />}
-    </Panel>
+    </Card>
   );
 }
 
@@ -126,7 +125,7 @@ function ConfirmPayoutDialog({ payout, action, onClose }: { payout: Payout; acti
         <Input label="Votre mot de passe" name="password" type="password" autoComplete="current-password" autoFocus={!paying} />
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>{paying ? 'Marquer versé' : 'Valider'}</Button>
         </DialogActions>
       </form>

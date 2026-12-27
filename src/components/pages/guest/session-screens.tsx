@@ -86,7 +86,7 @@ export function SettledScreen({
         <button
           type="button"
           onClick={onOrderAgain}
-          className="flex h-14 items-center justify-center gap-2 rounded-full bg-brand px-4 text-[15px] font-semibold text-white shadow-[0_10px_22px_-10px_var(--color-brand)] active:scale-[0.97]"
+          className="flex h-14 items-center justify-center gap-2 rounded-full bg-brand-fill px-4 text-[15px] font-semibold text-white shadow-[0_10px_22px_-10px_var(--color-brand)] active:scale-[0.97]"
         >
           <UtensilsCrossed className="size-[18px]" aria-hidden />
           Commander encore
@@ -145,7 +145,7 @@ export function LeftScreen({ onBack }: { onBack: () => void }) {
         <h1 className="text-2xl font-semibold tracking-tight text-ink">À bientôt !</h1>
         <p className="mt-1 text-sm text-ink-2">La table est libérée. Merci de votre visite.</p>
       </div>
-      <Button onClick={onBack} size="lg" variant="secondary" className="mt-2 min-w-56">
+      <Button onClick={onBack} size="lg" variant="secondary" className="mt-2 h-12 min-w-56 text-[15px]">
         <UtensilsCrossed className="size-5" aria-hidden />
         Revoir la carte
       </Button>
@@ -174,7 +174,7 @@ export function LocationExplanation() {
         <p className="max-w-xs text-sm text-ink-2">
           Votre position confirme au serveur que la commande vient bien de l’établissement. Elle n’est pas enregistrée.
         </p>
-        <Button size="lg" className="w-full" onClick={continueAfterExplanation}>
+        <Button size="lg" className="h-12 w-full text-[15px]" onClick={continueAfterExplanation}>
           <Check className="size-5" aria-hidden />
           Continuer
         </Button>

@@ -3,14 +3,13 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { Badge, Button, Dialog, DialogActions, EmptyState, ErrorState, FormError, Input, Select, Spinner, Tabs } from '@/components/ui';
+import { Badge, Button, Card, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
 import { attachReferralSchema, fieldErrors, referralSettingsSchema, type ReferralRow, type ReferralSettings } from '@/contracts';
 import { platformApi, referralsApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { percent } from '@/utils/referral';
 import { money } from './finance-logic';
 import { PLATFORM_ME } from './platform-shell';
-import { ConsoleHeader, Panel } from './platform-ui';
 import { InfluencersTab } from './referral-influencers';
 import { REFERRAL_STATUS_LABELS, REFERRAL_STATUS_TONES, REFERRALS_KEY, SOURCE_LABELS } from './referral-logic';
 import { PayoutsTab } from './referral-payouts';
@@ -33,7 +32,7 @@ export function ReferralPage() {
   ];
   return (
     <div className="flex flex-col gap-6">
-      <ConsoleHeader title="Parrainage" description="Qui amène des restaurants, et ce qui lui est dû." />
+      <PageHeader className="mb-0" title="Parrainage" description="Qui amène des restaurants, et ce qui lui est dû." />
       <Tabs label="Parrainage" value={tab} onChange={setTab} tabs={tabs} />
       {tab === 'influencers' && <InfluencersTab />}
       {tab === 'links' && <LinksTab />}
@@ -51,7 +50,7 @@ function LinksTab() {
   if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const rows = [...query.data].sort((a, b) => Number(b.status === 'under_review') - Number(a.status === 'under_review'));
   return (
-    <Panel>
+    <Card className="p-5 lg:p-6">
       <div className="mb-2">
         <Button size="sm" variant="secondary" onClick={() => setAttaching(true)}>Rattacher un restaurant</Button>
       </div>
@@ -94,7 +93,7 @@ function LinksTab() {
           onClose={() => setReviewing(null)}
         />
       )}
-    </Panel>
+    </Card>
   );
 }
 
@@ -120,7 +119,7 @@ function AttachDialog({ onClose }: { onClose: () => void }) {
         <Input label="Motif" name="reason" maxLength={200} error={errors.reason} />
         <FormError message={save.isError ? errorMessage(save.error) : tenants.isError ? errorMessage(tenants.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>Rattacher</Button>
         </DialogActions>
       </form>
@@ -148,7 +147,7 @@ function SettingsForm({ settings, readOnly }: { settings: ReferralSettings; read
     save.mutate(parsed.data);
   }
   return (
-    <Panel>
+    <Card className="p-5 lg:p-6">
       <p className="mb-4 text-[13px] text-ink-3">{readOnly ? 'Seul le compte propriétaire de TABILO les modifie.' : 'Un changement ne touche que les inscriptions suivantes.'}</p>
       <form onSubmit={submit} noValidate>
         <fieldset disabled={readOnly} className="grid gap-4 sm:grid-cols-2">
@@ -165,6 +164,6 @@ function SettingsForm({ settings, readOnly }: { settings: ReferralSettings; read
           {!readOnly && <Button type="submit" loading={save.isPending} className="self-start">Enregistrer</Button>}
         </div>
       </form>
-    </Panel>
+    </Card>
   );
 }

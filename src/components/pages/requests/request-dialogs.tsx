@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ReceiptText } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { Badge, Button, Dialog, DialogActions, FormError, Select, Spinner, Textarea } from '@/components/ui';
+import { Badge, Button, Dialog, DialogActions, DialogCancel, FormError, Select, Spinner, Textarea } from '@/components/ui';
 import { EVENT_LABELS, STATUS_LABELS, STATUS_TONE } from '@/constants/requests';
 import type { OrderReceipt, ServiceRequest } from '@/contracts';
 import { estKey, useEstablishmentId, useTimezone } from '@/hooks/use-establishment';
@@ -75,9 +75,7 @@ function PersonDialog({ kind, request, onClose }: { kind: 'assign' | 'transfer';
           />
           <FormError message={error} />
           <DialogActions>
-            <Button variant="secondary" onClick={onClose}>
-              Annuler
-            </Button>
+            <DialogCancel />
             <Button type="submit" loading={action.isPending}>
               Confirmer
             </Button>

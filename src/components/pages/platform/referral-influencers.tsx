@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Share2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Badge, Button, Dialog, DialogActions, EmptyState, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
+import { Badge, Button, Card, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
 import { fieldErrors, influencerSchema, type Influencer, type ReferralCode } from '@/contracts';
 import { referralsApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
@@ -11,10 +11,10 @@ import { toast } from '@/stores/toast.store';
 import { formatPhone } from '@/utils/phone';
 import { percent } from '@/utils/referral';
 import { ACCOUNT_LABELS, money } from './finance-logic';
-import { Monogram, Panel } from './platform-ui';
 import { NewCodeDialog, ShareDialog } from './referral-code-dialog';
 import { INFLUENCER_STATUS_LABELS, MOBILE_MONEY, REFERRALS_KEY } from './referral-logic';
 import { ReasonDialog, useReferralMutation } from './referral-ui';
+import { Avatar } from '@/components/ui/avatar';
 
 type Opened = { kind: 'edit' | 'code' | 'status'; influencer: Influencer } | { kind: 'share'; influencer: Influencer; code: ReferralCode } | { kind: 'create' };
 
@@ -36,9 +36,9 @@ export function InfluencersTab() {
   return (
     <>
       {query.data.length === 0 ? (
-        <Panel>
+        <Card className="p-5 lg:p-6">
           <EmptyState title="Aucun influenceur" description="Créez-en un : son code et son lien sont prêts à envoyer aussitôt." action={add} />
-        </Panel>
+        </Card>
       ) : (
         <>
           <div>{add}</div>
@@ -75,9 +75,9 @@ function InfluencerCard({ influencer, onOpen, onShare }: InfluencerCardProps) {
     ['Versé', money(influencer.paidMinor)],
   ];
   return (
-    <Panel>
+    <Card className="p-5 lg:p-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Monogram name={influencer.displayName} />
+        <Avatar tinted name={influencer.displayName} />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">
             {influencer.displayName}
@@ -110,7 +110,7 @@ function InfluencerCard({ influencer, onOpen, onShare }: InfluencerCardProps) {
           Nouveau code
         </Button>
       </div>
-    </Panel>
+    </Card>
   );
 }
 
@@ -179,7 +179,7 @@ function EditInfluencerDialog({ influencer, onClose }: { influencer: Influencer;
         <Input label="Nom sur le compte" name="payoutName" defaultValue={influencer.payoutName} error={errors.payoutName} />
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>Enregistrer</Button>
         </DialogActions>
       </form>

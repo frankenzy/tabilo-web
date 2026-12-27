@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Download, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Button, ConfirmDialog, Dialog, DialogActions, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
+import { Button, ConfirmDialog, Dialog, DialogActions, DialogCancel, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
 import { areaSchema, fieldErrors, tableSchema, type Area } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { floorApi } from '@/services/api';
@@ -181,9 +181,7 @@ function AreaDialog({ area, onClose }: { area?: Area; onClose: () => void }) {
         <Input label="Nom de la zone" name="name" defaultValue={area?.name} placeholder="Ex. : Terrasse" error={errors.name} autoFocus />
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>
             {area ? 'Enregistrer' : 'Créer la zone'}
           </Button>
@@ -231,9 +229,7 @@ function TableDialog({ table, areaId, areas, onClose }: { table?: FloorTable; ar
         </div>
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>
             {table ? 'Enregistrer' : 'Créer la table'}
           </Button>

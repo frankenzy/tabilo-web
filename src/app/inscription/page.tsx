@@ -87,7 +87,7 @@ export default function RegisterPage() {
               <li key={number} aria-current={step === number ? 'step' : undefined} className="flex flex-1 items-center gap-3 last:flex-none">
                 <span className={`flex items-center gap-2 text-[13px] font-medium ${reached ? 'text-ink' : 'text-ink-3'}`}>
                   <span
-                    className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${reached ? 'bg-brand text-white' : 'text-brand ring-1 ring-inset ring-brand'}`}
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${reached ? 'bg-brand-fill text-white' : 'text-brand ring-1 ring-inset ring-brand'}`}
                   >
                     {number}
                   </span>

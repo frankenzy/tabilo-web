@@ -17,7 +17,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import {
   Badge,
   Button,
@@ -26,13 +26,13 @@ import {
   ConfirmDialog,
   Dialog,
   DialogActions,
+  DialogCancel,
   EmptyState,
   ErrorState,
   FormError,
   Input,
   PageHeader,
   Select,
-  Spinner,
   Textarea,
 } from "@/components/ui";
 import {
@@ -65,6 +65,7 @@ import {
 } from "./bundle-editor";
 import { CategoryImage } from "./category-image";
 import { filterItems, NO_ITEM_FILTER, type ItemFilter } from "./menu-filter";
+import { Skeleton, SkeletonScreen } from "@/components/ui/skeleton";
 
 /** Écran « Menus » (ex-« Carte », spec 001, P1) : rubriques, articles, prix, photos, ruptures et ordre d'affichage. */
 
@@ -226,7 +227,11 @@ export function MenuPage() {
         }
       />
       {isPending ? (
-        <Spinner />
+        <SkeletonScreen className="grid items-start gap-6 xl:grid-cols-2">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-80" />
+          ))}
+        </SkeletonScreen>
       ) : isError ? (
         <ErrorState
           message={errorMessage(error)}
@@ -255,8 +260,7 @@ export function MenuPage() {
           {data.map((category, index) => (
             <Card
               key={category.id}
-              className="stagger animate-item-in overflow-hidden"
-              style={{ "--i": index } as CSSProperties}
+              className="overflow-hidden"
             >
               {(() => {
                 const filter = itemFilters[category.id] ?? NO_ITEM_FILTER;
@@ -339,7 +343,7 @@ export function MenuPage() {
                                 setFilter({ query: event.target.value })
                               }
                               placeholder="Rechercher…"
-                              className="peer h-9 w-9 cursor-pointer rounded-full bg-surface pr-2 pl-8 text-[13px] text-ink ring-1 ring-line transition-[width,box-shadow] duration-[420ms] ease-apple outline-none placeholder:text-transparent focus:w-24 focus:cursor-text sm:focus:w-40 focus:pr-8 focus:ring-2 focus:ring-brand focus:placeholder:text-ink-3 [&:not(:placeholder-shown)]:w-24 sm:[&:not(:placeholder-shown)]:w-40 [&:not(:placeholder-shown)]:pr-8 [&::-webkit-search-cancel-button]:hidden"
+                              className="peer h-9 w-9 cursor-pointer rounded-full bg-surface pr-2 pl-8 text-[13px] text-ink ring-1 ring-line-strong transition-[width,box-shadow] duration-(--duree-micro) ease-apple outline-none placeholder:text-transparent focus:w-24 focus:cursor-text sm:focus:w-40 focus:pr-8 focus:ring-2 focus:ring-brand focus:placeholder:text-ink-3 [&:not(:placeholder-shown)]:w-24 sm:[&:not(:placeholder-shown)]:w-40 [&:not(:placeholder-shown)]:pr-8 [&::-webkit-search-cancel-button]:hidden"
                             />
                             {filter.query && (
                               <button
@@ -365,7 +369,7 @@ export function MenuPage() {
                                 })
                               }
                               className={cn(
-                                "h-9 w-[5.75rem] appearance-none truncate rounded-full pr-6 pl-3 text-[13px] font-medium ring-1 outline-none transition-colors duration-300 ease-apple focus:ring-2 focus:ring-brand",
+                                "h-9 w-[5.75rem] appearance-none truncate rounded-full pr-6 pl-3 text-[13px] font-medium ring-1 outline-none transition-colors duration-(--duree-micro) ease-apple focus:ring-2 focus:ring-brand",
                                 filter.availability === "all"
                                   ? "bg-surface text-ink ring-line"
                                   : "bg-ink text-white ring-ink",
@@ -580,10 +584,10 @@ function AddItemButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       aria-label="Ajouter un article"
       title="Ajouter un article"
-      className="group inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-late pr-3.5 pl-1.5 text-[13px] font-semibold whitespace-nowrap text-white shadow-[0_8px_20px_-8px_rgb(217_45_32/0.7)] transition-[transform,box-shadow,background-color] duration-300 ease-spring hover:-translate-y-0.5 hover:bg-[#c4261b] hover:shadow-[0_12px_24px_-8px_rgb(217_45_32/0.75)] focus-visible:ring-2 focus-visible:ring-late focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 active:scale-95"
+      className="group inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-late pr-3.5 pl-1.5 text-[13px] font-semibold whitespace-nowrap text-white shadow-[0_8px_20px_-8px_rgb(217_45_32/0.7)] transition-[transform,box-shadow,background-color] duration-(--duree-micro) ease-spring hover:-translate-y-0.5 hover:bg-[#c4261b] hover:shadow-[0_12px_24px_-8px_rgb(217_45_32/0.75)] focus-visible:ring-2 focus-visible:ring-late focus-visible:ring-offset-2 focus-visible:outline-none active:translate-y-0 active:scale-95"
     >
       <span
-        className="grid size-6 place-items-center rounded-full bg-white/20 transition-transform duration-500 ease-spring group-hover:rotate-90"
+        className="grid size-6 place-items-center rounded-full bg-white/20 transition-transform duration-(--duree-micro) ease-spring group-hover:rotate-90"
         aria-hidden
       >
         <Plus className="size-4" strokeWidth={2.5} />
@@ -793,7 +797,8 @@ function CategoryDialog({
   return (
     <Dialog
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      locked={save.isPending}
       title={category ? "Modifier la rubrique" : "Nouvelle rubrique"}
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -885,13 +890,7 @@ function CategoryDialog({
         </fieldset>
         <FormError message={saveError} />
         <DialogActions>
-          <Button
-            variant="secondary"
-            onClick={onClose}
-            disabled={save.isPending}
-          >
-            Annuler
-          </Button>
+          <DialogCancel disabled={save.isPending} />
           <Button type="submit" loading={save.isPending} disabled={preparing}>
             {category ? "Enregistrer" : "Créer"}
           </Button>
@@ -1116,7 +1115,8 @@ function ItemDialog({
   return (
     <Dialog
       open
-      onOpenChange={(open) => !open && !save.isPending && onClose()}
+      onOpenChange={(open) => !open && onClose()}
+      locked={save.isPending}
       title={
         bundle
           ? item
@@ -1319,13 +1319,7 @@ function ItemDialog({
         />
         <FormError message={saveError} />
         <DialogActions>
-          <Button
-            variant="secondary"
-            onClick={onClose}
-            disabled={save.isPending}
-          >
-            Annuler
-          </Button>
+          <DialogCancel disabled={save.isPending} />
           <Button type="submit" loading={save.isPending} disabled={preparing}>
             {item ? "Enregistrer" : "Ajouter"}
           </Button>

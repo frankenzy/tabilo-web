@@ -5,13 +5,14 @@ import { ChevronRight, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { EmptyState, ErrorState, Spinner } from '@/components/ui';
+import { EmptyState, ErrorState, PageHeader, Spinner, Tabs } from '@/components/ui';
 import type { AccountState, PlatformTenantRow } from '@/contracts';
 import { cn } from '@/lib/utils';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { daysFrom, relativeDay } from './platform-dashboard-logic';
-import { AccountStatus, ConsoleHeader, Monogram } from './platform-ui';
+import { AccountStatus } from './platform-ui';
+import { Avatar } from '@/components/ui/avatar';
 
 const FILTERS: { value: AccountState | 'all'; label: string }[] = [
   { value: 'all', label: 'Tous' },
@@ -42,10 +43,11 @@ export function TenantsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ConsoleHeader
+      <PageHeader
+        className="mb-0"
         title="Comptes clients"
         description="Les restaurants abonnés, leur formule, leur échéance et leur activité."
-        aside={
+        actions={
           query.data && (
             <p className="sm:text-right">
               <span className="tabular block text-[28px] leading-none font-semibold tracking-[-0.03em] text-ink">{tenants.length}</span>
@@ -56,23 +58,7 @@ export function TenantsPage() {
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-sunken p-1" role="tablist" aria-label="État">
-          {FILTERS.map((filter) => (
-            <button
-              key={filter.value}
-              type="button"
-              role="tab"
-              aria-selected={state === filter.value}
-              onClick={() => setState(filter.value)}
-              className={cn(
-                'shrink-0 rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors',
-                state === filter.value ? 'bg-surface text-ink shadow-sm' : 'text-ink-2 hover:text-ink',
-              )}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
+        <Tabs label="État" value={state} onChange={setState} tabs={FILTERS} />
         <label className="relative block w-full sm:max-w-[300px]">
           <span className="sr-only">Rechercher un compte</span>
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
@@ -81,7 +67,7 @@ export function TenantsPage() {
             value={q}
             onChange={(event) => setQ(event.target.value)}
             placeholder="Nom du compte"
-            className="h-10 w-full rounded-xl border border-line bg-surface pr-10 pl-10 text-[14px] text-ink outline-none transition-shadow placeholder:text-ink-3 focus:border-ink-3 focus:ring-4 focus:ring-ink/5 [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-xl border border-line-strong bg-surface pr-10 pl-10 text-[14px] text-ink outline-none transition-shadow placeholder:text-ink-3 focus:border-ink-3 focus:ring-4 focus:ring-ink/5 [&::-webkit-search-cancel-button]:hidden"
           />
           {q && (
             <button
@@ -149,7 +135,7 @@ function TenantTable({ tenants }: { tenants: PlatformTenantRow[] }) {
             <tr key={row.id} onClick={() => router.push(href)} className="group cursor-pointer transition-colors hover:bg-paper">
               <td className="py-3.5 pr-4 pl-6">
                 <div className="flex items-center gap-3">
-                  <Monogram name={row.name} />
+                  <Avatar tinted name={row.name} />
                   <div className="min-w-0">
                     <Link href={href} onClick={(event) => event.stopPropagation()} className="block truncate font-medium text-ink outline-none focus-visible:underline">
                       {row.name}
@@ -193,7 +179,7 @@ function TenantCard({ row }: { row: PlatformTenantRow }) {
     <li>
       <Link href={`/plateforme/comptes/${row.id}`} className="block px-5 py-4 transition-colors hover:bg-paper">
         <div className="flex items-center gap-3">
-          <Monogram name={row.name} />
+          <Avatar tinted name={row.name} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium text-ink">{row.name}</p>
             <p className="text-[13px] text-ink-3">{row.planName}</p>

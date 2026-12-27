@@ -4,8 +4,9 @@ import { useFeature } from '@/hooks/use-account';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronDown, Clock, Coffee, Footprints, Gift, HandCoins, MessageCircle, Pencil, Phone, Power, QrCode, Receipt, Smartphone, Timer, X } from 'lucide-react';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Button, ConfirmDialog } from '@/components/ui';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Button, ConfirmDialog, useDialogExit } from '@/components/ui';
+import { ArrivalItem, ArrivalScope, useArrivalClass } from '@/components/ui/arrival';
 import { SessionMarker } from '@/components/ui/session-marker';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
 import { occupiedFor, orderStateLabel, orderSummary, tableLook, tableSize, TONE_BADGE, TONE_PLATE, TONE_TINT } from '@/components/pages/tables/tables-logic';
@@ -50,6 +51,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
   const establishmentId = useEstablishmentId();
   const queryClient = useQueryClient();
   const now = useNow();
+  const exit = useDialogExit(onClose);
   const occupation = useQuery({
     queryKey: estKey(establishmentId, 'table-occupation', table.id),
     queryFn: () => floorApi.occupation(establishmentId, table.id),
@@ -168,33 +170,31 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
   const look = tableLook(status, requests, now, (data?.orders ?? []).some((order) => order.status === 'resolved'), (data?.unpaidMinor ?? 0) > 0);
   const tint = TONE_TINT[look.tone];
   const details = [areaName, tableSize(table.seats), `${table.seats} couvert${table.seats > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
-  // Cascade d'entrée (R7) : chaque bloc arrive 40 ms après le précédent.
-  let step = 0;
-  const next = () => ({ '--i': step++ }) as CSSProperties;
 
   return (
-    <DialogPrimitive.Root open onOpenChange={(open) => !open && onClose()}>
+    <DialogPrimitive.Root open={exit.open} onOpenChange={exit.onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 animate-fade-in bg-ink/40 backdrop-blur-[2px]" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={exit.onCloseAutoFocus}
           className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[480px] animate-slide-in-right flex-col bg-surface shadow-pop focus:outline-none"
         >
           {/* R1 : bandeau teinté de la couleur de l'état ; la teinte change en fondu. */}
           <header
-            className="relative shrink-0 px-6 pt-6 pb-5 transition-[background] duration-700 ease-apple"
+            className="relative shrink-0 px-6 pt-6 pb-5 transition-[background] duration-(--duree-micro) ease-apple"
             style={{ background: `linear-gradient(to bottom, color-mix(in srgb, ${tint} 16%, var(--color-surface)), var(--color-surface))` }}
           >
             <DialogPrimitive.Close
-              className="absolute top-4 right-4 grid size-9 place-items-center rounded-full bg-surface/70 text-ink-2 ring-1 ring-line/70 backdrop-blur transition-transform duration-200 ease-apple hover:text-ink active:scale-90"
+              className="absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-surface/70 text-ink-2 ring-1 ring-line/70 backdrop-blur transition-transform duration-(--duree-micro) ease-apple hover:text-ink active:scale-90"
               aria-label="Fermer"
             >
               <X className="size-4" aria-hidden />
             </DialogPrimitive.Close>
-            <div className="stagger flex animate-item-in items-center gap-4 pr-10" style={next()}>
+            <div className="flex items-center gap-4 pr-10">
               <div
                 className={cn(
-                  'grid size-16 shrink-0 place-items-center rounded-2xl font-mono text-xl font-semibold shadow-sm ring-1 ring-black/5 transition-colors duration-700',
+                  'grid size-16 shrink-0 place-items-center rounded-2xl font-mono text-xl font-semibold shadow-sm ring-1 ring-black/5 transition-colors duration-(--duree-micro)',
                   TONE_PLATE[look.tone],
                 )}
                 aria-hidden
@@ -206,10 +206,10 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                 <p className="mt-1 truncate text-[13px] text-ink-2">{details}</p>
               </div>
             </div>
-            <div className="stagger mt-4 flex animate-item-in items-center gap-2" style={next()}>
+            <div className="mt-4 flex items-center gap-2">
               <span
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold transition-colors duration-700',
+                  'inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold transition-colors duration-(--duree-micro)',
                   TONE_BADGE[look.tone],
                   (look.tone === 'late' || look.escalated) && 'animate-attention',
                 )}
@@ -222,9 +222,10 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
             </div>
           </header>
 
+          <ArrivalScope>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pt-1 pb-6">
             {/* R2 : chiffres clés. */}
-            <div className="stagger animate-item-in" style={next()}>
+            <div>
               {sheet.compact ? (
                 <div className="flex flex-col gap-4">
                   {/* R10 : les chiffres en pastilles. */}
@@ -310,7 +311,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
             {/* R3 : en cours. */}
             {/* Spec 028, R10 : sans autre demande, « En cours » s'efface derrière la carte d'addition. */}
             {!(sheet.compact && sheet.others.length === 0) && (
-              <section aria-labelledby="table-active-title" className="stagger mt-7 animate-item-in" style={next()}>
+              <section aria-labelledby="table-active-title" className="mt-7">
                 <SectionTitle id="table-active-title" count={sheet.others.length}>
                   En cours
                 </SectionTitle>
@@ -325,9 +326,9 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                 ) : (
                   <ul className="mt-3 flex flex-col gap-3">
                     {sheet.others.map((request) => (
-                      <li key={request.id} className="animate-item-in">
+                      <ArrivalItem key={request.id} id={request.id}>
                         {children(request)}
-                      </li>
+                      </ArrivalItem>
                     ))}
                   </ul>
                 )}
@@ -338,7 +339,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
             {/* Spec 043, R4 : récompense de fidélité demandée à cette table, à valider. */}
             <LoyaltyRewards tableId={table.id} onValidated={() => void refetch()} />
             {occupied && data && data.orders.length > 0 && (
-              <section aria-labelledby="table-orders-title" className="stagger mt-7 animate-item-in" style={next()}>
+              <section aria-labelledby="table-orders-title" className="mt-7">
                 <div className="flex items-baseline justify-between gap-2">
                   <SectionTitle id="table-orders-title" count={data.orders.length}>
                     Commandes de la table
@@ -364,7 +365,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
 
             {/* Spec 027, R3 : chaque client règle sa part. */}
             {occupied && sessions.length > 0 && (
-              <section aria-labelledby="table-clients-title" className="stagger mt-7 animate-item-in" style={next()}>
+              <section aria-labelledby="table-clients-title" className="mt-7">
                 <SectionTitle id="table-clients-title" count={sessions.length}>
                   Clients
                 </SectionTitle>
@@ -386,7 +387,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
 
             {/* Spec 026, R4 : régler toute la table à l'addition — utile quand plusieurs clients doivent encore. */}
             {canSettle && occupied && unpaid > 0 && owing.length !== 1 && (
-              <div className="stagger mt-7 animate-item-in rounded-2xl bg-sunken/70 p-4" style={next()}>
+              <div className="mt-7 rounded-2xl bg-sunken/70 p-4">
                 <div className="flex items-start gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-white shadow-sm" aria-hidden>
                     <HandCoins className="size-5" />
@@ -411,7 +412,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
 
             {/* R5 : action de service. */}
             {canClose && occupied && freeGesture(data !== undefined, unpaid) === 'slide' && (
-              <div className="stagger mt-7 animate-item-in rounded-2xl bg-sunken/70 p-4" style={next()}>
+              <div className="mt-7 rounded-2xl bg-sunken/70 p-4">
                 <div className="flex items-center gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-ink shadow-sm" aria-hidden>
                     <Power className="size-5" />
@@ -434,7 +435,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
               </div>
             )}
             {canClose && occupied && freeGesture(data !== undefined, unpaid) === 'button' && (
-              <div className="stagger mt-7 flex animate-item-in items-start gap-3 rounded-2xl bg-sunken/70 p-4" style={next()}>
+              <div className="mt-7 flex items-start gap-3 rounded-2xl bg-sunken/70 p-4">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-ink shadow-sm" aria-hidden>
                   <Power className="size-5" />
                 </span>
@@ -448,6 +449,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
               </div>
             )}
           </div>
+          </ArrivalScope>
 
           {/* R6 : configuration en retrait. */}
           {(onQr || onEdit || onDelete) && (
@@ -507,6 +509,7 @@ function Chip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 function BillCard({
   request, currency, now, canSettle, busy, onSettle,
 }: { request: ServiceRequest; currency: string; now: number; canSettle: boolean; busy: boolean; onSettle: () => void }) {
+  const arrival = useArrivalClass(request.id);
   const bill = request.bill ?? { dueMinor: 0, pendingOrders: 0 };
   const marker = request.marker ?? null;
   const name = marker === null ? null : markerInfo(marker).name;
@@ -514,11 +517,10 @@ function BillCard({
   return (
     <section
       aria-label={`Addition demandée${name ? ` par ${name}` : ''}, ${amount}`}
-      className="animate-item-in rounded-3xl bg-pay-soft p-5 shadow-[0_14px_32px_-20px_rgb(14_116_144/0.6)] ring-1 ring-pay/15"
+      className={cn('rounded-3xl bg-pay-soft p-5 shadow-[0_14px_32px_-20px_rgb(14_116_144/0.6)] ring-1 ring-pay/15', arrival)}
     >
       <div className="flex items-center gap-3">
         <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-pay text-white" aria-hidden>
-          <span className="absolute inset-0 rounded-full bg-pay opacity-40 motion-safe:animate-ping" />
           <Receipt className="relative size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -568,6 +570,7 @@ function BillCard({
 function ServerCard({
   group, now, meId, canHandle, busy, onSlide,
 }: { group: ServerGroup; now: number; meId: string | null; canHandle: boolean; busy: boolean; onSlide: () => void }) {
+  const arrival = useArrivalClass(group.key);
   const call = group.kind === 'call';
   const first = group.requests[0];
   const name = group.marker === null ? null : markerInfo(group.marker).name;
@@ -579,7 +582,8 @@ function ServerCard({
     <section
       aria-label={`${title}${name ? `, ${name}` : ''}`}
       className={cn(
-        'animate-item-in rounded-3xl p-5 ring-1',
+        'rounded-3xl p-5 ring-1',
+        arrival,
         call ? 'bg-call-soft shadow-[0_14px_32px_-20px_rgb(194_65_12/0.6)] ring-call/25' : 'bg-message-soft shadow-[0_14px_32px_-20px_rgb(59_63_184/0.6)] ring-message/15',
       )}
     >
@@ -668,54 +672,26 @@ function SectionTitle({ id, count, children }: { id: string; count: number; chil
   );
 }
 
-/** R2 : une tuile — pictogramme, chiffre en grand (compté à l'ouverture), libellé court. */
+/** R2 : une tuile — pictogramme, chiffre en grand, libellé court. */
 function Tile({
   icon, value, format, text, label, accent = false, alert = false,
 }: { icon: ReactNode; value?: number | null; format?: (value: number) => string; text?: string; label: string; accent?: boolean; alert?: boolean }) {
-  const counted = useCountUp(value ?? null);
-  const shown = text ?? (value === null || value === undefined || counted === null ? '—' : format ? format(counted) : String(counted));
+  const shown = text ?? (value === null || value === undefined ? '—' : format ? format(value) : String(value));
   return (
     <div className={cn('flex min-w-0 flex-col gap-2 rounded-2xl p-3 ring-1', accent ? 'bg-brand-soft/70 ring-brand/15' : 'bg-surface ring-line')}>
       <span className={cn('grid size-7 place-items-center rounded-full', accent ? 'bg-brand text-white' : 'bg-sunken text-ink-2')} aria-hidden>
         {icon}
       </span>
       <div className="min-w-0">
-        <dd className={cn('tabular truncate text-[17px] leading-tight font-semibold tracking-tight sm:text-[19px]', accent ? 'text-brand-strong' : alert ? 'text-late' : 'text-ink')}>{shown}</dd>
+        <dd className={cn('tabular truncate text-[17px] leading-tight font-semibold tracking-tight sm:text-[19px]', accent ? 'text-brand-strong' : alert ? 'text-late' : 'text-ink')}>
+          <span key={shown} className="animate-number-in">
+            {shown}
+          </span>
+        </dd>
         <dt className="mt-0.5 line-clamp-2 text-[12px] leading-tight text-ink-3">{label}</dt>
       </div>
     </div>
   );
-}
-
-/** R2 : le chiffre monte jusqu'à sa valeur (environ 600 ms), puis suit les changements ; immédiat si moins d'animations. */
-function useCountUp(target: number | null, duration = 600): number | null {
-  const [value, setValue] = useState<number | null>(null);
-  const from = useRef(0);
-  useEffect(() => {
-    if (target === null) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const start = from.current;
-    if (reduce || start === target) {
-      from.current = target;
-      setValue(target);
-      return;
-    }
-    let frame = 0;
-    const began = performance.now();
-    const tick = (time: number) => {
-      const progress = Math.min(1, (time - began) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(Math.round(start + (target - start) * eased));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-      else from.current = target;
-    };
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      from.current = target;
-    };
-  }, [target, duration]);
-  return value;
 }
 
 /** Spec 027, R3 : un client de la table — repère, ce qu'il doit, et son geste « Glisser pour régler ». */
@@ -901,9 +877,9 @@ function OrderRow({ order, currency, marker, onChanged }: { order: OccupationOrd
         <span className={cn('tabular shrink-0 text-right text-[14px] font-semibold', cancelled ? 'text-ink-3 line-through' : 'text-ink')}>
           {formatMoney(order.totalMinor, currency)}
         </span>
-        <ChevronDown className={cn('size-4 shrink-0 text-ink-3 transition-transform duration-300 ease-apple', open && 'rotate-180')} aria-hidden />
+        <ChevronDown className={cn('size-4 shrink-0 text-ink-3 transition-transform duration-(--duree-micro) ease-apple', open && 'rotate-180')} aria-hidden />
       </button>
-      <div inert={!open} className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-apple', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+      <div inert={!open} className={cn('grid transition-[grid-template-rows,opacity] duration-(--duree-micro) ease-apple', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
         <div className="min-h-0 overflow-hidden">
           <PrecisionBanner note={order.note} className="mb-2" />
           <ul className="mb-3 flex flex-col rounded-xl bg-sunken/60 px-3">

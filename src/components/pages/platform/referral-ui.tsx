@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Button, Dialog, DialogActions, FormError, Input } from '@/components/ui';
+import { Button, Dialog, DialogActions, DialogCancel, FormError, Input } from '@/components/ui';
 import { fieldErrors, financeReasonSchema } from '@/contracts';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
@@ -48,7 +48,7 @@ export function ReasonDialog({ title, description, confirmLabel, success, danger
         <Input label="Motif" name="reason" maxLength={200} autoFocus error={errors.reason} />
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <DialogCancel />
           <Button type="submit" variant={danger ? 'danger' : 'primary'} loading={save.isPending}>{confirmLabel}</Button>
         </DialogActions>
       </form>

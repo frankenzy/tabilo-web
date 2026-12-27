@@ -3,14 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Check, FlaskConical, Minus, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Button, Checkbox, Dialog, DialogActions, ErrorState, FormError, Input, Spinner, Textarea } from '@/components/ui';
+import { Button, Checkbox, Dialog, DialogActions, DialogCancel, ErrorState, FormError, Input, PageHeader, Spinner, Textarea } from '@/components/ui';
 import type { PlanFeature, PlanPreview, PlatformPlan, PlatformPlans } from '@/contracts';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage, toHttpError } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
 import { EMPTY_PLAN_FORM, formOf, planColors, planErrorMessage, previewLines, valuesOf, type PlanForm } from './platform-plans-logic';
-import { ConsoleHeader } from './platform-ui';
 import { dateFr } from './tenants-page';
 
 export const PLATFORM_PLANS = ['platform', 'plans'] as const;
@@ -44,10 +43,11 @@ export function PlansPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ConsoleHeader
+      <PageHeader
+        className="mb-0"
         title="Forfaits"
         description="Prix, limites et modules de chaque formule. Un changement s’applique à tous les comptes de la formule."
-        aside={
+        actions={
           <div className="flex flex-wrap items-end gap-x-8 gap-y-4 max-sm:w-full max-sm:flex-col-reverse max-sm:items-stretch">
             <Button onClick={() => setEditing({ plan: null })} disabled={full} title={full ? `${MAX_PLANS} forfaits au plus` : undefined}>
               <Plus className="size-4" aria-hidden />
@@ -276,9 +276,7 @@ function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan
               Retour
             </Button>
           ) : (
-            <Button type="button" variant="ghost" onClick={onClose}>
-              Annuler
-            </Button>
+            <DialogCancel variant="ghost" />
           )}
           <Button type="submit" loading={check.isPending || save.isPending || create.isPending}>
             {!plan ? 'Créer' : preview ? 'Enregistrer' : 'Voir l’effet'}
@@ -335,9 +333,7 @@ function DecisionDialog({ decision, trialName, onClose }: { decision: Decision; 
         <Textarea label="Motif" name="reason" value={reason} onChange={(event) => setReason(event.target.value)} autoFocus />
         <FormError message={error} />
         <DialogActions>
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel variant="ghost" />
           <Button type="submit" variant={trial ? 'primary' : 'danger'} loading={run.isPending}>
             {trial ? 'Choisir pour l’essai' : 'Supprimer'}
           </Button>

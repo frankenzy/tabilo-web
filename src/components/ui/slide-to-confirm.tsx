@@ -120,12 +120,12 @@ export function SlideToConfirm({
   return (
     <div
       ref={track}
-      className={cn('relative w-full overflow-hidden rounded-full p-1 transition-colors duration-300', look.track, disabled ? off.track : TRACK[tone], className)}
+      className={cn('relative w-full overflow-hidden rounded-full p-1 transition-colors duration-(--duree-micro)', look.track, disabled ? off.track : TRACK[tone], className)}
     >
       <span
         aria-hidden
         className={cn('absolute inset-y-1 left-1 rounded-full', FILL[tone])}
-        style={{ width: x + knob, opacity: progress > 0.02 ? 1 : 0, transition: drag ? 'none' : 'width 380ms var(--ease-spring), opacity 300ms' }}
+        style={{ width: x + knob, opacity: progress > 0.02 ? 1 : 0, transition: drag ? 'none' : 'width var(--duree-entree) var(--ease-spring), opacity var(--duree-micro)' }}
       />
       <span
         aria-hidden
@@ -159,7 +159,7 @@ export function SlideToConfirm({
           width: knob,
           height: knob,
           transform: `translateX(${x}px)`,
-          transition: drag ? 'none' : 'transform 420ms var(--ease-spring)',
+          transition: drag ? 'none' : 'transform var(--duree-entree) var(--ease-spring)',
         }}
       >
         {busy ? <span className="size-5" /> : <ArrowRight className={cn(look.icon, disabled && 'text-ink-3')} aria-hidden />}

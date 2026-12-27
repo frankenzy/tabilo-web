@@ -4,8 +4,8 @@ import { Lock } from 'lucide-react';
 import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Clock, HandCoins, Minus, RotateCw, TrendingDown, TrendingUp, UserX, Wallet, type LucideIcon } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
-import { useSlidingIndicator } from '@/components/ui';
+import { useState } from 'react';
+import { Tabs } from '@/components/ui';
 import type { SalesPeriod } from '@/contracts';
 import { estKey, useEstablishmentId, useLiveRefetchInterval } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
@@ -22,33 +22,29 @@ const PERIODS: { value: SalesPeriod; label: string; previous: string }[] = [
 
 /** Spec 024, R3 et spec 026, R7 : filtre Mensuel · Annuel de la rangée « Caisse », en haut à droite de la page. */
 export function SalesPeriodFilter({ period, onChange }: { period: SalesPeriod; onChange: (period: SalesPeriod) => void }) {
-  const segments = useSlidingIndicator(period);
   // Spec 034, R4 et R7 : les ventes de l'année, avec un cadenas hors des formules qui les comprennent.
   const yearly = useFeature('yearly_stats');
   const yearlyPlan = useFeaturePlan('yearly_stats');
   return (
-    <div ref={segments.container} role="tablist" aria-label="Période des ventes" className="relative flex gap-1 rounded-full bg-sunken/80 p-1">
-      {segments.indicator}
-      {PERIODS.map((option) => (
-        <button
-          key={option.value}
-          ref={segments.register(option.value)}
-          type="button"
-          role="tab"
-          aria-selected={period === option.value}
-          disabled={option.value === 'year' && !yearly}
-          title={option.value === 'year' && !yearly ? `Avec la formule ${yearlyPlan}` : undefined}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            'relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-300',
-            period === option.value ? 'text-ink' : 'text-ink-3 hover:text-ink',
-          )}
-        >
-          {option.value === 'year' && !yearly && <Lock className="mr-1 inline size-3" aria-hidden />}
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <Tabs
+      label="Période des ventes"
+      value={period}
+      onChange={onChange}
+      tabs={PERIODS.map((option) => {
+        const locked = option.value === 'year' && !yearly;
+        return {
+          value: option.value,
+          disabled: locked,
+          title: locked ? `Avec la formule ${yearlyPlan}` : undefined,
+          label: (
+            <>
+              {locked && <Lock className="size-3" aria-hidden />}
+              {option.label}
+            </>
+          ),
+        };
+      })}
+    />
   );
 }
 
@@ -63,7 +59,7 @@ const TREND_STYLE: Record<Exclude<SalesTrend['kind'], 'none'>, { icon: LucideIco
  * et Reste à encaisser (toutes dates). Les deux premiers suivent le filtre Mensuel · Annuel.
  * Spec 027, R13 : quatrième carte « Impayés » (période), qui ouvre la liste des clients partis sans payer.
  */
-export function CashCards({ period, index = 0 }: { period: SalesPeriod; index?: number }) {
+export function CashCards({ period }: { period: SalesPeriod }) {
   const establishmentId = useEstablishmentId();
   const refetchInterval = useLiveRefetchInterval();
   // Clé sous « today » : invalidée par le temps réel avec le reste du tableau de bord (spec 009, R6).
@@ -88,7 +84,6 @@ export function CashCards({ period, index = 0 }: { period: SalesPeriod; index?: 
     <>
       <MoneyCard
         {...common}
-        index={index}
         icon={Wallet}
         label="Total servi"
         amount={data ? money(data.current.totalMinor) : null}
@@ -109,7 +104,6 @@ export function CashCards({ period, index = 0 }: { period: SalesPeriod; index?: 
       />
       <MoneyCard
         {...common}
-        index={index + 1}
         icon={HandCoins}
         label="Total encaissé"
         amount={data ? money(data.current.paidMinor) : null}
@@ -119,7 +113,6 @@ export function CashCards({ period, index = 0 }: { period: SalesPeriod; index?: 
       />
       <MoneyCard
         {...common}
-        index={index + 2}
         icon={Clock}
         label="Reste à encaisser"
         amount={outstanding ? money(outstanding.amountMinor) : null}
@@ -129,7 +122,6 @@ export function CashCards({ period, index = 0 }: { period: SalesPeriod; index?: 
       />
       <MoneyCard
         {...common}
-        index={index + 3}
         icon={UserX}
         label="Impayés"
         amount={data ? money(writtenOff) : null}
@@ -146,9 +138,8 @@ export function CashCards({ period, index = 0 }: { period: SalesPeriod; index?: 
 }
 
 function MoneyCard({
-  index, icon: Icon, label, amount, detail, trend, previousLabel, alert = false, faded, failed, error, onRetry, onOpen, openLabel,
+  icon: Icon, label, amount, detail, trend, previousLabel, alert = false, faded, failed, error, onRetry, onOpen, openLabel,
 }: {
-  index: number;
   icon: LucideIcon;
   label: string;
   amount: string | null;
@@ -170,11 +161,10 @@ function MoneyCard({
   return (
     <div
       className={cn(
-        'stagger relative flex min-w-0 animate-item-in flex-col justify-between gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line transition-opacity duration-300 ease-apple sm:p-5',
+        'relative flex min-w-0 flex-col justify-between gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line transition-opacity duration-(--duree-micro) ease-apple sm:p-5',
         faded && 'opacity-60',
         onOpen && 'transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-lg',
       )}
-      style={{ '--i': index } as CSSProperties}
     >
       {onOpen && <button type="button" onClick={onOpen} aria-label={openLabel ?? label} className="absolute inset-0 z-10 rounded-(--radius-card)" />}
       <div className="flex items-start justify-between gap-2">

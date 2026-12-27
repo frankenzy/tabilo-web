@@ -4,9 +4,10 @@ import { ExportPanel } from './export-panel';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { BarChart3 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { ChartKindPicker, SeriesChart, useChartKind } from '@/components/ui/charts/series-chart';
+import { ChartKindPicker, useChartKind } from '@/components/ui/charts/chart-kind';
+import { SeriesChart } from '@/components/ui/charts/series-chart';
 import { useFloor, useStaff } from '@/components/pages/requests/use-requests';
-import { Card, EmptyState, ErrorState, FilterSelect, PageHeader, Spinner } from '@/components/ui';
+import { Card, EmptyState, ErrorState, FilterSelect, PageHeader } from '@/components/ui';
 import { DataTable, TBody, Td, Th, THead, TRow } from '@/components/ui/data-table';
 import type { Breakdown, Report } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
@@ -14,6 +15,7 @@ import { analyticsApi } from '@/services/api';
 import { errorMessage } from '@/services/http';
 import { currencyDigits, formatMoney } from '@/utils/money';
 import { formatDuration } from '@/utils/time';
+import { Skeleton, SkeletonScreen } from '@/components/ui/skeleton';
 
 const PERIODS = [
   { value: 'today', label: 'Aujourd’hui', days: 0 },
@@ -24,7 +26,7 @@ const PERIODS = [
 
 // Couleurs des séries, validées (contraste, daltonisme) : dans les délais / en retard.
 const ON_TIME = '#2f5fd0';
-const LATE = '#d92d20';
+const LATE = 'var(--color-late)';
 // Montant servi : série unique, teinte distincte des délais (palette validée ; contraste < 3:1, d'où le tableau de données).
 const AMOUNT = '#1baf7a';
 
@@ -92,7 +94,14 @@ export function AnalyticsPage() {
 
       <div className="mt-6">
         {isPending ? (
-          <Spinner />
+          <SkeletonScreen className="flex flex-col gap-8">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {Array.from({ length: 8 }, (_, i) => (
+                <Skeleton key={i} className="h-28" />
+              ))}
+            </div>
+            <Skeleton className="h-96" />
+          </SkeletonScreen>
         ) : isError ? (
           <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />
         ) : data.totals.total === 0 ? (
@@ -189,8 +198,8 @@ function ReportView({ report }: { report: Report }) {
                 <Th align="right">En retard</Th>
               </THead>
               <TBody>
-                {series.map((point, index) => (
-                  <TRow key={point.label} index={index}>
+                {series.map((point) => (
+                  <TRow key={point.label}>
                     <Td className="text-ink">{point.label}</Td>
                     <Td align="right" numeric className="text-ink">
                       {point.total}
@@ -243,8 +252,8 @@ function BreakdownTable({ title, heading, rows, empty, currency }: { title: stri
             {currency && <Th align="right">Montant</Th>}
           </THead>
           <TBody>
-            {rows.map((row, index) => (
-              <TRow key={row.id} index={index}>
+            {rows.map((row) => (
+              <TRow key={row.id}>
                 <Td header>
                   <span className="font-medium text-ink">{row.label}</span>
                   <span className="mt-1.5 block h-1.5 rounded-full bg-sunken" aria-hidden>
@@ -329,8 +338,8 @@ function SalesSection({ report }: { report: Report }) {
                   <Th align="right">Montant servi</Th>
                 </THead>
                 <TBody>
-                  {points.map((point, index) => (
-                    <TRow key={point.label} index={index}>
+                  {points.map((point) => (
+                    <TRow key={point.label}>
                       <Td className="text-ink">{point.label}</Td>
                       <Td align="right" numeric className="text-ink">
                         {money(point.amountMinor)}
@@ -354,7 +363,7 @@ function SalesSection({ report }: { report: Report }) {
             </THead>
             <TBody>
               {sales.topItems.map((item, index) => (
-                <TRow key={item.menuItemId} index={index}>
+                <TRow key={item.menuItemId}>
                   <Td numeric className="text-ink-3">
                     {index + 1}
                   </Td>

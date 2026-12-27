@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronRight } from 'lucide-react';
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 type Align = 'left' | 'right' | 'center';
@@ -32,7 +32,7 @@ export function Th({ children, align = 'left', className }: { children?: ReactNo
     <th
       scope="col"
       className={cn(
-        'border-b border-line px-4 py-2.5 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-ink-3 uppercase',
+        'border-b border-line px-4 py-2.5 text-xs font-semibold tracking-[0.06em] whitespace-nowrap text-ink-3 uppercase',
         '[&:not(:first-child)]:border-l [&:not(:first-child)]:border-l-line/70',
         ALIGN[align],
         className,
@@ -47,7 +47,7 @@ export function TBody({ children }: { children: ReactNode }) {
   return <tbody className="[&>tr:nth-child(even)>*]:bg-paper/60 [&>tr:last-child>*]:border-b-0">{children}</tbody>;
 }
 
-export function TRow({ children, onOpen, index = 0, label }: { children: ReactNode; onOpen?: () => void; index?: number; label?: string }) {
+export function TRow({ children, onOpen, label }: { children: ReactNode; onOpen?: () => void; label?: string }) {
   const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
     if (onOpen && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
@@ -61,11 +61,10 @@ export function TRow({ children, onOpen, index = 0, label }: { children: ReactNo
       tabIndex={onOpen ? 0 : undefined}
       aria-label={label}
       className={cn(
-        'group stagger animate-item-in outline-none',
+        'group',
         onOpen &&
-          'cursor-pointer [&>*]:transition-colors [&>*]:duration-200 [&>*]:ease-apple hover:[&>*]:bg-sunken/70 focus-visible:[&>*]:bg-sunken/70 active:[&>*]:bg-line/60',
+          'cursor-pointer [&>*]:transition-colors [&>*]:duration-(--duree-micro) [&>*]:ease-apple hover:[&>*]:bg-sunken/70 focus-visible:-outline-offset-2 focus-visible:[&>*]:bg-sunken/70 active:[&>*]:bg-line/60',
       )}
-      style={{ '--i': Math.min(index, 15) } as CSSProperties}
     >
       {children}
     </tr>
@@ -95,20 +94,8 @@ export function Td({
 export function ChevronCell() {
   return (
     <td className="w-10 border-b border-line/70 pr-3 pl-0 text-right align-middle">
-      <ChevronRight className="ml-auto size-4 text-ink-3 transition-transform duration-300 ease-apple group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden />
+      <ChevronRight className="ml-auto size-4 text-ink-3 transition-transform duration-(--duree-micro) ease-apple group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden />
     </td>
-  );
-}
-
-export function Avatar({ firstName, lastName, className }: { firstName: string; lastName: string; className?: string }) {
-  const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-  return (
-    <span
-      aria-hidden
-      className={cn('grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-sunken to-line text-[12px] font-semibold text-ink-2', className)}
-    >
-      {initials}
-    </span>
   );
 }
 
@@ -116,7 +103,7 @@ export function CellStack({ primary, secondary, className }: { primary: ReactNod
   return (
     <span className={cn('flex min-w-0 flex-col', className)}>
       <span className="truncate font-medium text-ink">{primary}</span>
-      {secondary && <span className="truncate text-[13px] text-ink-3">{secondary}</span>}
+      {secondary && <span className="truncate text-sm text-ink-3">{secondary}</span>}
     </span>
   );
 }

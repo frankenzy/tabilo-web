@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useRequestTypes } from '@/components/pages/requests/use-requests';
-import { Badge, Button, Card, Checkbox, ConfirmDialog, Dialog, DialogActions, EmptyState, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
+import { Badge, Button, Card, Checkbox, ConfirmDialog, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
 import { ICON_LABELS, REQUEST_ICONS, requestIcon } from '@/constants/requests';
 import { CURRENCIES, escalationRuleSchema, establishmentSchema, fieldErrors, requestTypeSchema, type EscalationRule, type RequestType } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
@@ -321,9 +321,7 @@ function RequestTypeDialog({ type, onClose, onSaved }: { type?: RequestType; onC
         />
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>
             {type ? 'Enregistrer' : 'Ajouter'}
           </Button>
@@ -464,9 +462,7 @@ function RuleDialog({ rule, types, onClose, onSaved }: { rule?: EscalationRule; 
         <Checkbox label="Règle active" name="isActive" defaultChecked={rule?.isActive ?? true} />
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>
             {rule ? 'Enregistrer' : 'Ajouter'}
           </Button>

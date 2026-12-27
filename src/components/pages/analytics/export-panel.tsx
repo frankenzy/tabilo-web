@@ -58,7 +58,7 @@ export function ExportPanel() {
         </div>
         <label className="ml-auto flex flex-col gap-1 text-[12px] text-ink-2">
           Période
-          <select value={preset} onChange={(event) => setPreset(event.target.value as ExportPreset)} className="h-9 rounded-lg border border-line bg-surface px-2 text-[14px] text-ink">
+          <select value={preset} onChange={(event) => setPreset(event.target.value as ExportPreset)} className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-[14px] text-ink">
             {EXPORT_PRESETS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -70,11 +70,11 @@ export function ExportPanel() {
           <>
             <label className="flex flex-col gap-1 text-[12px] text-ink-2">
               Du
-              <input type="date" value={custom.from} onChange={(event) => setCustom({ ...custom, from: event.target.value })} className="h-9 rounded-lg border border-line bg-surface px-2 text-[14px]" />
+              <input type="date" value={custom.from} onChange={(event) => setCustom({ ...custom, from: event.target.value })} className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-[14px]" />
             </label>
             <label className="flex flex-col gap-1 text-[12px] text-ink-2">
               Au
-              <input type="date" value={custom.to} onChange={(event) => setCustom({ ...custom, to: event.target.value })} className="h-9 rounded-lg border border-line bg-surface px-2 text-[14px]" />
+              <input type="date" value={custom.to} onChange={(event) => setCustom({ ...custom, to: event.target.value })} className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-[14px]" />
             </label>
           </>
         )}

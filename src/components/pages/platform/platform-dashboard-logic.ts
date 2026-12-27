@@ -115,8 +115,3 @@ export function relativeDay(days: number): string {
   if (days === -1) return 'hier';
   return days > 0 ? `dans ${plural(days, 'jour')}` : `il y a ${plural(-days, 'jour')}`;
 }
-
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return words.slice(0, 2).map((word) => word.charAt(0)).join('').toUpperCase() || '?';
-}

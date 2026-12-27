@@ -31,13 +31,13 @@ export function SlotsEditor({ label, slots, onChange }: { label: string; slots: 
               );
             })}
           </div>
-          <select value={slot.start} onChange={(event) => update(index, { start: event.target.value })} aria-label="Début" className="h-8 rounded-md border border-line bg-surface px-1.5 text-[13px]">
+          <select value={slot.start} onChange={(event) => update(index, { start: event.target.value })} aria-label="Début" className="h-8 rounded-md border border-line-strong bg-surface px-1.5 text-[13px]">
             {QUARTERS.map((time) => (
               <option key={time}>{time}</option>
             ))}
           </select>
           <span className="text-[13px] text-ink-3">→</span>
-          <select value={slot.end} onChange={(event) => update(index, { end: event.target.value })} aria-label="Fin" className="h-8 rounded-md border border-line bg-surface px-1.5 text-[13px]">
+          <select value={slot.end} onChange={(event) => update(index, { end: event.target.value })} aria-label="Fin" className="h-8 rounded-md border border-line-strong bg-surface px-1.5 text-[13px]">
             {QUARTERS.map((time) => (
               <option key={time}>{time}</option>
             ))}

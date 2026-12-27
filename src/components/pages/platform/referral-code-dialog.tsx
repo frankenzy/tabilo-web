@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Copy, Download, MessageCircle } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Button, Dialog, DialogActions, FormError, Input, Select, Spinner } from '@/components/ui';
+import { Button, Dialog, DialogActions, DialogCancel, FormError, Input, Select, Spinner } from '@/components/ui';
 import { fieldErrors, newInfluencerSchema, referralCodeSchema, type Influencer, type ReferralCode, type ReferralSettings } from '@/contracts';
 import { referralsApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
@@ -25,7 +25,6 @@ interface NewCodeFormProps {
   takenCodes: Set<string>;
   settings: ReferralSettings;
   onCreated: (created: ShareableCode | null) => void;
-  onCancel: () => void;
 }
 
 interface NewCodeDialogProps {
@@ -37,7 +36,7 @@ interface NewCodeDialogProps {
 
 export function NewCodeDialog({ influencer, takenCodes, settings, onClose }: NewCodeDialogProps) {
   const [created, setCreated] = useState<ShareableCode | null>(null);
-  const form = { takenCodes, settings, onCancel: onClose, onCreated: (code: ShareableCode | null) => (code ? setCreated(code) : onClose()) };
+  const form = { takenCodes, settings, onCreated: (code: ShareableCode | null) => (code ? setCreated(code) : onClose()) };
   const formTitle = influencer ? `Nouveau code pour ${influencer.displayName}` : 'Nouvel influenceur';
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()} title={created ? shareTitle(created) : formTitle}>
@@ -66,7 +65,7 @@ function findCreated(influencers: Influencer[], wanted: string): ShareableCode |
   return null;
 }
 
-function NewInfluencerForm({ takenCodes, settings, onCreated, onCancel }: NewCodeFormProps) {
+function NewInfluencerForm({ takenCodes, settings, onCreated }: NewCodeFormProps) {
   const [displayName, setDisplayName] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const save = useReferralMutation(referralsApi.createInfluencer, null);
@@ -99,12 +98,12 @@ function NewInfluencerForm({ takenCodes, settings, onCreated, onCancel }: NewCod
         <Input label="Réseaux" name="socials" placeholder="TikTok @awa, 40 000 abonnés" error={errors.socials} />
         <CodeTerms settings={settings} errors={errors} />
       </Fold>
-      <FormFooter error={save.error} pending={save.isPending} onCancel={onCancel} />
+      <FormFooter error={save.error} pending={save.isPending} />
     </form>
   );
 }
 
-function NewCodeForm({ influencer, takenCodes, settings, onCreated, onCancel }: NewCodeFormProps & { influencer: Influencer }) {
+function NewCodeForm({ influencer, takenCodes, settings, onCreated }: NewCodeFormProps & { influencer: Influencer }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const save = useReferralMutation((values: ReturnType<typeof referralCodeSchema.parse>) => referralsApi.createCode(influencer.id, values), null);
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -123,7 +122,7 @@ function NewCodeForm({ influencer, takenCodes, settings, onCreated, onCancel }: 
         <Input label="Usage" name="label" placeholder="TikTok" maxLength={40} error={errors.label} />
         <CodeTerms settings={settings} errors={errors} />
       </Fold>
-      <FormFooter error={save.error} pending={save.isPending} onCancel={onCancel} />
+      <FormFooter error={save.error} pending={save.isPending} />
     </form>
   );
 }
@@ -171,12 +170,12 @@ function Fold({ title, hasError, children }: { title: string; hasError: boolean;
   );
 }
 
-function FormFooter({ error, pending, onCancel }: { error: unknown; pending: boolean; onCancel: () => void }) {
+function FormFooter({ error, pending }: { error: unknown; pending: boolean }) {
   return (
     <>
       <FormError message={error ? errorMessage(error) : null} />
       <DialogActions>
-        <Button variant="secondary" onClick={onCancel}>Annuler</Button>
+        <DialogCancel />
         <Button type="submit" loading={pending}>Créer et partager</Button>
       </DialogActions>
     </>

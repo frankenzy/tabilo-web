@@ -165,7 +165,7 @@ function WaveDot({ node }: { node: WaveNode }) {
     return (
       <span className="relative grid size-12 place-items-center rounded-2xl border-2 border-dashed border-brand/70 bg-brand-soft text-brand-strong ring-[3px] ring-surface">
         <Gift className="size-6" strokeWidth={1.9} />
-        <span className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-brand text-[12px] font-extrabold text-white ring-2 ring-surface">?</span>
+        <span className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-brand-fill text-[12px] font-extrabold text-white ring-2 ring-surface">?</span>
       </span>
     );
   }
@@ -174,7 +174,7 @@ function WaveDot({ node }: { node: WaveNode }) {
     <span
       className={cn(
         'relative grid size-12 place-items-center rounded-2xl ring-[3px] ring-surface',
-        wrapped ? 'bg-gradient-to-b from-brand to-brand-strong text-white shadow-[0_8px_18px_-6px_var(--color-brand)]' : 'bg-brand-soft text-brand-strong',
+        wrapped ? 'bg-gradient-to-b from-brand-fill to-brand-strong text-white shadow-[0_8px_18px_-6px_var(--color-brand)]' : 'bg-brand-soft text-brand-strong',
         (node.state === 'used' || node.state === 'expired') && 'opacity-60',
       )}
     >

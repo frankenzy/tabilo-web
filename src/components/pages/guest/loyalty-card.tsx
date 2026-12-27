@@ -237,7 +237,7 @@ function GiftIconButton({ attention, wiggle, label, onClick }: { attention: bool
       className={cn(
         'relative grid size-11 shrink-0 place-items-center rounded-full transition-[transform,background-color,box-shadow] duration-300 ease-apple active:scale-90',
         attention
-          ? 'bg-gradient-to-b from-brand to-brand-strong text-white shadow-[0_6px_16px_-6px_var(--color-brand)]'
+          ? 'bg-gradient-to-b from-brand-fill to-brand-strong text-white shadow-[0_6px_16px_-6px_var(--color-brand)]'
           : 'bg-surface/80 text-brand-strong shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_-4px_rgba(0,0,0,0.12)] ring-1 ring-line backdrop-blur',
       )}
     >
@@ -296,7 +296,7 @@ function ClassicCard({ loyalty, context, data }: { loyalty: LoyaltyHook; context
             haptic([10, 40, 14]);
             redeem.mutate();
           }}
-          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-semibold text-white active:scale-[0.98]"
+          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-fill text-[15px] font-semibold text-white active:scale-[0.98]"
         >
           {redeem.isPending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Gift className="size-5" aria-hidden />}
           Utiliser · {reward?.name ?? 'ma récompense'}

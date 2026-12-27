@@ -27,12 +27,14 @@ export function brandOf(key: string | null | undefined): (typeof BRAND_PALETTE)[
 }
 
 /**
- * Spec 031, R3 et R4 : seules les trois variables de la couleur principale changent.
+ * Spec 031, R3 et R4 : seules les variables de la couleur principale changent.
  * Les couleurs d'état, les repères de session et le reste du thème ne sont jamais touchés.
  */
-export function brandVariables(key: string | null | undefined): Record<'--color-brand' | '--color-brand-strong' | '--color-brand-soft', string> {
+export function brandVariables(key: string | null | undefined): Record<'--color-brand' | '--color-brand-strong' | '--color-brand-soft' | '--color-brand-fill', string> {
   const color = brandOf(key);
-  return { '--color-brand': color.brand, '--color-brand-strong': color.strong, '--color-brand-soft': color.soft };
+  // Spec 061, R2 : les autres teintes ont déjà 4,5:1 avec le blanc.
+  const fill = color === BRAND_PALETTE.orange ? color.strong : color.brand;
+  return { '--color-brand': color.brand, '--color-brand-strong': color.strong, '--color-brand-soft': color.soft, '--color-brand-fill': fill };
 }
 
 /** Spec 031, R5 : sans logo, l'initiale du nom. */

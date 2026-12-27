@@ -381,7 +381,7 @@ function ReorderRound({ start, added, onPress }: { start: number; added: boolean
       title="Recommander"
       className={cn(
         'relative grid size-12 shrink-0 place-items-center rounded-full text-white transition-[background-color,scale] duration-300 ease-apple active:scale-90',
-        added ? 'bg-done' : 'bg-brand shadow-[0_8px_20px_-10px_var(--color-brand)]',
+        added ? 'bg-done' : 'bg-brand-fill shadow-[0_8px_20px_-10px_var(--color-brand)]',
       )}
     >
       {added ? (

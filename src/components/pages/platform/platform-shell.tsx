@@ -9,7 +9,7 @@ import { Brand } from '@/components/layouts/brand';
 import { Button, FormError, Input, Spinner } from '@/components/ui';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage, toHttpError } from '@/services/http';
-import { initials } from './platform-dashboard-logic';
+import { initials } from '@/utils/initials';
 
 export const PLATFORM_ME = ['platform', 'me'] as const;
 
@@ -39,7 +39,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
     return status === 404 || status === 401 ? <PlatformLogin /> : <p className="p-6 text-sm text-late">{errorMessage(me.error)}</p>;
   }
   return (
-    <div className="min-h-dvh bg-paper lg:pl-[248px]">
+    <div data-espace="gestion" className="min-h-dvh bg-paper lg:pl-[248px]">
       <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col bg-ink px-4 py-5 text-white lg:flex">
         <Link href="/plateforme" className="flex items-center gap-2.5 px-2">
           <ConsoleMark />
@@ -148,7 +148,7 @@ function PlatformLogin() {
     login.mutate({ email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') });
   }
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <div data-espace="gestion" className="grid min-h-dvh bg-paper lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <main className="flex flex-col justify-center px-6 py-10 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
           <Brand />

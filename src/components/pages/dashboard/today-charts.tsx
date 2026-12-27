@@ -1,8 +1,10 @@
 "use client";
 
-import { ChartKindPicker, SeriesChart, useChartKind, type ChartKind } from "@/components/ui/charts/series-chart";
+import { ChartKindPicker, useChartKind } from "@/components/ui/charts/chart-kind";
+import type { ChartKind } from "@/components/ui/charts/chart-logic";
+import { SeriesChart } from "@/components/ui/charts/series-chart";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import {
   BarChart3,
   ChevronDown,
@@ -17,7 +19,7 @@ import {
   Card,
   ErrorState,
   Spinner,
-  useSlidingIndicator,
+  Tabs,
 } from "@/components/ui";
 import type {
   TimelineBucket,
@@ -80,7 +82,6 @@ export function TodaySection() {
     placeholderData: keepPreviousData,
   });
   const current = BUCKETS.find((option) => option.value === query.bucket)!;
-  const segments = useSlidingIndicator(query.bucket);
   const currentYear = todayIn(timeZone).year;
   const firstYear = Math.min(
     timeline.data?.firstYear ?? currentYear,
@@ -111,32 +112,12 @@ export function TodaySection() {
             {/* Spec 008, R7 : découpage puis filtres de date, en haut à droite ; spec 011 : type de graphique. */}
             <div className="flex flex-wrap items-center gap-2">
               <ChartKindPicker value={chartKind} onChange={setChartKind} />
-              <div
-                ref={segments.container}
-                role="tablist"
-                aria-label="Découpage du graphique"
-                className="relative flex gap-1 rounded-full bg-sunken/80 p-1"
-              >
-                {segments.indicator}
-                {BUCKETS.map((option) => (
-                  <button
-                    key={option.value}
-                    ref={segments.register(option.value)}
-                    type="button"
-                    role="tab"
-                    aria-selected={query.bucket === option.value}
-                    onClick={() => update({ bucket: option.value })}
-                    className={cn(
-                      "relative rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-300",
-                      query.bucket === option.value
-                        ? "text-ink"
-                        : "text-ink-3 hover:text-ink",
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+              <Tabs
+                label="Découpage du graphique"
+                value={query.bucket}
+                onChange={(bucket) => update({ bucket })}
+                tabs={BUCKETS}
+              />
               {current.filters.includes("day") && (
                 <DateSelect
                   label="Jour"
@@ -190,7 +171,7 @@ export function TodaySection() {
             // Pendant le chargement d'une autre période, l'ancien graphique reste visible, atténué.
             <div
               className={cn(
-                "transition-opacity duration-300 ease-apple",
+                "transition-opacity duration-(--duree-micro) ease-apple",
                 timeline.isPlaceholderData && "opacity-50",
               )}
             >
@@ -273,15 +254,14 @@ function PeriodSummary({
       <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
       <dl
         className={cn(
-          "mt-3 grid grid-cols-2 gap-3 transition-opacity duration-300 ease-apple lg:grid-cols-4",
+          "mt-3 grid grid-cols-2 gap-3 transition-opacity duration-(--duree-micro) ease-apple lg:grid-cols-4",
           dimmed && "opacity-50",
         )}
       >
-        {cards.map((card, index) => (
+        {cards.map((card) => (
           <div
             key={card.label}
-            className="stagger flex animate-item-in flex-col justify-between gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line sm:p-5"
-            style={{ "--i": index } as CSSProperties}
+            className="flex flex-col justify-between gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line sm:p-5"
           >
             <dt className="text-[15px] font-medium text-ink">{card.label}</dt>
             <div>
@@ -404,14 +384,14 @@ function TopItems({ items }: { items: TodayTopItem[] }) {
         return (
           <li
             key={item.menuItemId}
-            className="absolute inset-x-0 top-0 transition-transform duration-[600ms] ease-spring motion-reduce:transition-none"
+            className="absolute inset-x-0 top-0 transition-transform duration-(--duree-micro) ease-spring motion-reduce:transition-none"
             style={{
               transform: `translateY(${(item.rank - 1) * ROW}px)`,
               height: ROW - 8,
             }}
             data-testid={`top-${item.rank}`}
           >
-            <div className="relative flex h-full animate-item-in items-center gap-2.5 overflow-hidden rounded-xl bg-sunken/60 pr-3 pl-4">
+            <div className="relative flex h-full items-center gap-2.5 overflow-hidden rounded-xl bg-sunken/60 pr-3 pl-4">
               <span
                 className={cn("absolute inset-y-0 left-0 w-1.5", color.edge)}
                 aria-hidden
@@ -480,7 +460,7 @@ function DateSelect({
       <select
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-9 appearance-none rounded-lg bg-surface pr-8 pl-3 text-[13px] font-medium text-ink ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
+        className="h-9 appearance-none rounded-lg bg-surface pr-8 pl-3 text-[13px] font-medium text-ink ring-1 ring-line-strong outline-none focus:ring-2 focus:ring-brand"
       >
         {children}
       </select>

@@ -68,7 +68,7 @@ export function ServiceModeSettings({ data }: { data: Establishment }) {
               disabled={save.isPending}
               onClick={() => !selected && save.mutate({ serviceMode: option.value })}
               className={cn(
-                'relative flex flex-col gap-3 rounded-2xl border-2 bg-surface p-4 text-left transition-[border-color,box-shadow,transform] duration-200 active:scale-[0.98] disabled:opacity-70',
+                'relative flex flex-col gap-3 rounded-2xl border-2 bg-surface p-4 text-left transition-[border-color,box-shadow,transform] duration-(--duree-micro) active:scale-[0.98] disabled:opacity-70',
                 selected ? 'border-brand shadow-sm' : 'border-line hover:border-ink-3',
               )}
             >

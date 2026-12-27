@@ -16,7 +16,7 @@ export function TermsGate() {
   const accept = useMutation({ mutationFn: privacyApi.acceptTerms, onSuccess: () => void restoreSession() });
   if (!owner || !account?.legalVersion || account.termsVersion === account.legalVersion) return null;
   return (
-    <Dialog open onOpenChange={() => undefined} title="Nos conditions évoluent">
+    <Dialog open locked onOpenChange={() => undefined} title="Nos conditions évoluent">
       <p className="text-[14px] text-ink-2">
         Pour continuer à utiliser TABILO, merci de relire et d’accepter la nouvelle version des{' '}
         <Link href="/cgu" target="_blank" className="font-medium text-ink underline underline-offset-4">

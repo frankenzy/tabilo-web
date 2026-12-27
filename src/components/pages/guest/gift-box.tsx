@@ -235,7 +235,7 @@ function RevealedCard({
               haptic([10, 40, 14]);
               onUse();
             }}
-            className="mt-2 flex h-10 items-center justify-center gap-1.5 rounded-full bg-brand text-[14px] font-semibold text-white active:scale-[0.97] disabled:opacity-60"
+            className="mt-2 flex h-10 items-center justify-center gap-1.5 rounded-full bg-brand-fill text-[14px] font-semibold text-white active:scale-[0.97] disabled:opacity-60"
           >
             {using ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Gift className="size-4" aria-hidden />}
             Utiliser

@@ -407,7 +407,7 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
           )}
           {/* Spec 032, R8 : la pastille « formule », comprise sans lire. */}
           {item.isBundle && (
-            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-brand px-2 py-1 text-[11px] font-semibold text-white shadow-sm">
+            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-brand-fill px-2 py-1 text-[11px] font-semibold text-white shadow-sm">
               <Layers className="size-3.5" aria-hidden />
               Formule
             </span>
@@ -1040,7 +1040,7 @@ export function CartBar({ context, cart, precisionCount, onOpen, sending, error,
                 <span className="tabular relative z-10 -ml-2 grid h-6 min-w-6 place-items-center rounded-full bg-white/15 px-1.5 text-[11px] font-semibold ring-2 ring-ink">+{extra}</span>
               )}
               {/* Nombre d'articles : une pastille, comme le sac de l'ancienne barre — compris sans lire. */}
-              <span key={count} className="tabular absolute -top-1.5 -left-1 z-20 grid h-5 min-w-5 animate-pop-in place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white ring-2 ring-ink">
+              <span key={count} className="tabular absolute -top-1.5 -left-1 z-20 grid h-5 min-w-5 animate-pop-in place-items-center rounded-full bg-brand-fill px-1 text-[11px] font-bold text-white ring-2 ring-ink">
                 {count}
               </span>
             </button>
@@ -1259,7 +1259,7 @@ function OrderBody({
                     )}
                   </div>
                   {line.invalid ? (
-                    <Button variant="danger" size="sm" onClick={() => onQuantity(line.itemId, 0)}>
+                    <Button variant="danger" size="sm" className="h-8 px-3 text-[13px]" onClick={() => onQuantity(line.itemId, 0)}>
                       <Trash2 className="size-4" aria-hidden />
                       Retirer
                     </Button>
@@ -1315,6 +1315,7 @@ function OrderBody({
               {freeOpen && (
                 <div className="mt-3 animate-fade-in">
                   <Textarea
+                    className="text-sm"
                     label="Une autre précision"
                     value={note}
                     onChange={(event) => { const value = event.target.value.slice(0, NOTE_MAX); onDetails((current) => ({ ...current, note: value })); }}

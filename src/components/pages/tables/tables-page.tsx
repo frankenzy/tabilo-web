@@ -1,22 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 import {
-  ChevronDown,
   Layers,
   Plus,
   Printer,
   Search,
   Utensils,
 } from "lucide-react";
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import {
   Button,
   EmptyState,
   ErrorState,
+  FilterSelect,
   PageHeader,
-  Spinner,
 } from "@/components/ui";
 import {
   FloorDialogs,
@@ -63,6 +61,8 @@ import {
   TONE_LEGEND,
   type TableFilters,
 } from "./tables-logic";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Skeleton, SkeletonScreen } from "@/components/ui/skeleton";
 
 /**
  * Spec 006, R7 : les demandes viennent de la même requête que le tableau de bord (temps réel + repli HTTP).
@@ -142,13 +142,10 @@ export function TablesPage() {
               </Button>
             )}
             {canQr && tables.length > 0 && (
-              <Link
-                href="/app/tables/qr"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-surface px-4 text-sm font-medium text-ink ring-1 ring-line ring-inset hover:bg-sunken"
-              >
+              <ButtonLink href="/app/tables/qr" variant="secondary">
                 <Printer className="size-4" aria-hidden />
                 Imprimer les QR codes
-              </Link>
+              </ButtonLink>
             )}
             {canManage && (
               <Button
@@ -167,7 +164,19 @@ export function TablesPage() {
       />
 
       {isPending ? (
-        <Spinner />
+        <SkeletonScreen className="flex flex-col gap-5">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-32" />
+            ))}
+          </div>
+          <Skeleton className="h-11 max-md:h-[6.25rem]" />
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 8 }, (_, i) => (
+              <Skeleton key={i} className="h-44" />
+            ))}
+          </div>
+        </SkeletonScreen>
       ) : isError ? (
         <ErrorState
           message={errorMessage(error)}
@@ -179,7 +188,7 @@ export function TablesPage() {
             aria-label="Compteurs"
             className="grid grid-cols-2 gap-3 lg:grid-cols-4"
           >
-            <div className="flex flex-col justify-between gap-4 rounded-(--radius-card) bg-gradient-to-br from-brand to-brand-strong p-4 text-white shadow-sm sm:p-5">
+            <div className="flex flex-col justify-between gap-4 rounded-(--radius-card) bg-gradient-to-br from-brand-fill to-brand-strong p-4 text-white shadow-sm sm:p-5">
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[15px] font-medium sm:text-[17px]">
                   Commandes du jour
@@ -223,16 +232,16 @@ export function TablesPage() {
                   setFilters((f) => ({ ...f, query: event.target.value }))
                 }
                 placeholder="Rechercher une table…"
-                className="h-11 w-full rounded-(--radius-card) bg-surface pr-3 pl-9 text-sm text-ink ring-1 ring-line outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-brand"
+                className="h-11 w-full rounded-(--radius-card) bg-surface pr-3 pl-9 text-sm text-ink ring-1 ring-line-strong outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-brand"
               />
             </label>
             <FilterSelect
               label="État"
               value={filters.status}
-              onChange={(status) =>
+              onChange={(event) =>
                 setFilters((f) => ({
                   ...f,
-                  status: status as TableFilters["status"],
+                  status: event.target.value as TableFilters["status"],
                 }))
               }
             >
@@ -243,7 +252,7 @@ export function TablesPage() {
             <FilterSelect
               label="Zone"
               value={filters.areaId}
-              onChange={(areaId) => setFilters((f) => ({ ...f, areaId }))}
+              onChange={(event) => setFilters((f) => ({ ...f, areaId: event.target.value }))}
             >
               <option value="all">Toutes les zones</option>
               {areas.map((area) => (
@@ -289,9 +298,8 @@ export function TablesPage() {
             <>
               <Legend />
               <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {visible.map((table, index) => (
+                {visible.map((table) => (
                   <TableCard
-                    index={index}
                     key={table.id}
                     table={table}
                     requests={byTable.get(table.id) ?? []}
@@ -371,35 +379,6 @@ function Counter({
   );
 }
 
-function FilterSelect({
-  label,
-  value,
-  onChange,
-  children,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  children: ReactNode;
-}) {
-  return (
-    <label className="relative">
-      <span className="sr-only">{label}</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full appearance-none truncate rounded-(--radius-card) bg-surface pr-9 pl-3 text-sm font-medium text-ink ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
-      >
-        {children}
-      </select>
-      <ChevronDown
-        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-2"
-        aria-hidden
-      />
-    </label>
-  );
-}
-
 function Legend() {
   return (
     <ul
@@ -420,14 +399,12 @@ function Legend() {
 }
 
 function TableCard({
-  index,
   table,
   requests,
   now,
   currency,
   onOpen,
 }: {
-  index: number;
   table: TableStatusView;
   requests: ServiceRequest[];
   now: number;
@@ -436,15 +413,12 @@ function TableCard({
 }) {
   const look = tableLook(table.status, requests, now, isServed(table, requests.length), (table.unpaidMinor ?? 0) > 0);
   return (
-    <li
-      className="stagger animate-item-in"
-      style={{ "--i": Math.min(index, 12) } as CSSProperties}
-    >
+    <li>
       <button
         type="button"
         onClick={onOpen}
         className={cn(
-          "flex h-full w-full flex-col justify-between gap-6 rounded-(--radius-card) p-4 text-left transition-[transform,box-shadow,background-color] duration-300 ease-apple hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]",
+          "flex h-full w-full flex-col justify-between gap-6 rounded-(--radius-card) p-4 text-left transition-[transform,box-shadow,background-color] duration-(--duree-micro) ease-apple hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]",
           // Spec 023, R1 : toute la carte prend la couleur de l'état.
           TONE_CARD[look.tone],
           look.escalated && "animate-attention",

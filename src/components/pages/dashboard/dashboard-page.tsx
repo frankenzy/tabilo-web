@@ -1,9 +1,9 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronDown, ShieldCheck, Smartphone } from 'lucide-react';
+import { ShieldCheck, Smartphone } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { RequestCard, type Viewer } from '@/components/pages/requests/request-card';
 import { RequestDialogs, type RequestDialog } from '@/components/pages/requests/request-dialogs';
 import { TableRequestsDialog } from '@/components/pages/requests/table-requests-dialog';
@@ -12,7 +12,7 @@ import { CashCards, SalesPeriodFilter } from './sales-row';
 import { UnpaidAlertsPanel } from './unpaid-alerts';
 import { TodaySection } from './today-charts';
 import { useActiveRequests, useFloor, useRequestAction } from '@/components/pages/requests/use-requests';
-import { Card, EmptyState, ErrorState, PageHeader, Spinner } from '@/components/ui';
+import { Card, EmptyState, ErrorState, FilterSelect, PageHeader } from '@/components/ui';
 import { requestIcon } from '@/constants/requests';
 import { isServed, tableLook, TONE_CARD, TONE_LEGEND } from '@/components/pages/tables/tables-logic';
 import type { SalesPeriod, ServiceRequest, Table, TableStatusView } from '@/contracts';
@@ -24,6 +24,8 @@ import { errorMessage } from '@/services/http';
 import { useAuthStore, useMembership } from '@/stores/auth.store';
 import { formatClock, formatDuration, secondsSince } from '@/utils/time';
 import { urgencyOf } from '@/utils/urgency';
+import { ArrivalItem, ArrivalScope } from '@/components/ui/arrival';
+import { Skeleton, SkeletonScreen } from '@/components/ui/skeleton';
 
 export function DashboardPage() {
   const establishmentId = useEstablishmentId();
@@ -70,7 +72,26 @@ export function DashboardPage() {
   const attention = requests.filter((r) => r.escalationStatus === 'escalated' || urgencyOf(r, now) === 'late');
   const selectedTable = floor.data?.flatMap((area) => area.tables).find((table) => table.id === tableId) ?? null;
 
-  if (live.isPending || active.isPending || floor.isPending) return <Spinner />;
+  if (live.isPending || active.isPending || floor.isPending) {
+    return (
+      <>
+        <PageHeader title="Tableau de bord" description="La salle, en ce moment." actions={<Skeleton className="h-11 w-44 pointer-fine:h-9" />} />
+        <SkeletonScreen>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {Array.from({ length: 3 }, (_, i) => (
+              <Skeleton key={i} className="h-32" />
+            ))}
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }, (_, i) => (
+              <Skeleton key={i} className="h-36" />
+            ))}
+          </div>
+          <Skeleton className="mt-6 h-96" />
+        </SkeletonScreen>
+      </>
+    );
+  }
   if (live.isError || active.isError || floor.isError) {
     return (
       <ErrorState
@@ -98,7 +119,7 @@ export function DashboardPage() {
   );
 
   return (
-    <>
+    <ArrivalScope>
       <PageHeader title="Tableau de bord" description="La salle, en ce moment." actions={<SalesPeriodFilter period={salesPeriod} onChange={setSalesPeriod} />} />
 
       {/* Spec 027, R9 : départs sans payer probables, avant tout le reste. */}
@@ -106,12 +127,12 @@ export function DashboardPage() {
 
       {/* Spec 026, R7 : activité (trois cartes) puis caisse ; spec 027, R13 : la caisse passe à quatre cartes. */}
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Stat index={0} label="En attente" value={stats.pending + stats.assigned} hint={stats.oldestPendingSeconds ? `plus ancienne : ${formatDuration(stats.oldestPendingSeconds)}` : 'aucune attente'} />
-        <Stat index={1} label="Prises en charge" value={stats.accepted + stats.inProgress} hint={`${stats.inProgress} en cours de traitement`} />
-        <Stat index={2} label="En retard" value={stats.late} tone={stats.late > 0 ? 'late' : undefined} hint="délai cible dépassé" />
+        <Stat label="En attente" value={stats.pending + stats.assigned} hint={stats.oldestPendingSeconds ? `plus ancienne : ${formatDuration(stats.oldestPendingSeconds)}` : 'aucune attente'} />
+        <Stat label="Prises en charge" value={stats.accepted + stats.inProgress} hint={`${stats.inProgress} en cours de traitement`} />
+        <Stat label="En retard" value={stats.late} tone={stats.late > 0 ? 'late' : undefined} hint="délai cible dépassé" />
       </dl>
       <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <CashCards index={3} period={salesPeriod} />
+        <CashCards period={salesPeriod} />
       </dl>
 
       <TodaySection />
@@ -124,22 +145,14 @@ export function DashboardPage() {
                 Plan de salle
               </h2>
               {floor.data.length > 1 && (
-                <label className="relative">
-                  <span className="sr-only">Zone</span>
-                  <select
-                    value={areaId}
-                    onChange={(event) => setAreaId(event.target.value)}
-                    className="h-9 appearance-none rounded-lg bg-surface pr-8 pl-3 text-[13px] font-medium text-ink ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
-                  >
+                <FilterSelect label="Zone" value={areaId} onChange={(event) => setAreaId(event.target.value)}>
                     <option value="all">Toutes les zones</option>
                     {floor.data.map((area) => (
                       <option key={area.id} value={area.id}>
                         {area.name}
                       </option>
                     ))}
-                  </select>
-                  <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-ink-2" aria-hidden />
-                </label>
+                  </FilterSelect>
               )}
             </div>
             <div className="mt-2">
@@ -161,8 +174,8 @@ export function DashboardPage() {
               <p className="mt-4 text-sm text-ink-3">Aucune table dans cette zone.</p>
             ) : (
               <ul className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 xl:grid-cols-10">
-                {planTables.map((table, index) => (
-                  <li key={table.id} className="stagger animate-item-in" style={{ '--i': Math.min(index, 20) } as CSSProperties}>
+                {planTables.map((table) => (
+                  <li key={table.id}>
                     <TableTile table={table} overview={overviewById.get(table.id)} requests={byTable.get(table.id) ?? []} now={now} onOpen={() => setTableId(table.id)} />
                   </li>
                 ))}
@@ -184,7 +197,7 @@ export function DashboardPage() {
             ) : (
               <ul className="mt-3 flex flex-col gap-3">
                 {attention.map((request) => (
-                  <li key={request.id}>{card(request)}</li>
+                  <ArrivalItem key={request.id} id={request.id}>{card(request)}</ArrivalItem>
                 ))}
               </ul>
             )}
@@ -231,16 +244,13 @@ export function DashboardPage() {
         </TableRequestsDialog>
       )}
       <RequestDialogs dialog={dialog} onClose={() => setDialog(null)} />
-    </>
+    </ArrivalScope>
   );
 }
 
-function Stat({ label, value, hint, tone, className, index = 0 }: { label: string; value: number | string; hint: string; tone?: 'late'; className?: string; index?: number }) {
+function Stat({ label, value, hint, tone }: { label: string; value: number | string; hint: string; tone?: 'late' }) {
   return (
-    <div
-      className={cn('stagger flex animate-item-in flex-col justify-between gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line sm:p-5', className)}
-      style={{ '--i': index } as CSSProperties}
-    >
+    <div className="flex flex-col justify-between gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line sm:p-5">
       <dt className="text-[15px] font-medium text-ink">{label}</dt>
       <div>
         <dd className={cn('tabular overflow-hidden text-3xl leading-none font-semibold tracking-tight', tone === 'late' ? 'text-late' : 'text-ink')}>
@@ -294,7 +304,7 @@ function TableTile({
       data-tone={look.tone}
       aria-label={`Table ${table.label}, ${look.label.toLowerCase()}, ${requests.length} demande${requests.length > 1 ? 's' : ''} en cours${precisionLabel(requests.map((request) => request.note).filter(Boolean).join(' · ') || null)}`}
       className={cn(
-        'relative flex aspect-square w-full flex-col items-center justify-center rounded-lg p-0.5 text-center transition-transform duration-200 ease-apple hover:scale-[1.04] active:scale-95',
+        'relative flex aspect-square w-full flex-col items-center justify-center rounded-lg p-0.5 text-center transition-transform duration-(--duree-micro) ease-apple hover:scale-[1.04] active:scale-95',
         // Spec 023, R6 : mêmes fonds que les cartes de la vue « Tables ».
         TONE_CARD[look.tone],
         escalated && 'animate-attention',

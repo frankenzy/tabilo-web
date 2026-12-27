@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowDownRight, ArrowUpRight, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
-import { EmptyState, ErrorState, Spinner } from '@/components/ui';
+import { Card, EmptyState, ErrorState, PageHeader } from '@/components/ui';
 import { SeriesChart } from '@/components/ui/charts/series-chart';
 import type { PaymentMethod, PlatformDashboard, PlatformTodoReason } from '@/contracts';
 import { platformApi } from '@/services/api/platform';
@@ -15,7 +15,8 @@ import {
   actionLabel, conversionRate, dayLabel, monthLabel, TODO_TITLES, todoDetail, todoMessage, trendPercent, whatsappUrl,
 } from './platform-dashboard-logic';
 import { planColors } from './platform-plans-logic';
-import { ConsoleHeader, Monogram, Panel } from './platform-ui';
+import { Skeleton, SkeletonScreen } from '@/components/ui/skeleton';
+import { Avatar } from '@/components/ui/avatar';
 
 const money = (minor: number) => formatMoney(minor, 'XOF');
 const today = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -42,21 +43,30 @@ const METHOD_COLOR: Record<PaymentMethod, string> = {
 export function PlatformDashboardPage() {
   const query = useQuery({ queryKey: ['platform', 'dashboard'], queryFn: platformApi.dashboard, refetchInterval: 60_000 });
 
-  if (query.isPending) return <Spinner />;
+  if (query.isPending) {
+    return (
+      <SkeletonScreen className="flex flex-col gap-6">
+        <Skeleton className="h-[3.6875rem] w-3/5" />
+        <Skeleton className="h-88" />
+        <div className="grid gap-5 lg:grid-cols-3">
+          <Skeleton className="h-120 lg:col-span-2" />
+          <Skeleton className="h-120" />
+        </div>
+      </SkeletonScreen>
+    );
+  }
   if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const data = query.data;
 
   return (
     <div className="flex flex-col gap-6">
-      <ConsoleHeader
+      <PageHeader
+        className="mb-0"
         eyebrow={<span className="first-letter:uppercase">{today.format(new Date())}</span>}
         title="Tableau de bord"
-        aside={
+        actions={
           <p className="inline-flex items-center gap-2 text-[13px] text-ink-3" title="Actualisé toutes les minutes">
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-done/60" />
-              <span className="relative size-2 rounded-full bg-done" />
-            </span>
+            <span className="size-2 rounded-full bg-done" aria-hidden />
             Mis à jour à {clock.format(query.dataUpdatedAt)}
           </p>
         }
@@ -173,7 +183,7 @@ function Todo({ data, className }: { data: PlatformDashboard; className?: string
     .map((reason) => ({ reason, count: data.todo.filter((item) => item.reason === reason).length }))
     .filter((row) => row.count > 0);
   return (
-    <Panel
+    <Card
       title={`À traiter${data.todo.length > 0 ? ` · ${data.todo.length}` : ''}`}
       className={className}
       aside={
@@ -197,7 +207,7 @@ function Todo({ data, className }: { data: PlatformDashboard; className?: string
             const whatsapp = whatsappUrl(item.phone, todoMessage(item));
             return (
               <li key={`${item.tenantId}-${item.reason}`} className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-paper">
-                <Monogram name={item.name} />
+                <Avatar tinted name={item.name} />
                 <div className="min-w-0 flex-1">
                   <Link href={`/plateforme/comptes/${item.tenantId}`} className="block truncate text-[14px] font-medium text-ink underline-offset-4 hover:underline">
                     {item.name}
@@ -227,7 +237,7 @@ function Todo({ data, className }: { data: PlatformDashboard; className?: string
           })}
         </ul>
       )}
-    </Panel>
+    </Card>
   );
 }
 
@@ -267,7 +277,7 @@ function Accounts({ data }: { data: PlatformDashboard }) {
   const colors = planColors(accounts.byPlan.map((row) => row.plan));
   const parts = accounts.byPlan.map((row) => ({ key: row.plan, value: row.count, color: colors.get(row.plan)! }));
   return (
-    <Panel title="Comptes par formule" aside={<span className="tabular">{total} au total</span>}>
+    <Card title="Comptes par formule" aside={<span className="tabular">{total} au total</span>}>
       <StackedBar parts={parts} label={accounts.byPlan.map((row) => `${row.name} : ${row.count}`).join(', ')} />
       <Legend rows={accounts.byPlan.map((row) => ({ key: row.plan, label: row.name, color: colors.get(row.plan)!, value: String(row.count), share: share(row.count, total) }))} />
       <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-line pt-4">
@@ -276,7 +286,7 @@ function Accounts({ data }: { data: PlatformDashboard }) {
         <SmallFigure label="Suspendus" value={accounts.byState.suspended} />
       </dl>
       <p className="mt-1.5 text-[12px] text-ink-3">Mouvements de ce mois-ci</p>
-    </Panel>
+    </Card>
   );
 }
 
@@ -295,7 +305,7 @@ function SmallFigure({ label, value, tone, prefix }: { label: string; value: num
 function Methods({ data }: { data: PlatformDashboard }) {
   const { byMethod, monthToDateMinor } = data.revenue;
   return (
-    <Panel title="Moyens de paiement" aside="ce mois-ci">
+    <Card title="Moyens de paiement" aside="ce mois-ci">
       {byMethod.length === 0 ? (
         <p className="text-[14px] text-ink-3">Aucun paiement ce mois-ci.</p>
       ) : (
@@ -311,7 +321,7 @@ function Methods({ data }: { data: PlatformDashboard }) {
           />
         </>
       )}
-    </Panel>
+    </Card>
   );
 }
 
@@ -322,7 +332,7 @@ function Usage({ data, className }: { data: PlatformDashboard; className?: strin
   const total = usage.ordersByDay.reduce((sum, row) => sum + row.count, 0);
   const best = Math.max(1, ...usage.topAccounts.map((row) => row.orders));
   return (
-    <Panel title="Commandes sur 30 jours" aside={<span className="tabular">{total.toLocaleString('fr-FR')} au total</span>} className={className}>
+    <Card title="Commandes sur 30 jours" aside={<span className="tabular">{total.toLocaleString('fr-FR')} au total</span>} className={className}>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <SeriesChart
           kind="area"
@@ -351,7 +361,7 @@ function Usage({ data, className }: { data: PlatformDashboard; className?: strin
           </div>
         )}
       </div>
-    </Panel>
+    </Card>
   );
 }
 
@@ -359,7 +369,7 @@ function Usage({ data, className }: { data: PlatformDashboard; className?: strin
 function Activity({ data }: { data: PlatformDashboard }) {
   if (data.recentActivity.length === 0) return null;
   return (
-    <Panel title="Activité récente" aside="actions de l’équipe TABILO">
+    <Card title="Activité récente" aside="actions de l’équipe TABILO">
       <ol className="-my-2 divide-y divide-line">
         {data.recentActivity.map((entry) => (
           <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
@@ -381,6 +391,6 @@ function Activity({ data }: { data: PlatformDashboard }) {
           </li>
         ))}
       </ol>
-    </Panel>
+    </Card>
   );
 }

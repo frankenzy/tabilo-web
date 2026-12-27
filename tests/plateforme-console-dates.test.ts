@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { daysFrom, initials, relativeDay } from '@/components/pages/platform/platform-dashboard-logic';
+import { daysFrom, relativeDay } from '@/components/pages/platform/platform-dashboard-logic';
+import { initials } from '@/utils/initials';
 
 describe('Console — échéances et activité en jours', () => {
   const now = new Date(2026, 11, 19, 23, 30);

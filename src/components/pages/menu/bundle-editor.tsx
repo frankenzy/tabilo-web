@@ -43,7 +43,7 @@ export function BundleGroupsEditor({
               maxLength={40}
               placeholder={index === 0 ? 'Plat' : index === 1 ? 'Boisson' : 'Dessert'}
               aria-label={`Nom de la rubrique ${index + 1}`}
-              className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface px-2.5 text-[14px] text-ink outline-none focus:border-ink-3"
+              className="h-9 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2.5 text-[14px] text-ink outline-none focus:border-ink-3"
             />
             <span className="tabular shrink-0 text-[12px] text-ink-3">{group.choiceIds.length} plat{group.choiceIds.length > 1 ? 's' : ''}</span>
             {groups.length > 1 && (

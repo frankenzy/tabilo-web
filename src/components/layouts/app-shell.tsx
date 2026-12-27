@@ -21,9 +21,10 @@ import { AccountBanner } from './account-banner';
 import { TermsGate } from './terms-gate';
 import { Brand } from './brand';
 import { visibleNav, type NavItem } from './navigation';
+import { initials } from '@/utils/initials';
 
 const MENU = 'glass z-50 rounded-[20px] p-1.5 animate-rise';
-const MENU_ITEM = 'flex cursor-pointer items-center gap-2.5 rounded-[14px] px-3 py-2 text-sm text-ink outline-none data-[highlighted]:bg-ink/[0.06]';
+const MENU_ITEM = 'flex cursor-pointer items-center gap-2.5 rounded-[14px] px-3 py-2 min-h-11 text-sm text-ink outline-none pointer-fine:min-h-9 data-[highlighted]:bg-ink/[0.06]';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const establishmentId = useEstablishmentId();
@@ -51,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               href={item.href}
               aria-current={isActive(item) ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-[color,background-color,box-shadow] duration-200 ease-apple',
+                'flex items-center gap-3 rounded-full px-3 py-2 text-sm font-medium transition-[color,background-color,box-shadow] duration-(--duree-micro) ease-apple',
                 isActive(item)
                   ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(0_0_0/0.14)]'
                   : 'text-ink-2 hover:bg-ink/[0.05] hover:text-ink',
@@ -70,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <EstablishmentSwitcher compact />
         </div>
         <div className="hidden lg:block" />
-        <div className="glass pointer-events-auto flex h-11 items-center gap-0.5 rounded-full pr-1 pl-3">
+        <div className="glass pointer-events-auto flex h-12 items-center gap-0.5 rounded-full pr-1 pl-3">
           <ConnectionStatus />
           <Notifications />
           <div className="lg:hidden">
@@ -102,7 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             href={item.href}
             aria-current={isActive(item) ? 'page' : undefined}
             className={cn(
-              'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10.5px] font-medium transition-colors duration-200',
+              'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10.5px] font-medium transition-colors duration-(--duree-micro)',
               isActive(item) ? 'bg-ink/[0.07] text-brand' : 'text-ink-2',
             )}
           >
@@ -114,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Menu.Root>
             <Menu.Trigger
               className={cn(
-                'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10.5px] font-medium transition-colors duration-200',
+                'flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[10.5px] font-medium transition-colors duration-(--duree-micro)',
                 overflow.some(isActive) ? 'bg-ink/[0.07] text-brand' : 'text-ink-2',
               )}
             >
@@ -209,10 +210,10 @@ function Notifications() {
 
   return (
     <Menu.Root onOpenChange={(open) => !open && unread > 0 && readAll.mutate()}>
-      <Menu.Trigger className="relative grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-ink/[0.06] hover:text-ink" aria-label={unread > 0 ? `Notifications, ${unread} non lues` : 'Notifications'}>
+      <Menu.Trigger className="relative grid size-11 place-items-center rounded-full text-ink-2 transition-colors hover:bg-ink/[0.06] hover:text-ink" aria-label={unread > 0 ? `Notifications, ${unread} non lues` : 'Notifications'}>
         <Bell className="size-[18px]" aria-hidden />
         {unread > 0 && (
-          <span className="tabular absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] leading-4 font-semibold text-white">
+          <span className="tabular absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-brand-fill px-1 text-[10px] leading-4 font-semibold text-white">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -245,7 +246,6 @@ function UserMenu({ side, compact }: { side: 'top' | 'bottom'; compact?: boolean
   const router = useRouter();
   const queryClient = useQueryClient();
   if (!me) return null;
-  const initials = `${me.firstName[0] ?? ''}${me.lastName[0] ?? ''}`.toUpperCase();
 
   async function logout() {
     await signOut();
@@ -256,10 +256,10 @@ function UserMenu({ side, compact }: { side: 'top' | 'bottom'; compact?: boolean
   return (
     <Menu.Root>
       <Menu.Trigger
-        className={cn('flex items-center gap-2.5 text-left transition-colors hover:bg-ink/[0.05]', compact ? 'rounded-full p-0.5' : 'w-full rounded-[18px] p-2')}
+        className={cn('flex items-center gap-2.5 text-left transition-colors hover:bg-ink/[0.05]', compact ? 'rounded-full p-1.5' : 'w-full rounded-[18px] p-2')}
         aria-label="Mon compte"
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-b from-ink-2 to-ink text-xs font-semibold text-white">{initials}</span>
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-b from-ink-2 to-ink text-xs font-semibold text-white">{initials(`${me.firstName} ${me.lastName}`)}</span>
         {!compact && (
           <span className="min-w-0">
             <span className="block truncate text-sm font-medium text-ink">

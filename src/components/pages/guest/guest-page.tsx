@@ -53,7 +53,7 @@ export function GuestPage({ code }: { code: string }) {
         <QrCode className="size-8 text-ink-3" aria-hidden />
         <h1 className="text-lg font-semibold text-ink">Session terminée</h1>
         <p className="max-w-xs text-sm text-ink-2">Scannez à nouveau le QR code de votre table pour faire une demande.</p>
-        <Button onClick={retry} size="lg" className="mt-2">
+        <Button onClick={retry} size="lg" className="mt-2 h-12 text-[15px]">
           <RotateCw className="size-5" aria-hidden />
           Rouvrir une session
         </Button>
@@ -87,7 +87,7 @@ export function GuestPage({ code }: { code: string }) {
         </span>
         <h1 className="text-lg font-semibold text-ink">Service momentanément indisponible</h1>
         <p className="max-w-xs text-sm text-ink-2">Adressez-vous au personnel.</p>
-        <Button onClick={retry} size="lg" variant="secondary" className="mt-2">
+        <Button onClick={retry} size="lg" variant="secondary" className="mt-2 h-12 text-[15px]">
           <RotateCw className="size-5" aria-hidden />
           Réessayer
         </Button>
@@ -103,7 +103,7 @@ export function GuestPage({ code }: { code: string }) {
           {state.message}
         </p>
         {state.kind !== 'invalid' && (
-          <Button onClick={retry} size="lg" className="mt-2">
+          <Button onClick={retry} size="lg" className="mt-2 h-12 text-[15px]">
             <RotateCw className="size-5" aria-hidden />
             Réessayer
           </Button>
@@ -577,6 +577,7 @@ function ConfirmRequest({ type, token, onClose, onSessionClosed }: { type: Guest
         )}
         {!isWater && type.allowNote && (
           <Textarea
+            className="text-sm"
             label="Une précision ? (facultatif)"
             value={note}
             onChange={(event) => setNote(event.target.value.slice(0, NOTE_MAX))}

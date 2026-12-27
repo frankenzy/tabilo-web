@@ -4,7 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { Button, EmptyState, ErrorState, Spinner, Tabs } from '@/components/ui';
+import { Button, Card, EmptyState, ErrorState, PageHeader, Spinner, Tabs } from '@/components/ui';
 import { SeriesChart } from '@/components/ui/charts/series-chart';
 import type { FinanceOverview, FinanceReceivable } from '@/contracts';
 import { cn } from '@/lib/utils';
@@ -17,7 +17,7 @@ import {
   type Period,
 } from './finance-logic';
 import { TreasuryTab } from './finance-treasury';
-import { ConsoleHeader, Monogram, Panel } from './platform-ui';
+import { Avatar } from '@/components/ui/avatar';
 
 type Tab = 'overview' | 'expenses' | 'income' | 'treasury' | 'receivables';
 const TABS: { value: Tab; label: string }[] = [
@@ -35,10 +35,11 @@ export function FinancePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <ConsoleHeader
+      <PageHeader
+        className="mb-0"
         title="Finance"
         description="Ce qui entre, ce qui sort, ce qui reste dans chaque caisse."
-        aside={tab !== 'receivables' && <PeriodBar period={period} onChange={setPeriod} />}
+        actions={tab !== 'receivables' && <PeriodBar period={period} onChange={setPeriod} />}
       />
       <Tabs label="Finance" value={tab} onChange={setTab} tabs={TABS} />
       {tab === 'overview' && <OverviewTab period={period} onOpen={setTab} />}
@@ -177,7 +178,7 @@ const CHART_SERIES = [
 function MonthsChart({ data, className }: { data: FinanceOverview; className?: string }) {
   const rows = data.months.map((row) => ({ label: chartMonthLabel(row.month), collected: row.collectedMinor, spent: row.spentMinor, result: row.resultMinor }));
   return (
-    <Panel
+    <Card
       title="12 mois"
       className={className}
       aside={
@@ -200,14 +201,14 @@ function MonthsChart({ data, className }: { data: FinanceOverview; className?: s
         axisFormat={(value) => new Intl.NumberFormat('fr-FR', { notation: 'compact' }).format(value)}
         ariaLabel="Entrées, sorties et résultat des 12 derniers mois"
       />
-    </Panel>
+    </Card>
   );
 }
 
 /** R13 : où part l'argent, de la plus grosse catégorie à la plus petite. */
 function Categories({ data }: { data: FinanceOverview }) {
   return (
-    <Panel title="Dépenses par catégorie">
+    <Card title="Dépenses par catégorie">
       {data.byCategory.length === 0 ? (
         <EmptyState title="Aucune dépense" description="Rien n’est sorti sur cette période." />
       ) : (
@@ -228,7 +229,7 @@ function Categories({ data }: { data: FinanceOverview }) {
           ))}
         </ul>
       )}
-    </Panel>
+    </Card>
   );
 }
 
@@ -240,20 +241,20 @@ function ReceivablesTab() {
   const { overdue, upcoming, overdueMinor, upcomingMinor } = query.data;
   return (
     <div className="grid gap-5 lg:grid-cols-2">
-      <Panel title={`En retard · ${overdue.length}`} aside={<span className="tabular">{money(overdueMinor)}</span>}>
+      <Card title={`En retard · ${overdue.length}`} aside={<span className="tabular">{money(overdueMinor)}</span>}>
         {overdue.length === 0 ? (
           <EmptyState title="Aucun retard" />
         ) : (
           <ReceivableList rows={overdue} detail={(row) => <span className="text-late">{row.days === 0 ? 'depuis aujourd’hui' : `${row.days} jour${row.days > 1 ? 's' : ''} de retard`}</span>} />
         )}
-      </Panel>
-      <Panel title={`Sous 30 jours · ${upcoming.length}`} aside={<span className="tabular">{money(upcomingMinor)}</span>}>
+      </Card>
+      <Card title={`Sous 30 jours · ${upcoming.length}`} aside={<span className="tabular">{money(upcomingMinor)}</span>}>
         {upcoming.length === 0 ? (
           <EmptyState title="Aucune échéance" description="Aucun abonnement ni essai ne se termine dans les 30 prochains jours." />
         ) : (
           <ReceivableList rows={upcoming} detail={(row) => `${row.state === 'trial' ? 'Fin d’essai' : 'Échéance'} le ${dayLabel(row.dueAt)}`} />
         )}
-      </Panel>
+      </Card>
     </div>
   );
 }
@@ -264,7 +265,7 @@ function ReceivableList({ rows, detail }: { rows: FinanceReceivable[]; detail: (
       {rows.map((row) => (
         <li key={row.tenantId}>
           <Link href={`/plateforme/comptes/${row.tenantId}`} className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-paper">
-            <Monogram name={row.name} />
+            <Avatar tinted name={row.name} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-medium text-ink">{row.name}</span>
               <span className="block truncate text-[13px] text-ink-3">

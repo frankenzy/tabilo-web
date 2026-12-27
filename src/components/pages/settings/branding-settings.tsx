@@ -120,7 +120,7 @@ export function BrandingSettings({ data }: { data: Establishment }) {
                   title={BRAND_PALETTE[option].label}
                   onClick={() => setColor(option)}
                   className={cn(
-                    'grid size-11 place-items-center rounded-full text-white ring-offset-2 ring-offset-paper transition-transform duration-200 active:scale-90',
+                    'grid size-11 place-items-center rounded-full text-white ring-offset-2 ring-offset-paper transition-transform duration-(--duree-micro) active:scale-90',
                     selected && 'ring-2 ring-ink',
                   )}
                   style={{ backgroundColor: BRAND_PALETTE[option].brand }}
@@ -142,7 +142,7 @@ export function BrandingSettings({ data }: { data: Establishment }) {
             maxLength={WELCOME_MAX}
             onChange={(event) => setWelcome(event.target.value)}
             placeholder="Bienvenue chez nous !"
-            className="h-11 rounded-xl border border-line bg-surface px-3 text-[15px] text-ink outline-none focus:border-ink-3"
+            className="h-11 rounded-xl border border-line-strong bg-surface px-3 text-[15px] text-ink outline-none focus:border-ink-3"
           />
           <span className="text-[12px] text-ink-3">
             Facultatif · {welcome.trim().length}/{WELCOME_MAX} caractères. Affiché une fois, sous le nom.
@@ -193,9 +193,9 @@ function PhonePreview({ name, logoImageId, color, welcome }: { name: string; log
       </div>
       <div className="mt-3 flex items-center justify-between rounded-xl bg-surface p-2.5 ring-1 ring-line" aria-hidden>
         <span className="text-[13px] font-medium text-ink">Garba</span>
-        <span className="grid size-8 place-items-center rounded-full bg-brand text-lg leading-none font-semibold text-white">+</span>
+        <span className="grid size-8 place-items-center rounded-full bg-brand-fill text-lg leading-none font-semibold text-white">+</span>
       </div>
-      <div className="mt-4 flex h-12 items-center justify-center rounded-full bg-brand text-[14px] font-semibold text-white" aria-hidden>
+      <div className="mt-4 flex h-12 items-center justify-center rounded-full bg-brand-fill text-[14px] font-semibold text-white" aria-hidden>
         Glisser pour commander
       </div>
       <p className="mt-4 text-center text-[10px] text-ink-3">Service assuré avec TABILO</p>

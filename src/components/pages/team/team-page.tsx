@@ -3,9 +3,9 @@
 import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Lock, Plus } from 'lucide-react';
-import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useStaff } from '@/components/pages/requests/use-requests';
-import { Badge, Button, Checkbox, Switch, ConfirmDialog, Dialog, DialogActions, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
+import { Badge, Button, Checkbox, Switch, ConfirmDialog, Dialog, DialogActions, DialogCancel, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
 import { fieldErrors, PASSWORD_MIN_LENGTH, staffSchema, type Role, type StaffMember } from '@/contracts';
 import { estKey, useEstablishmentId, useTimezone } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,8 @@ import { errorMessage } from '@/services/http';
 import { useAuthStore, useCan, useMembership } from '@/stores/auth.store';
 import { toast } from '@/stores/toast.store';
 import { formatDateTime } from '@/utils/time';
-import { Avatar, CellStack, ChevronCell, DataTable, TBody, Td, Th, THead, TRow } from '@/components/ui/data-table';
+import { CellStack, ChevronCell, DataTable, TBody, Td, Th, THead, TRow } from '@/components/ui/data-table';
+import { Avatar } from '@/components/ui/avatar';
 
 type TeamDialog =
   | { kind: 'create' }
@@ -102,13 +103,13 @@ function Members({ onDialog }: { onDialog: (dialog: TeamDialog) => void }) {
         <th className="w-10 border-b border-line bg-sunken/85" aria-hidden />
       </THead>
       <TBody>
-        {data.map((member, index) => {
+        {data.map((member) => {
           const self = member.id === me?.id;
           return (
-            <TRow key={member.id} index={index} onOpen={() => onDialog({ kind: 'member', member })} label={`${member.firstName} ${member.lastName}, ${member.role.name}`}>
+            <TRow key={member.id} onOpen={() => onDialog({ kind: 'member', member })} label={`${member.firstName} ${member.lastName}, ${member.role.name}`}>
               <Td>
                 <span className="flex items-center gap-3">
-                  <Avatar firstName={member.firstName} lastName={member.lastName} className="size-9" />
+                  <Avatar name={`${member.firstName} ${member.lastName}`} className="size-9" />
                   <CellStack
                     primary={
                       <>
@@ -185,16 +186,15 @@ function MemberPermissions({ member, self }: { member: StaffMember; self: boolea
         {locked ?? `Seules les permissions du rôle ${member.role.name} sont proposées : on peut en retirer, jamais en ajouter.`}
       </p>
       <ul className="mt-3 divide-y divide-line overflow-hidden rounded-(--radius-card) ring-1 ring-line">
-        {member.rolePermissions.map((key, index) => {
+        {member.rolePermissions.map((key) => {
           const on = granted.includes(key);
           const canToggle = adjustable(key);
           return (
             <li
               key={key}
-              className={cn('stagger flex animate-item-in items-center gap-3 px-4 py-2.5 transition-colors duration-300 ease-apple', !on && 'bg-sunken/50')}
-              style={{ '--i': Math.min(index, 15) } as CSSProperties}
+              className={cn('flex items-center gap-3 px-4 py-2.5 transition-colors duration-(--duree-micro) ease-apple', !on && 'bg-sunken/50')}
             >
-              <span className={cn('min-w-0 flex-1 text-sm transition-colors duration-300', on ? 'text-ink' : 'text-ink-3 line-through decoration-ink-3/40')}>
+              <span className={cn('min-w-0 flex-1 text-sm transition-colors duration-(--duree-micro)', on ? 'text-ink' : 'text-ink-3 line-through decoration-ink-3/40')}>
                 {descriptions.get(key) ?? key}
               </span>
               {!locked && !canToggle && <Lock className="size-3.5 shrink-0 text-ink-3" aria-label="Vous ne détenez pas cette permission" />}
@@ -257,7 +257,7 @@ function MemberDialog({ member, onDialog, onClose }: { member: StaffMember; onDi
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()} title={`${member.firstName} ${member.lastName}`} description={member.email} variant="sheet">
       <div className="flex items-center gap-4 rounded-(--radius-card) bg-sunken/60 p-4">
-        <Avatar firstName={member.firstName} lastName={member.lastName} className="size-14 text-lg" />
+        <Avatar name={`${member.firstName} ${member.lastName}`} className="size-14 text-lg" />
         <div className="min-w-0">
           <p className="truncate text-base font-semibold text-ink">
             {member.firstName} {member.lastName}
@@ -356,9 +356,7 @@ function CreateMemberDialog({ onClose }: { onClose: () => void }) {
         <Input label="Mot de passe initial" name="password" type="text" autoComplete="off" error={errors.password} hint={`${PASSWORD_MIN_LENGTH} caractères au minimum.`} />
         <FormError message={create.isError ? errorMessage(create.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel />
           <Button type="submit" loading={create.isPending}>
             Ajouter
           </Button>
@@ -403,9 +401,7 @@ function EditMemberDialog({ member, onClose }: { member: StaffMember; onClose: (
         {self ? <p className="text-[13px] text-ink-3">Vous ne pouvez pas modifier votre propre rôle.</p> : <RoleSelect defaultValue={member.role.id} />}
         <FormError message={error} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>
             Enregistrer
           </Button>
@@ -443,9 +439,7 @@ function PasswordDialog({ member, onClose }: { member: StaffMember; onClose: () 
         <Input label="Nouveau mot de passe" name="password" type="text" autoComplete="off" autoFocus />
         <FormError message={error} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>
             Réinitialiser
           </Button>
@@ -501,7 +495,7 @@ function Roles({ onDialog }: { onDialog: (dialog: TeamDialog) => void }) {
             <button
               type="button"
               onClick={() => onDialog({ kind: 'role-detail', role })}
-              className="group inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 transition-colors duration-200 ease-apple hover:bg-surface"
+              className="group inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 transition-colors duration-(--duree-micro) ease-apple hover:bg-surface"
             >
               <span className="flex items-center gap-1 text-sm font-semibold text-ink">
                 {role.isSystem && <Lock className="size-3 text-ink-3" aria-label="Rôle système" />}
@@ -515,8 +509,8 @@ function Roles({ onDialog }: { onDialog: (dialog: TeamDialog) => void }) {
         ))}
       </THead>
       <TBody>
-        {catalog.data.map((permission, index) => (
-          <TRow key={permission.key} index={index}>
+        {catalog.data.map((permission) => (
+          <TRow key={permission.key}>
             <Td header className="sticky left-0 z-[1] bg-surface text-ink">
               {permission.description}
             </Td>
@@ -633,9 +627,7 @@ function RoleDialog({ role, onClose }: { role?: Role; onClose: () => void }) {
         </fieldset>
         <FormError message={error} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>
-            Annuler
-          </Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>
             {role ? 'Enregistrer' : 'Créer le rôle'}
           </Button>

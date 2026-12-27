@@ -67,7 +67,7 @@ describe('Spec 031 — apparence', () => {
   });
 
   it('CA-031-04 — seules les variables de la couleur principale changent', () => {
-    expect(Object.keys(brandVariables('foret')).sort()).toEqual(['--color-brand', '--color-brand-soft', '--color-brand-strong']);
+    expect(Object.keys(brandVariables('foret')).sort()).toEqual(['--color-brand', '--color-brand-fill', '--color-brand-soft', '--color-brand-strong']);
     expect(brandVariables('foret')['--color-brand']).toBe('#2d5a27');
   });
 });

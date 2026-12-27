@@ -69,7 +69,7 @@ function CallToast({ request, now, onOpen }: { request: ServiceRequest; now: num
       onClick={onOpen}
       aria-label={call ? `Table ${request.table.label} appelle. Ouvrir la table` : `Message de la table ${request.table.label} : ${request.note ?? ''}. Ouvrir la table`}
       className={cn(
-        'pointer-events-auto flex w-full animate-toast-in items-center gap-3 text-left transition-transform duration-300 ease-spring active:scale-[0.98]',
+        'pointer-events-auto flex w-full animate-toast-in items-center gap-3 text-left transition-transform duration-(--duree-micro) ease-spring active:scale-[0.98]',
         call
           ? 'rounded-[28px] bg-ink py-3 pr-4 pl-3 text-white shadow-[0_22px_44px_-16px_rgb(27_25_23/0.8)]'
           : 'rounded-3xl bg-surface py-2.5 pr-4 pl-2.5 text-ink shadow-[0_16px_36px_-14px_rgb(0_0_0/0.35)] ring-1 ring-line',

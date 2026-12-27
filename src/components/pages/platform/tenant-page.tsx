@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, KeyRound } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { Badge, Button, Dialog, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
+import { Badge, Button, Card, Dialog, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
 import type { PaymentMethod, PlanKey, PlatformTenantDetail, Receipt } from '@/contracts';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
@@ -17,8 +17,9 @@ import { formatPhone } from '@/utils/phone';
 import { usePlatformPlans } from './plans-page';
 import { actionLabel, daysFrom, relativeDay } from './platform-dashboard-logic';
 import { REFERRAL_STATUS_LABELS } from './referral-logic';
-import { AccountStatus, Monogram, Panel } from './platform-ui';
+import { AccountStatus } from './platform-ui';
 import { dateFr } from './tenants-page';
+import { Avatar } from '@/components/ui/avatar';
 
 /** Spec 036, P2 et P3 ; spec 037, P1 : la fiche d'un compte client. */
 export function TenantPage({ id }: { id: string }) {
@@ -43,7 +44,7 @@ export function TenantPage({ id }: { id: string }) {
       </Link>
       <section className="overflow-hidden rounded-[24px] bg-surface shadow-[0_1px_2px_rgb(27_25_23/0.04)] ring-1 ring-line">
         <div className="flex flex-wrap items-center gap-5 p-6 lg:p-8">
-          <Monogram name={tenant.name} size="lg" />
+          <Avatar tinted name={tenant.name} className="size-16 text-xl" />
           <div className="min-w-0 flex-1">
             <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.03em] text-ink">{tenant.name}</h1>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-ink-3">
@@ -72,11 +73,11 @@ export function TenantPage({ id }: { id: string }) {
         </div>
         <div className="flex flex-col gap-6">
           <Owners tenant={tenant} />
-          <Panel title="Établissements">
+          <Card title="Établissements">
             <ul className="flex flex-col gap-3 text-[14px]">
               {tenant.establishmentsList.map((establishment) => (
                 <li key={establishment.id} className="flex items-center gap-3">
-                  <Monogram name={establishment.name} />
+                  <Avatar tinted name={establishment.name} />
                   <span className="min-w-0">
                     <span className="block truncate font-medium text-ink">{establishment.name}</span>
                     <span className="block truncate text-[13px] text-ink-3">{[establishment.phone, establishment.address].filter(Boolean).join(' · ') || 'Ni téléphone ni adresse'}</span>
@@ -84,8 +85,8 @@ export function TenantPage({ id }: { id: string }) {
                 </li>
               ))}
             </ul>
-          </Panel>
-          <Panel title="Journal" aside="actions de l’équipe TABILO">
+          </Card>
+          <Card title="Journal" aside="actions de l’équipe TABILO">
             {tenant.log.length === 0 ? (
               <p className="text-[14px] text-ink-3">Aucune action.</p>
             ) : (
@@ -103,7 +104,7 @@ export function TenantPage({ id }: { id: string }) {
                 ))}
               </ol>
             )}
-          </Panel>
+          </Card>
           <Closure tenant={tenant} onChanged={refresh} />
         </div>
       </div>
@@ -137,7 +138,7 @@ function Subscription({ tenant, onChanged }: { tenant: PlatformTenantDetail; onC
     onError: (error) => toast.error('Action impossible', errorMessage(error)),
   });
   return (
-    <Panel title="Abonnement" aside={tenant.manuallySuspended ? <span className="font-medium text-late">Suspendu par l’éditeur</span> : undefined}>
+    <Card title="Abonnement" aside={tenant.manuallySuspended ? <span className="font-medium text-late">Suspendu par l’éditeur</span> : undefined}>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex items-end gap-2">
           <Select label="Formule" name="plan" value={plan} onChange={(event) => setPlan(event.target.value as PlanKey)}>
@@ -179,7 +180,7 @@ function Subscription({ tenant, onChanged }: { tenant: PlatformTenantDetail; onC
           {suspended ? 'Réactiver' : 'Suspendre'}
         </Button>
       </div>
-    </Panel>
+    </Card>
   );
 }
 
@@ -199,11 +200,11 @@ function Closure({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChange
     onError: (error) => toast.error('Action impossible', errorMessage(error)),
   });
   if (tenant.erasedAt) {
-    return <Panel className="text-[14px] text-ink-2">Compte effacé le {dateFr(tenant.erasedAt)}.</Panel>;
+    return <Card className="p-5 lg:p-6 text-[14px] text-ink-2">Compte effacé le {dateFr(tenant.erasedAt)}.</Card>;
   }
   if (tenant.closedAt) {
     return (
-      <Panel className="ring-late/30">
+      <Card className="p-5 lg:p-6 ring-late/30">
         <h2 className="text-[15px] font-semibold text-late">Compte fermé</h2>
         <p className="mt-1 text-[13px] text-ink-2">Effacement prévu le {tenant.deleteAfter ? dateFr(tenant.deleteAfter) : '—'}.</p>
         <div className="mt-3 flex items-end gap-2">
@@ -212,11 +213,11 @@ function Closure({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChange
             Rétablir
           </Button>
         </div>
-      </Panel>
+      </Card>
     );
   }
   return (
-    <Panel className="bg-late-soft/30 ring-late/25">
+    <Card className="p-5 lg:p-6 bg-late-soft/30 ring-late/25">
       <h2 className="text-[15px] font-semibold text-late">Fermer le compte</h2>
       <p className="mt-1 text-[13px] text-ink-2">À la demande du client. Le compte est fermé aussitôt, puis effacé à la fin du délai ; on peut le rétablir d’ici là.</p>
       <div className="mt-3 flex flex-col gap-3">
@@ -237,7 +238,7 @@ function Closure({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChange
           Fermer le compte
         </Button>
       </div>
-    </Panel>
+    </Card>
   );
 }
 
@@ -249,7 +250,7 @@ function Owners({ tenant }: { tenant: PlatformTenantDetail }) {
     onError: (error) => toast.error('Lien impossible', errorMessage(error)),
   });
   return (
-    <Panel title="Propriétaire">
+    <Card title="Propriétaire">
       <ul className="flex flex-col gap-3">
         {tenant.owners.map((owner) => (
           <li key={owner.id} className="flex items-center justify-between gap-3 text-[14px]">
@@ -288,7 +289,7 @@ function Owners({ tenant }: { tenant: PlatformTenantDetail }) {
           <p className="mt-2">Il ne sera plus affiché : copiez-le maintenant.</p>
         </div>
       )}
-    </Panel>
+    </Card>
   );
 }
 
@@ -337,7 +338,7 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
   }
 
   return (
-    <Panel title="Enregistrer un paiement">
+    <Card title="Enregistrer un paiement">
       <form onSubmit={onSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
         <Select label="Formule payée" name="plan" value={plan} onChange={(event) => { setPlan(event.target.value as PlanKey); setTypedAmount(null); }}>
           {plans.map((option) => (
@@ -420,6 +421,6 @@ function Payments({ tenant, onChanged }: { tenant: PlatformTenantDetail; onChang
           <ReceiptView receipt={shown} />
         </Dialog>
       )}
-    </Panel>
+    </Card>
   );
 }

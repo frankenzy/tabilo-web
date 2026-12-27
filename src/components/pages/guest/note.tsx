@@ -134,7 +134,7 @@ export function HistoryButton({
         <History className="size-7" strokeWidth={2} aria-hidden />
         <span
           key={orders.length}
-          className="tabular absolute -top-1 -left-1 grid h-6 min-w-6 animate-pop-in place-items-center rounded-full bg-brand px-1.5 text-[12px] font-bold text-white ring-2 ring-surface"
+          className="tabular absolute -top-1 -left-1 grid h-6 min-w-6 animate-pop-in place-items-center rounded-full bg-brand-fill px-1.5 text-[12px] font-bold text-white ring-2 ring-surface"
           aria-hidden
         >
           {orders.length}

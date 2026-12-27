@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, Paperclip, Plus, Repeat } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { Badge, Button, Dialog, DialogActions, EmptyState, ErrorState, FilterSelect, FormError, Input, Select, Spinner, Textarea } from '@/components/ui';
+import { Badge, Button, Card, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FilterSelect, FormError, Input, Select, Spinner, Textarea } from '@/components/ui';
 import {
   fieldErrors, financeEntrySchema, financeReasonSchema, financeRecurringSchema,
   type FinanceCategory, type FinanceEntry, type FinanceEntryKind, type FinanceProposal, type PaymentMethod,
@@ -19,7 +19,6 @@ import {
   today,
   type Period,
 } from './finance-logic';
-import { Panel } from './platform-ui';
 
 /** Les montants changent partout (vue d'ensemble, caisses, listes) : on relit toute la finance. */
 function useRefreshFinance() {
@@ -47,7 +46,7 @@ export function ExpensesTab({ period }: { period: Period }) {
   return (
     <>
       {query.data && query.data.pending.length > 0 && <Proposals proposals={query.data.pending} onConfirm={(proposal) => setForm({ mode: 'confirm', proposal })} />}
-      <Panel
+      <Card
         title="Dépenses"
         aside={query.data && <span className="tabular">{money(query.data.totalMinor)}</span>}
       >
@@ -83,7 +82,7 @@ export function ExpensesTab({ period }: { period: Period }) {
         ) : (
           <EntryList entries={query.data.items} onOpen={setOpened} />
         )}
-      </Panel>
+      </Card>
       {form && <EntryDialog form={form} period={period} onClose={() => setForm(null)} />}
       {opened && <EntryDetail entry={opened} onClose={() => setOpened(null)} onEdit={(entry) => { setOpened(null); setForm({ mode: 'edit', entry }); }} />}
       {recurringOpen && <RecurringDialog onClose={() => setRecurringOpen(false)} />}
@@ -100,7 +99,7 @@ function Proposals({ proposals, onConfirm }: { proposals: FinanceProposal[]; onC
     onError: (error) => toast.error('Impossible d’ignorer', errorMessage(error)),
   });
   return (
-    <Panel title={`À confirmer · ${proposals.length}`} className="ring-call/40">
+    <Card title={`À confirmer · ${proposals.length}`} className="ring-call/40">
       <ul className="-mx-2">
         {proposals.map((proposal) => (
           <li key={`${proposal.recurringId}-${proposal.month}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-2 py-2.5">
@@ -120,7 +119,7 @@ function Proposals({ proposals, onConfirm }: { proposals: FinanceProposal[]; onC
           </li>
         ))}
       </ul>
-    </Panel>
+    </Card>
   );
 }
 
@@ -136,7 +135,7 @@ export function IncomeTab({ period }: { period: Period }) {
   const failed = payments.error ?? incomes.error;
   return (
     <>
-      <Panel title="Encaissements" aside={payments.data && incomes.data && <span className="tabular">{money(payments.data.totalMinor + incomes.data.totalMinor)}</span>}>
+      <Card title="Encaissements" aside={payments.data && incomes.data && <span className="tabular">{money(payments.data.totalMinor + incomes.data.totalMinor)}</span>}>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <Button size="sm" onClick={() => setForm({ mode: 'create', kind: 'income' })}>
             <Plus className="size-4" aria-hidden />
@@ -175,7 +174,7 @@ export function IncomeTab({ period }: { period: Period }) {
               .map((row) => <li key={row.key}>{row.node}</li>)}
           </ul>
         )}
-      </Panel>
+      </Card>
       {form && <EntryDialog form={form} period={period} onClose={() => setForm(null)} />}
       {opened && <EntryDetail entry={opened} onClose={() => setOpened(null)} onEdit={(entry) => { setOpened(null); setForm({ mode: 'edit', entry }); }} />}
     </>
@@ -485,7 +484,7 @@ function EntryDialog({ form, period, onClose }: { form: EntryForm; period: Perio
         {form.mode === 'edit' && <Input label="Motif de la correction" name="reason" error={errors.reason} />}
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>
             {form.mode === 'confirm' ? 'Confirmer' : 'Enregistrer'}
           </Button>

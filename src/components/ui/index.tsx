@@ -1,29 +1,39 @@
 'use client';
 
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { AlertTriangle, CheckCircle2, Info, Loader2, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, Info, Loader2, X } from 'lucide-react';
 import {
-  forwardRef, useId, useLayoutEffect, useRef, useState,
-  type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
+  forwardRef, useEffect, useId, useLayoutEffect, useRef, useState,
+  type ButtonHTMLAttributes, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toast.store';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-ink text-white hover:bg-black disabled:bg-ink-3',
-  secondary: 'bg-surface text-ink ring-1 ring-inset ring-line hover:bg-sunken disabled:text-ink-3',
-  ghost: 'text-ink-2 hover:bg-sunken hover:text-ink disabled:text-ink-3',
-  danger: 'bg-late text-white hover:bg-[#b42318] disabled:opacity-60',
+  primary: 'bg-ink text-white enabled:hover:bg-black [a]:hover:bg-black',
+  secondary: 'bg-surface text-ink ring-1 ring-inset ring-line enabled:hover:bg-sunken [a]:hover:bg-sunken',
+  ghost: 'text-ink-2 enabled:hover:bg-sunken enabled:hover:text-ink',
+  danger: 'bg-late text-white enabled:hover:bg-late-strong',
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-[13px] gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
-  lg: 'h-12 px-5 text-[15px] gap-2',
+  sm: 'h-11 px-4 text-sm gap-1.5 pointer-fine:h-9 pointer-fine:px-3',
+  md: 'h-11 px-4 text-sm gap-2',
+  lg: 'h-14 px-5 text-base gap-2',
 };
+
+export function buttonClass(variant: ButtonVariant, size: ButtonSize, className?: string): string {
+  return cn(
+    'inline-flex shrink-0 items-center justify-center rounded-(--radius-button) font-medium whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-(--duree-appui) ease-apple select-none enabled:active:scale-[0.97]',
+    'not-aria-busy:disabled:bg-disabled not-aria-busy:disabled:text-disabled-ink not-aria-busy:disabled:ring-0',
+    BUTTON_VARIANTS[variant],
+    BUTTON_SIZES[size],
+    className,
+  );
+}
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -41,12 +51,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-(--radius-button) font-medium whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-200 ease-apple select-none enabled:active:scale-[0.97]',
-        BUTTON_VARIANTS[variant],
-        BUTTON_SIZES[size],
-        className,
-      )}
+      className={buttonClass(variant, size, className)}
       {...props}
     >
       {loading && <Loader2 className="size-4 animate-spin" aria-hidden />}
@@ -56,7 +61,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 });
 
 const CONTROL =
-  'w-full rounded-(--radius-control) bg-surface px-3 text-sm text-ink ring-1 ring-inset ring-line placeholder:text-ink-3 ' +
+  'w-full rounded-(--radius-control) bg-surface px-3 text-base text-ink ring-1 ring-inset ring-line-strong placeholder:text-ink-3 sm:text-sm ' +
   'focus:outline-none focus:ring-2 focus:ring-ink disabled:bg-sunken disabled:text-ink-3 aria-[invalid=true]:ring-late';
 
 interface FieldShellProps {
@@ -71,16 +76,16 @@ function FieldShell({ label, error, hint, children }: FieldShellProps) {
   const messageId = `${id}-message`;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
       </label>
       {children({ id, describedBy: error || hint ? messageId : undefined })}
       {error ? (
-        <p id={messageId} role="alert" className="text-[13px] text-late">
+        <p id={messageId} role="alert" className="text-sm text-late">
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="text-[13px] text-ink-3">
+        <p id={messageId} className="text-sm text-ink-3">
           {hint}
         </p>
       ) : null}
@@ -101,7 +106,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   return (
     <FieldShell label={label} error={error} hint={hint}>
       {({ id, describedBy }) => (
-        <input ref={ref} id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} className={cn(CONTROL, 'h-10', className)} {...props} />
+        <input ref={ref} id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} className={cn(CONTROL, 'h-11', className)} {...props} />
       )}
     </FieldShell>
   );
@@ -126,7 +131,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
   return (
     <FieldShell label={label} error={error} hint={hint}>
       {({ id, describedBy }) => (
-        <select ref={ref} id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} className={cn(CONTROL, 'h-10 pr-8', className)} {...props}>
+        <select ref={ref} id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} className={cn(CONTROL, 'h-11 pr-8', className)} {...props}>
           {children}
         </select>
       )}
@@ -136,9 +141,16 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 
 export function FilterSelect({ label, className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
   return (
-    <select aria-label={label} className={cn(CONTROL, 'h-9 w-auto pr-8 text-[13px]', className)} {...props}>
-      {children}
-    </select>
+    <label className={cn('relative', className)}>
+      <span className="sr-only">{label}</span>
+      <select
+        className="h-11 w-full appearance-none truncate rounded-(--radius-card) bg-surface pr-9 pl-3 text-sm font-medium text-ink ring-1 ring-line-strong outline-none focus:ring-2 focus:ring-ink"
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-2" aria-hidden />
+    </label>
   );
 }
 
@@ -146,10 +158,10 @@ export function Checkbox({ label, hint, className, ...props }: InputHTMLAttribut
   const id = useId();
   return (
     <div className={cn('flex items-start gap-2.5', className)}>
-      <input id={id} type="checkbox" className="mt-0.5 size-4 shrink-0 accent-ink" {...props} />
-      <label htmlFor={id} className="text-sm text-ink">
+      <input id={id} type="checkbox" className="mt-3.5 size-4 shrink-0 accent-ink pointer-fine:mt-0.5" {...props} />
+      <label htmlFor={id} className="flex-1 py-3 text-sm text-ink pointer-fine:py-0">
         {label}
-        {hint && <span className="block text-[13px] text-ink-3">{hint}</span>}
+        {hint && <span className="block text-sm text-ink-3">{hint}</span>}
       </label>
     </div>
   );
@@ -179,14 +191,14 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        'relative inline-flex h-7 w-[52px] shrink-0 items-center rounded-full transition-colors duration-300 ease-apple disabled:cursor-not-allowed disabled:opacity-45',
-        checked ? 'bg-done' : 'bg-line',
+        'relative inline-flex h-7 w-[52px] shrink-0 items-center rounded-full transition-colors duration-(--duree-micro) ease-apple before:absolute before:-inset-2 disabled:cursor-not-allowed disabled:opacity-45',
+        checked ? 'bg-done' : 'bg-line-strong',
       )}
     >
       <span
         aria-hidden
         className={cn(
-          'absolute left-[3px] h-[22px] w-[30px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.2)] transition-transform duration-[380ms] ease-spring',
+          'absolute left-[3px] h-[22px] w-[30px] rounded-full bg-white shadow-raised transition-transform duration-(--duree-micro) ease-apple',
           checked && 'translate-x-[16px]',
         )}
       />
@@ -210,15 +222,47 @@ interface DialogProps {
   children: ReactNode;
   /** `sheet` : panneau latéral (détail) ; `modal` : boîte centrée, plein bas d'écran sur mobile. */
   variant?: 'modal' | 'sheet';
+  /** Aucune fermeture possible : réponse obligatoire ou enregistrement en cours. */
+  locked?: boolean;
 }
 
-export function Dialog({ open, onOpenChange, title, description, children, variant = 'modal' }: DialogProps) {
+/**
+ * Laisse la fenêtre jouer sa sortie avant de prévenir le parent, qui la retire souvent aussitôt.
+ * Radix appelle `onCloseAutoFocus` quand le contenu a quitté l'écran.
+ */
+export function useDialogExit(onClosed: () => void, locked = false) {
+  const [open, setOpen] = useState(true);
+  const leaving = useRef(false);
+  useEffect(
+    () => () => {
+      leaving.current = false;
+    },
+    [],
+  );
+  return {
+    open,
+    onOpenChange: (next: boolean) => {
+      if (next || locked) return;
+      leaving.current = true;
+      setOpen(false);
+    },
+    onCloseAutoFocus: () => {
+      if (!leaving.current) return;
+      leaving.current = false;
+      onClosed();
+      setOpen(true);
+    },
+  };
+}
+
+export function Dialog({ open, onOpenChange, title, description, children, variant = 'modal', locked = false }: DialogProps) {
+  const exit = useDialogExit(() => onOpenChange(false), locked);
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogPrimitive.Root open={open && exit.open} onOpenChange={exit.onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-[2px] animate-fade-in" />
         <DialogPrimitive.Content
-          aria-describedby={description ? undefined : undefined}
+          onCloseAutoFocus={exit.onCloseAutoFocus}
           className={cn(
             'fixed z-50 flex flex-col bg-surface shadow-pop focus:outline-none',
             variant === 'modal'
@@ -235,7 +279,11 @@ export function Dialog({ open, onOpenChange, title, description, children, varia
                 <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
               )}
             </div>
-            <DialogPrimitive.Close className="-mt-1 -mr-1 rounded-(--radius-button) bg-(--dialog-close-bg) p-2 text-ink-3 hover:bg-sunken hover:text-ink" aria-label="Fermer">
+            <DialogPrimitive.Close
+              disabled={locked}
+              className="-mt-1 -mr-1 grid size-11 shrink-0 place-items-center rounded-(--radius-button) bg-(--dialog-close-bg) text-ink-3 hover:bg-sunken hover:text-ink disabled:invisible pointer-fine:size-9"
+              aria-label="Fermer"
+            >
               <X className="size-4" aria-hidden />
             </DialogPrimitive.Close>
           </div>
@@ -248,6 +296,17 @@ export function Dialog({ open, onOpenChange, title, description, children, varia
 
 export function DialogActions({ children }: { children: ReactNode }) {
   return <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{children}</div>;
+}
+
+/** Bouton d'abandon d'une fenêtre : il passe par la même sortie que la croix. */
+export function DialogCancel({ children = 'Annuler', ...props }: Pick<ButtonProps, 'children' | 'disabled' | 'variant'>) {
+  return (
+    <DialogPrimitive.Close asChild>
+      <Button variant="secondary" {...props}>
+        {children}
+      </Button>
+    </DialogPrimitive.Close>
+  );
 }
 
 interface ConfirmDialogProps {
@@ -265,9 +324,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={title} description={description}>
       <DialogActions>
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
-          Annuler
-        </Button>
+        <DialogCancel />
         <Button variant={danger ? 'danger' : 'primary'} loading={loading} onClick={onConfirm}>
           {confirmLabel}
         </Button>
@@ -298,7 +355,7 @@ export function ActivityIndicator({ className }: { className?: string }) {
 
 export function Spinner({ label = 'Chargement…', className }: { label?: string; className?: string }) {
   return (
-    <div role="status" className={cn('delayed-show flex flex-col items-center justify-center gap-2 py-10 text-[13px] text-ink-3', className)}>
+    <div role="status" className={cn('delayed-show flex flex-col items-center justify-center gap-2 py-10 text-sm text-ink-3', className)}>
       <ActivityIndicator className="size-6" />
       {label}
     </div>
@@ -309,7 +366,7 @@ export function EmptyState({ icon, title, description, action }: { icon?: ReactN
   return (
     <div className="flex flex-col items-center gap-2 rounded-(--radius-card) bg-surface/60 px-6 py-14 text-center ring-1 ring-line/70">
       {icon && <div className="mb-2 grid size-12 place-items-center rounded-full bg-sunken text-ink-3">{icon}</div>}
-      <p className="text-[15px] font-semibold tracking-tight text-ink">{title}</p>
+      <p className="text-base font-semibold tracking-tight text-ink">{title}</p>
       {description && <p className="max-w-sm text-sm text-ink-2">{description}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>
@@ -339,21 +396,31 @@ export function FormError({ message }: { message?: string | null }) {
   );
 }
 
-export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
+export function PageHeader({
+  eyebrow, title, description, actions, className,
+}: { eyebrow?: ReactNode; title: string; description?: string; actions?: ReactNode; className?: string }) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+    <header className={cn('mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3', className)}>
       <div className="min-w-0">
-        <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-ink sm:text-[32px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-[15px] text-ink-2">{description}</p>}
+        {eyebrow && <div className="mb-1.5 text-sm font-medium text-ink-3">{eyebrow}</div>}
+        <h1 className="text-3xl leading-[1.1] font-bold tracking-tight text-ink">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-base text-ink-2">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }
 
-export function Card({ className, children, style }: { className?: string; children: ReactNode; style?: CSSProperties }) {
+/** Avec un titre, la carte porte ses marges ; sans titre, le contenu choisit les siennes. */
+export function Card({ title, aside, className, children }: { title?: string; aside?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={cn('rounded-(--radius-card) bg-surface shadow-(--shadow-card) ring-1 ring-line/70', className)} style={style}>
+    <section className={cn('min-w-0 rounded-(--radius-card) bg-surface shadow-(--shadow-card) ring-1 ring-line/70', title && 'flex flex-col p-5 lg:p-6', className)}>
+      {title && (
+        <header className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>
+          {aside && <div className="text-sm text-ink-3">{aside}</div>}
+        </header>
+      )}
       {children}
     </section>
   );
@@ -362,7 +429,7 @@ export function Card({ className, children, style }: { className?: string; child
 interface TabsProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
-  tabs: { value: T; label: string; count?: number }[];
+  tabs: { value: T; label: ReactNode; count?: number; disabled?: boolean; title?: string }[];
   label: string;
 }
 
@@ -390,17 +457,35 @@ export function useSlidingIndicator<T extends string | number>(value: T) {
   const indicator = box && (
     <span
       aria-hidden
-      className="pointer-events-none absolute rounded-full bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),0_3px_10px_-2px_rgb(0_0_0/0.12)] transition-[left,top,width,height] duration-[380ms] ease-apple"
-      style={box}
+      className="pointer-events-none absolute top-0 left-0 rounded-full bg-surface shadow-raised transition-transform duration-(--duree-micro) ease-apple"
+      style={{ width: box.width, height: box.height, transform: `translate(${box.left}px, ${box.top}px)` }}
     />
   );
   return { container, register, indicator };
 }
 
+const KEY_STEPS: Record<string, (index: number, count: number) => number> = {
+  ArrowRight: (index, count) => (index + 1) % count,
+  ArrowLeft: (index, count) => (index - 1 + count) % count,
+  Home: () => 0,
+  End: (_, count) => count - 1,
+};
+
+/** Spec 061, R11 : flèches, Début et Fin déplacent le choix dans une rangée d'onglets ou de boutons radio. */
+export function moveChoiceWithKeys(event: KeyboardEvent<HTMLElement>): void {
+  const step = KEY_STEPS[event.key];
+  if (!step) return;
+  const choices = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:enabled, [role="radio"]:enabled')];
+  const next = choices[step(choices.indexOf(document.activeElement as HTMLButtonElement), choices.length)];
+  event.preventDefault();
+  next?.focus();
+  next?.click();
+}
+
 export function Tabs<T extends string>({ value, onChange, tabs, label }: TabsProps<T>) {
   const { container, register, indicator } = useSlidingIndicator(value);
   return (
-    <div ref={container} role="tablist" aria-label={label} className="relative flex gap-1 overflow-x-auto rounded-full bg-sunken/80 p-1">
+    <div ref={container} role="tablist" aria-label={label} onKeyDown={moveChoiceWithKeys} className="relative flex gap-1 overflow-x-auto rounded-full bg-sunken/80 p-1">
       {indicator}
       {tabs.map((tab) => (
         <button
@@ -409,10 +494,13 @@ export function Tabs<T extends string>({ value, onChange, tabs, label }: TabsPro
           role="tab"
           type="button"
           aria-selected={value === tab.value}
+          tabIndex={value === tab.value ? 0 : -1}
+          disabled={tab.disabled}
+          title={tab.title}
           onClick={() => onChange(tab.value)}
           className={cn(
-            'relative flex flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-300',
-            value === tab.value ? 'text-ink' : 'text-ink-2 hover:text-ink',
+            'relative flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors duration-(--duree-micro) focus-visible:-outline-offset-2 disabled:text-ink-3 pointer-fine:h-9',
+            value === tab.value ? 'text-ink' : 'text-ink-2 enabled:hover:text-ink',
           )}
         >
           {tab.label}
@@ -467,9 +555,9 @@ export function Toaster() {
           <span className="mt-0.5">{TOAST_ICONS[toast.tone]}</span>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-ink">{toast.title}</p>
-            {toast.description && <p className="text-[13px] text-ink-2">{toast.description}</p>}
+            {toast.description && <p className="text-sm text-ink-2">{toast.description}</p>}
           </div>
-          <button type="button" onClick={() => dismiss(toast.id)} className="rounded p-1 text-ink-3 hover:text-ink" aria-label="Fermer la notification">
+          <button type="button" onClick={() => dismiss(toast.id)} className="-m-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-3 hover:text-ink" aria-label="Fermer la notification">
             <X className="size-3.5" aria-hidden />
           </button>
         </div>

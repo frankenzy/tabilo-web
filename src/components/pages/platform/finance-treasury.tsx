@@ -3,14 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Button, Dialog, DialogActions, EmptyState, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
+import { Button, Card, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, Select, Spinner } from '@/components/ui';
 import { fieldErrors, financeOpeningSchema, financeReasonSchema, financeTransferSchema, type FinanceTransfer, type FinanceTreasury, type PaymentMethod } from '@/contracts';
 import { cn } from '@/lib/utils';
 import { financeApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { ACCOUNT_LABELS, ACCOUNTS, dayLabel, defaultDate, FINANCE_KEY, fullDayLabel, money, periodKey, today, type Period } from './finance-logic';
-import { Panel } from './platform-ui';
 
 type Account = FinanceTreasury['accounts'][number];
 
@@ -26,7 +25,7 @@ export function TreasuryTab({ period }: { period: Period }) {
 
   return (
     <>
-      <Panel title="Caisses" aside={<span className={cn('tabular font-semibold', query.data.totalMinor < 0 ? 'text-late' : 'text-ink')}>Total {money(query.data.totalMinor)}</span>}>
+      <Card title="Caisses" aside={<span className={cn('tabular font-semibold', query.data.totalMinor < 0 ? 'text-late' : 'text-ink')}>Total {money(query.data.totalMinor)}</span>}>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ACCOUNTS.map((account) => {
             const row = byAccount.get(account)!;
@@ -43,8 +42,8 @@ export function TreasuryTab({ period }: { period: Period }) {
             );
           })}
         </ul>
-      </Panel>
-      <Panel title="Virements entre caisses">
+      </Card>
+      <Card title="Virements entre caisses">
         <div className="mb-4">
           <Button size="sm" onClick={() => setTransferring(true)}>
             <Plus className="size-4" aria-hidden />
@@ -77,7 +76,7 @@ export function TreasuryTab({ period }: { period: Period }) {
             ))}
           </ul>
         )}
-      </Panel>
+      </Card>
       {opening && <OpeningDialog row={opening} onClose={() => setOpening(null)} />}
       {transferring && <TransferDialog period={period} onClose={() => setTransferring(false)} />}
       {cancelling && <CancelTransferDialog transfer={cancelling} onClose={() => setCancelling(null)} />}
@@ -127,7 +126,7 @@ function OpeningDialog({ row, onClose }: { row: Account; onClose: () => void }) 
         <Input label="Motif" name="reason" placeholder="Solde relevé sur l’application" error={errors.reason} />
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>Enregistrer</Button>
         </DialogActions>
       </form>
@@ -161,7 +160,7 @@ function TransferDialog({ period, onClose }: { period: Period; onClose: () => vo
         <Input label="Note (facultatif)" name="note" error={errors.note} />
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>Annuler</Button>
+          <DialogCancel />
           <Button type="submit" loading={save.isPending}>Enregistrer</Button>
         </DialogActions>
       </form>
@@ -201,7 +200,7 @@ function CancelTransferDialog({ transfer, onClose }: { transfer: FinanceTransfer
         <Input label="Motif" name="reason" autoFocus error={error} />
         <FormError message={cancel.isError ? errorMessage(cancel.error) : null} />
         <DialogActions>
-          <Button variant="secondary" onClick={onClose}>Retour</Button>
+          <DialogCancel>Retour</DialogCancel>
           <Button type="submit" variant="danger" loading={cancel.isPending}>Annuler le virement</Button>
         </DialogActions>
       </form>

@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { RequestDialogs, type RequestDialog } from '@/components/pages/requests/request-dialogs';
 import { useFloor, useRequestTypes, useStaff } from '@/components/pages/requests/use-requests';
 import { Badge, EmptyState, ErrorState, FilterSelect, PageHeader, Pagination, Spinner } from '@/components/ui';
-import { Avatar, CellStack, ChevronCell, DataTable, TBody, Td, Th, THead, TRow } from '@/components/ui/data-table';
+import { CellStack, ChevronCell, DataTable, TBody, Td, Th, THead, TRow } from '@/components/ui/data-table';
 import { requestIcon, STATUS_LABELS, STATUS_TONE } from '@/constants/requests';
 import { cn } from '@/lib/utils';
 import { REQUEST_STATUSES } from '@/contracts';
@@ -16,6 +16,7 @@ import { errorMessage, toHttpError } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { useCan } from '@/stores/auth.store';
 import { formatDuration } from '@/utils/time';
+import { Avatar } from '@/components/ui/avatar';
 
 function formatTime(iso: string, timeZone?: string): string {
   return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date(iso));
@@ -168,7 +169,7 @@ export function HistoryPage() {
         ) : data.items.length === 0 ? (
           <EmptyState icon={<Inbox className="size-6" aria-hidden />} title="Aucune demande" description="Aucune demande ne correspond à ces filtres." />
         ) : (
-          <div className={cn('transition-opacity duration-300 ease-apple', isFetching && 'opacity-60')}>
+          <div className={cn('transition-opacity duration-(--duree-micro) ease-apple', isFetching && 'opacity-60')}>
             <DataTable label="Historique des demandes" minWidth={860}>
               <THead>
                 <Th className="w-20">Table</Th>
@@ -181,14 +182,14 @@ export function HistoryPage() {
                 <th className="w-10 border-b border-line bg-sunken/85" aria-hidden />
               </THead>
               <TBody>
-                {data.items.map((request, index) => {
+                {data.items.map((request) => {
                   const delta = (iso: string | null) =>
                     iso ? formatDuration((new Date(iso).getTime() - new Date(request.createdAt).getTime()) / 1000) : '—';
                   const lateAccept = request.acceptedAt ? request.acceptedAt > request.dueAt : false;
                   const Icon = requestIcon(request.type.icon);
                   const open = () => setDialog({ kind: 'detail', request });
                   return (
-                    <TRow key={request.id} index={index} onOpen={open} label={`Table ${request.table.label}, ${request.type.label}, ${STATUS_LABELS[request.status]}${request.assignee ? `, ${request.assignee.firstName} ${request.assignee.lastName}` : ''}, créée à ${formatTime(request.createdAt, timezone)}`}>
+                    <TRow key={request.id} onOpen={open} label={`Table ${request.table.label}, ${request.type.label}, ${STATUS_LABELS[request.status]}${request.assignee ? `, ${request.assignee.firstName} ${request.assignee.lastName}` : ''}, créée à ${formatTime(request.createdAt, timezone)}`}>
                       <Td>
                         <span className="tabular grid h-9 min-w-9 place-items-center rounded-lg bg-sunken px-2 font-mono text-[15px] font-semibold text-ink">
                           {request.table.label}
@@ -225,7 +226,7 @@ export function HistoryPage() {
                       <Td>
                         {request.assignee ? (
                           <span className="flex items-center gap-2">
-                            <Avatar firstName={request.assignee.firstName} lastName={request.assignee.lastName} className="size-7 text-[11px]" />
+                            <Avatar name={`${request.assignee.firstName} ${request.assignee.lastName}`} className="size-7 text-[11px]" />
                             <span className="truncate text-ink">
                               {request.assignee.firstName} {request.assignee.lastName}
                             </span>

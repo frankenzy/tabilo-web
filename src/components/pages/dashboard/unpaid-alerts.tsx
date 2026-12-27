@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { HandCoins, ShieldAlert, UserCheck, UserX } from 'lucide-react';
-import type { CSSProperties } from 'react';
 import { Button, Dialog } from '@/components/ui';
 import { SessionMarker } from '@/components/ui/session-marker';
 import type { SalesPeriod, UnpaidAlert, UnpaidAlertResolution } from '@/contracts';
@@ -58,21 +57,20 @@ export function UnpaidAlertsPanel({ currency }: { currency: string }) {
   const list = alerts.data ?? [];
   if (list.length === 0) return null;
   return (
-    <section aria-labelledby="unpaid-alerts-title" className="mb-4 animate-item-in rounded-(--radius-card) bg-late-soft p-4 ring-1 ring-late/25 sm:p-5">
+    <section aria-labelledby="unpaid-alerts-title" className="mb-4 rounded-(--radius-card) bg-late-soft p-4 ring-1 ring-late/25 sm:p-5">
       <h2 id="unpaid-alerts-title" className="flex items-center gap-2 text-[15px] font-semibold text-late">
         <ShieldAlert className="size-5" aria-hidden />
         {list.length > 1 ? `${list.length} clients n’ont pas réglé` : 'Un client n’a pas réglé'}
       </h2>
       <ul className="mt-3 flex flex-col gap-2">
-        {list.map((alert, index) => {
+        {list.map((alert) => {
           const name = markerInfo(alert.marker).name;
           const busy = resolve.isPending && resolve.variables?.alert.id === alert.id;
           const act = (resolution: UnpaidAlertResolution) => resolve.mutate({ alert, resolution });
           return (
             <li
               key={alert.id}
-              className="stagger flex animate-item-in flex-col gap-3 rounded-xl bg-surface p-3 ring-1 ring-line sm:flex-row sm:items-center"
-              style={{ '--i': index } as CSSProperties}
+              className="flex flex-col gap-3 rounded-xl bg-surface p-3 ring-1 ring-line sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <SessionMarker index={alert.marker} size="md" decorative />
