@@ -317,21 +317,22 @@ test('CA-001-12, 05, 14 et CA-002-01 à 09, 12, 13 — le client choisit par l�
 });
 
 test('CA-001-22, 23 — le service reçoit la commande avec son contenu et la traite', async () => {
-  await owner.getByRole('link', { name: 'Service' }).click();
-  const card = owner.getByRole('article', { name: /Table 7, Commande/ });
+  await owner.getByRole('link', { name: 'Commandes' }).click();
+  const card = owner.getByRole('article', { name: /^Table 7, commande, à préparer/ });
   await expect(card).toBeVisible();
   await expect(card.getByText('Garba')).toBeVisible();
-  await expect(card.getByText(money('3 500 F CFA'))).toBeVisible();
   // CA-022-01, 02 : la précision du client en pastille, en tête de la carte, et repérable dans son nom.
   await expect(card.getByRole('region', { name: 'Précisions du client' }).getByText('Sans piment')).toBeVisible();
   await expect(card).toHaveAccessibleName(/avec précisions, piment/);
-  await shot(owner, '05-service');
+  await shot(owner, '05-commandes');
+  await card.getByRole('button', { name: 'Détail de la commande' }).click();
+  await expect(owner.getByRole('dialog').getByText(money('3 500 F CFA')).first()).toBeVisible();
+  await owner.keyboard.press('Escape');
 
   // CA-025-01 : « Accepter » met la commande directement en préparation.
   await card.getByRole('button', { name: 'Accepter' }).click();
   await expect(guest.getByText('Awa s’en occupe')).toBeVisible();
-  await owner.getByRole('tab', { name: /Les miennes/ }).click();
-  const preparing = owner.getByRole('article', { name: /Table 7, Commande, En cours/ });
+  const preparing = owner.getByRole('article', { name: /^Table 7, commande, en préparation/ });
   await expect(preparing).toBeVisible();
   // CA-015-02 : la préparation reste « Prise en charge » chez le client.
   const steps = guest.getByRole('region', { name: 'Vos demandes en cours' }).locator('article').filter({ hasText: 'Garba' }).getByRole('list', { name: 'Avancement' });
@@ -442,7 +443,6 @@ test('CA-019-02 à 05 — sur tablette : colonne large à la verticale, commande
   await panel.getByRole('button', { name: /^Commander pour / }).dblclick();
   expect((await sent).request().postDataJSON().note).toBe('Sans glaçons');
   await expect(panel.getByText('C’est parti !')).toBeVisible();
-  await panel.getByRole('button', { name: 'Suivant' }).click();
   await expect(panel.getByRole('region', { name: 'Vos demandes en cours' }).getByRole('article', { name: /^Commande, Envoyée/ }).first()).toBeVisible();
   await expect(panel.getByText('Touchez + sur un plat pour l’ajouter.')).toBeVisible();
 
