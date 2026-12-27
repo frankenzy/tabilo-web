@@ -182,24 +182,23 @@ test('le client scanne le QR et envoie une demande', async () => {
   await expect(guest.getByRole('region', { name: 'Vos demandes en cours' }).getByText('L’équipe est prévenue')).toBeVisible();
 });
 
-test('le gérant reçoit la demande en temps réel et la traite ; le client suit chaque étape', async () => {
-  await owner.getByRole('link', { name: 'Tables' }).click();
-  await owner.getByRole('button', { name: /^Table 12, .*1 demande en cours/ }).click();
-  const card = owner.getByRole('article', { name: /Table 12, De l'eau/ });
+test('CA-060-01, 02, 06 — le serveur reçoit la demande d’eau sur « Commandes » et la traite ; le client suit chaque étape', async () => {
+  await waiter.goto('/app/commandes');
+  const card = waiter.getByRole('region', { name: 'Demandes' }).getByRole('article', { name: /Table 12, De l'eau/ });
   await expect(card.getByText('× 2')).toBeVisible();
   await expect(card.getByText('Personne ne s’en occupe encore')).toBeVisible();
 
   await card.getByRole('button', { name: 'Accepter' }).click();
-  await expect(guest.getByText('Awa s’en occupe')).toBeVisible();
+  await expect(guest.getByText('Koffi s’en occupe')).toBeVisible();
 
   await card.getByRole('button', { name: 'Commencer' }).click();
   // CA-015-02 : en cours, la demande reste « Prise en charge » (trois étapes, spec 015).
   await expect(guest.getByRole('list', { name: 'Avancement' }).locator('[aria-current="step"]')).toContainText('Prise en charge');
-  await expect(guest.getByText('Awa s’en occupe')).toBeVisible();
+  await expect(guest.getByText('Koffi s’en occupe')).toBeVisible();
 
   await card.getByRole('button', { name: 'Terminer' }).click();
   await expect(card).toHaveCount(0);
-  await owner.keyboard.press('Escape');
+  await expect(waiter.getByText('Aucune commande en cours')).toBeVisible();
   // Spec 018, R1 : la demande servie reste un instant dans le suivi, sur « Terminée ».
   await expect(guest.getByRole('region', { name: 'Vos demandes en cours' }).getByRole('article', { name: /, Terminée$/ })).toBeVisible();
   await expect(guest.getByRole('button', { name: 'De l\'eau' })).toBeEnabled();
@@ -229,7 +228,7 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
   await owner.keyboard.press('Escape');
 
   await owner.getByRole('link', { name: 'Historique' }).click();
-  await expect(owner.getByRole('row', { name: /De l'eau.*Résolue.*Awa Koné/ })).toBeVisible();
+  await expect(owner.getByRole('row', { name: /De l'eau.*Résolue.*Koffi Yao/ })).toBeVisible();
   await owner.getByLabel('Statut').selectOption({ label: 'Annulée' });
   await expect(owner.getByText('Aucune demande ne correspond à ces filtres.')).toBeVisible();
   await owner.getByLabel('Statut').selectOption({ label: 'Résolue' });
@@ -243,7 +242,7 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
   await owner.getByRole('link', { name: 'Rapport' }).click();
   await expect(owner.getByText('Prise en charge médiane')).toBeVisible();
   await expect(owner.getByRole('rowheader', { name: /De l'eau/ })).toBeVisible();
-  await expect(owner.getByRole('rowheader', { name: /Awa Koné/ })).toBeVisible();
+  await expect(owner.getByRole('rowheader', { name: /Koffi Yao/ })).toBeVisible();
 
   await owner.getByRole('link', { name: 'Journal' }).click();
   await expect(owner.getByText('Membre ajouté')).toBeVisible();

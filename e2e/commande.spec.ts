@@ -526,3 +526,17 @@ test('CA-021-01 à 03 — commande express : glisser depuis la barre, quantité 
   expect(posts).toBe(1);
   await phone.context().close();
 });
+
+test('CA-060-03, 07 — l’addition arrive sous les commandes et se règle depuis « Commandes »', async () => {
+  await guest.reload();
+  await guest.getByRole('button', { name: 'Historique des commandes' }).click();
+  await guest.getByRole('button', { name: /^Demander l’addition/ }).press('Enter');
+
+  await owner.getByRole('link', { name: 'Commandes' }).click();
+  const bill = owner.getByRole('region', { name: 'Demandes' }).getByRole('article', { name: /^Table 7, Demande d’addition/ });
+  await owner.getByRole('button', { name: /^\d+ demandes?$/ }).click();
+  await expect(bill).toBeInViewport();
+  await bill.getByRole('button', { name: /^Glisser pour régler/ }).press('Enter');
+  await expect(owner.getByText('Client réglé')).toBeVisible();
+  await expect(bill).toHaveCount(0);
+});

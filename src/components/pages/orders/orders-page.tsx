@@ -2,11 +2,12 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { Check, CheckCheck, ChevronDown, ClipboardList, CookingPot, Info, MoreHorizontal, Search, X, type LucideIcon } from 'lucide-react';
+import { ArrowDown, Check, CheckCheck, ChevronDown, ClipboardList, CookingPot, Info, MoreHorizontal, Search, X, type LucideIcon } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { CategoryImage } from '@/components/pages/menu/category-image';
 import { capabilitiesOf, type Viewer } from '@/components/pages/requests/capabilities';
+import { RequestCard } from '@/components/pages/requests/request-card';
 import { RequestDialogs, type RequestDialog } from '@/components/pages/requests/request-dialogs';
 import { useActiveRequests, useFloor, useRequestAction, useRequestTypes, useUnpaidOrders } from '@/components/pages/requests/use-requests';
 import { Button, EmptyState, ErrorState, Spinner } from '@/components/ui';
@@ -22,7 +23,7 @@ import { formatClock, secondsSince } from '@/utils/time';
 import { URGENCY_LABEL, URGENCY_TILE, urgencyOf } from '@/utils/urgency';
 import { PrecisionBanner, PrecisionFlags, precisionLabel } from '@/components/pages/requests/precisions';
 import {
-  COLUMN_LABELS, COLUMN_TONE, columnOf, columnsFor, dishImages, filterOrders, groupOrders, hasFilters, liveGrid, nextStep, NO_FILTERS, slideTone, startOfToday, STATUS_PILL,
+  COLUMN_LABELS, COLUMN_TONE, columnOf, columnsFor, dishImages, filterOrders, groupOrders, hasFilters, liveGrid, nextStep, NO_FILTERS, serviceDemands, slideTone, startOfToday, STATUS_PILL,
   type DishImage, type OrderFilters, type WhoFilter, type OrderColumn, type OrderStep, type StepTone,
 } from './orders-logic';
 import { RequestMarker, ZoneFlag, zoneLabel } from '@/components/pages/requests/client-tags';
@@ -87,6 +88,8 @@ export function OrdersPage() {
   );
   const status = filters.status !== 'all' && !columns.includes(filters.status) ? 'all' : filters.status;
   const grid = useMemo(() => liveGrid(groups, status), [groups, status]);
+  const demands = useMemo(() => serviceDemands(filterOrders(active.data?.items ?? [], filters, viewer.id)), [active.data, filters, viewer.id]);
+  const demandsSection = useRef<HTMLElement>(null);
   const images = useMemo(() => dishImages(menu.data), [menu.data]);
 
   if (active.isPending || establishment.isPending) return <Spinner />;
@@ -116,7 +119,7 @@ export function OrdersPage() {
       onDialog={setDialog}
     />
   );
-  const liveCount = grid.length;
+  const demandsLabel = `${demands.length} demande${demands.length > 1 ? 's' : ''}`;
 
   return (
     <>
@@ -139,7 +142,7 @@ export function OrdersPage() {
               view === 'served' && 'translate-x-[85px]',
             )}
           />
-          <ViewIcon active={view === 'live'} onClick={() => setView('live')} label="En cours" icon={CookingPot} count={liveCount} />
+          <ViewIcon active={view === 'live'} onClick={() => setView('live')} label="En cours" icon={CookingPot} count={grid.length + demands.length} />
           <span className="relative z-10 w-px self-stretch bg-line" aria-hidden />
           <ViewIcon active={view === 'served'} onClick={() => setView('served')} label="Servies aujourd’hui" icon={CheckCheck} />
         </div>
@@ -154,23 +157,56 @@ export function OrdersPage() {
 
       {view === 'served' ? (
         <ServedToday now={now} images={images} filters={filters} viewerId={viewer.id} onClear={() => setFilters(NO_FILTERS)} />
-      ) : liveCount === 0 && hasFilters(filters) ? (
-        <NoMatch onClear={() => setFilters(NO_FILTERS)} />
-      ) : (
-        grid.length === 0 ? (
+      ) : grid.length === 0 && demands.length === 0 ? (
+        hasFilters(filters) ? (
+          <NoMatch onClear={() => setFilters(NO_FILTERS)} />
+        ) : (
           <div className="mt-5">
             <EmptyState icon={<CookingPot className="size-6" aria-hidden />} title="Aucune commande en cours" description="Les commandes des clients apparaissent ici dès qu’elles sont passées." />
           </div>
-        ) : (
-          // Spec 007, R3 : une seule grille, la couleur dit l'étape. 2 cartes sur téléphone, 3 sur tablette, 4 sur ordinateur.
-          <ul className="mt-5 grid grid-cols-2 items-start gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
-            {grid.map((request, index) => (
-              <li key={request.id} className="stagger min-w-0 animate-item-in" style={{ '--i': Math.min(index, 12) } as CSSProperties}>
-                {card(request)}
-              </li>
-            ))}
-          </ul>
         )
+      ) : (
+        <>
+          {grid.length > 0 && demands.length > 0 && (
+            <button
+              type="button"
+              onClick={() => demandsSection.current?.scrollIntoView({ behavior: 'smooth' })}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-wait px-4 text-[14px] font-semibold text-wait-ink"
+            >
+              {demandsLabel}
+              <ArrowDown className="size-4" aria-hidden />
+            </button>
+          )}
+          {/* Spec 007, R3 : une seule grille, la couleur dit l'étape. 2 cartes sur téléphone, 3 sur tablette, 4 sur ordinateur. */}
+          {grid.length > 0 && (
+            <ul className="mt-5 grid grid-cols-2 items-start gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
+              {grid.map((request, index) => (
+                <li key={request.id} className="stagger min-w-0 animate-item-in" style={{ '--i': Math.min(index, 12) } as CSSProperties}>
+                  {card(request)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {demands.length > 0 && (
+            <section ref={demandsSection} aria-labelledby="demands-title" className="mt-7 scroll-mt-20">
+              <h2 id="demands-title" className="text-[17px] font-semibold text-ink">Demandes</h2>
+              <ul className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {demands.map((request) => (
+                  <li key={request.id} className="min-w-0 animate-item-in">
+                    <RequestCard
+                      request={request}
+                      now={now}
+                      viewer={viewer}
+                      busy={action.isPending && action.variables?.id === request.id}
+                      onAction={(name) => action.mutate({ id: request.id, action: name })}
+                      onDialog={setDialog}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
 
       <RequestDialogs dialog={dialog} onClose={() => setDialog(null)} />

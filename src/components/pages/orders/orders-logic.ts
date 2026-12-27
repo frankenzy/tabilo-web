@@ -59,6 +59,13 @@ export function columnOf(request: Pick<ServiceRequest, 'status'> & Partial<Pick<
   }
 }
 
+/** Spec 060, R1 : eau, addition et demandes de service ; appels et messages ont leur propre affichage (spec 029). */
+export function serviceDemands(requests: ServiceRequest[]): ServiceRequest[] {
+  return requests
+    .filter((request) => request.type.kind === 'service' || request.type.kind === 'bill')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 /** Commandes actives rangées par étape, la plus récente en premier (spec 048, R3) : sert aux compteurs du filtre « État ». */
 export function groupOrders(requests: ServiceRequest[], separateKitchen: boolean): Record<OrderColumn, ServiceRequest[]> {
   const groups: Record<OrderColumn, ServiceRequest[]> = { collect: [], todo: [], preparing: [], ready: [], unpaid: [] };
@@ -168,7 +175,7 @@ export function hasFilters(filters: OrderFilters): boolean {
   return filters.query.trim() !== '' || filters.status !== 'all' || filters.areaId !== 'all' || filters.who !== 'all';
 }
 
-export function filterOrders<T extends Pick<ServiceRequest, 'table' | 'area' | 'items' | 'note' | 'assignee'>>(
+export function filterOrders<T extends Pick<ServiceRequest, 'type' | 'table' | 'area' | 'items' | 'note' | 'assignee'>>(
   requests: T[],
   filters: OrderFilters,
   viewerId: string,
@@ -179,7 +186,8 @@ export function filterOrders<T extends Pick<ServiceRequest, 'table' | 'area' | '
     if (filters.who === 'mine' && request.assignee?.id !== viewerId) return false;
     if (filters.who === 'nobody' && request.assignee) return false;
     if (!needle) return true;
-    const haystack = fold([request.table.label, ...request.items.map((line) => line.name), request.note ?? ''].join(' '));
+    const content = isOrder(request) ? request.items.map((line) => line.name) : [request.type.label];
+    const haystack = fold([request.table.label, ...content, request.note ?? ''].join(' '));
     return haystack.includes(needle);
   });
 }

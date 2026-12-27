@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { visibleNav } from '@/components/layouts/navigation';
 import { capabilitiesOf } from '@/components/pages/requests/capabilities';
-import { columnsFor, dishImages, filterOrders, groupOrders, hasFilters, isUnpaid, liveGrid, nextStep, NO_FILTERS } from '@/components/pages/orders/orders-logic';
+import { columnsFor, dishImages, filterOrders, groupOrders, hasFilters, isUnpaid, liveGrid, nextStep, NO_FILTERS, serviceDemands } from '@/components/pages/orders/orders-logic';
 import { tableLook } from '@/components/pages/tables/tables-logic';
 import type { MenuCategory, ServiceRequest } from '@/contracts';
 import { URGENCY_LABEL, URGENCY_TILE, urgencyOf } from '@/utils/urgency';
@@ -28,6 +28,25 @@ function request(status: ServiceRequest['status'], extra: Partial<ServiceRequest
     ...extra,
   } as ServiceRequest;
 }
+
+describe('Spec 060 — demandes du serveur', () => {
+  const kind = (value: ServiceRequest['type']['kind'], label: string, areaId = 'a') =>
+    request('pending', { type: { id: value, label, icon: 'droplet', kind: value }, items: [], totalMinor: null, area: { id: areaId, name: areaId } });
+
+  it('CA-060-01, CA-060-04 — eau et addition, la plus récente en tête, sans commande, appel ni message', () => {
+    const water = kind('service', 'De l’eau');
+    const bill = kind('bill', 'L’addition');
+    const shown = serviceDemands([bill, request('pending'), kind('call', 'Appel'), kind('message', 'Message'), water]);
+    expect(shown.map((r) => r.id)).toEqual([water.id, bill.id]);
+  });
+
+  it('CA-060-05 — la recherche et la zone s’appliquent aux demandes', () => {
+    const terrace = kind('service', 'De l’eau', 'terrasse');
+    const room = kind('service', 'De l’eau', 'salle');
+    expect(filterOrders([terrace, room], { ...NO_FILTERS, areaId: 'salle' }, 'fatou')).toEqual([room]);
+    expect(filterOrders([terrace, request('pending')], { ...NO_FILTERS, query: 'eau' }, 'fatou')).toEqual([terrace]);
+  });
+});
 
 describe('Spec 007 — écran Commandes', () => {
   it('CA-007-01 — l’entrée « Commandes » apparaît pour le serveur, le gérant et le propriétaire', () => {
