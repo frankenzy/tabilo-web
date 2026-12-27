@@ -88,10 +88,11 @@ interface SeriesChartProps {
   format?: (value: number) => string;
   axisFormat?: (value: number) => string;
   ariaLabel: string;
+  stacked?: boolean;
 }
 
 /** Spec 011 : un même jeu de données, cinq façons de le lire. */
-export function SeriesChart({ kind, rows, series, height = 256, format = String, axisFormat, ariaLabel }: SeriesChartProps) {
+export function SeriesChart({ kind, rows, series, height = 256, format = String, axisFormat, ariaLabel, stacked = true }: SeriesChartProps) {
   const tooltipFormatter = (value: unknown) => format(Number(value));
   const yAxis = (
     <YAxis
@@ -126,11 +127,11 @@ export function SeriesChart({ kind, rows, series, height = 256, format = String,
                     key={s.key}
                     dataKey={s.key}
                     name={s.label}
-                    stackId="stack"
+                    stackId={stacked ? 'stack' : undefined}
                     fill={s.color}
                     stroke="var(--color-surface)"
-                    strokeWidth={1.5}
-                    radius={index === series.length - 1 ? [4, 4, 0, 0] : undefined}
+                    strokeWidth={stacked ? 1.5 : 0}
+                    radius={!stacked || index === series.length - 1 ? [4, 4, 0, 0] : undefined}
                     maxBarSize={36}
                     {...MOTION}
                   />

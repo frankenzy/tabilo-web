@@ -193,6 +193,7 @@ function MonthsChart({ data, className }: { data: FinanceOverview; className?: s
     >
       <SeriesChart
         kind="bar"
+        stacked={false}
         rows={rows}
         series={CHART_SERIES}
         format={money}
