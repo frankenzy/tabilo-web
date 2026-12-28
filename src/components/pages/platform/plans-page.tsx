@@ -10,7 +10,7 @@ import { errorMessage, toHttpError } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { formatMoney } from '@/utils/money';
 import { EMPTY_PLAN_FORM, formOf, planColors, planErrorMessage, previewLines, valuesOf, type PlanForm } from './platform-plans-logic';
-import { dateFr } from './tenants-page';
+import { dateFr } from './platform-dashboard-logic';
 
 export const PLATFORM_PLANS = ['platform', 'plans'] as const;
 
@@ -34,7 +34,7 @@ export function PlansPage() {
   const [decision, setDecision] = useState<Decision | null>(null);
 
   if (query.isPending) return <Spinner />;
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (query.isLoadingError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const labels = Object.fromEntries(query.data.features.map((feature) => [feature.key, feature.label])) as Record<PlanFeature, string>;
 
   const totalMrr = query.data.plans.reduce((sum, plan) => sum + plan.mrrMinor, 0);
@@ -42,25 +42,24 @@ export function PlansPage() {
   const full = query.data.plans.length >= MAX_PLANS;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <PageHeader
-        className="mb-0"
+        compact
+        className="mb-0 max-sm:mb-0"
         title="Forfaits"
         description="Prix, limites et modules de chaque formule. Un changement s’applique à tous les comptes de la formule."
         actions={
-          <div className="flex flex-wrap items-end gap-x-8 gap-y-4 max-sm:w-full max-sm:flex-col-reverse max-sm:items-stretch">
-            <Button onClick={() => setEditing({ plan: null })} disabled={full} title={full ? `${MAX_PLANS} forfaits au plus` : undefined}>
-              <Plus className="size-4" aria-hidden />
-              Nouveau forfait
-            </Button>
-            <p className="sm:text-right">
-              <span className="tabular block text-[28px] leading-none font-semibold tracking-[-0.03em] text-ink">{money(totalMrr)}</span>
-              <span className="text-[13px] text-ink-3">de revenu mensuel récurrent</span>
-            </p>
-          </div>
+          <Button onClick={() => setEditing({ plan: null })} disabled={full} title={full ? `${MAX_PLANS} forfaits au plus` : undefined}>
+            <Plus className="size-4" aria-hidden />
+            Nouveau forfait
+          </Button>
         }
       />
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <p className="flex flex-wrap items-baseline gap-x-2">
+        <span className="tabular text-2xl font-semibold text-ink">{money(totalMrr)}</span>
+        <span className="text-sm text-ink-2">de revenu mensuel récurrent</span>
+      </p>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {query.data.plans.map((plan) => (
           <PlanCard
             key={plan.key}
@@ -95,27 +94,27 @@ function PlanCard({ plan, catalog, color, share, onEdit, onDecide }: PlanCardPro
       ? `Créé le ${dateFr(plan.createdAt)}${plan.createdBy ? ` par ${plan.createdBy}` : ''}`
       : 'Valeurs d’origine';
   return (
-    <section className="relative flex flex-col overflow-hidden rounded-[24px] bg-surface p-6 shadow-[0_1px_2px_rgb(27_25_23/0.04)] ring-1 ring-line">
+    <section className="relative flex flex-col overflow-hidden rounded-(--radius-card) bg-surface p-6 ring-1 ring-line">
       <span aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: color }} />
       <header className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em] text-ink">
+        <h2 className="flex items-center gap-2 text-base font-semibold tracking-[-0.01em] text-ink">
           <span aria-hidden className="size-2.5 rounded-[3px]" style={{ background: color }} />
           {plan.name}
           {plan.isTrial && (
-            <span className="rounded-full bg-progress-soft px-2 py-0.5 text-[11px] font-semibold tracking-normal text-progress">Formule d’essai</span>
+            <span className="rounded-full bg-progress-soft px-2 py-0.5 text-xs font-semibold tracking-normal text-progress">Formule d’essai</span>
           )}
         </h2>
-        <span className="tabular rounded-full bg-sunken px-2.5 py-0.5 text-[12px] font-medium text-ink-2">
+        <span className="tabular rounded-full bg-sunken px-2.5 py-0.5 text-xs font-medium text-ink-2">
           {plan.accounts} compte{plan.accounts > 1 ? 's' : ''}
         </span>
       </header>
       <p className="mt-5">
-        <span className="tabular text-[34px] leading-none font-semibold tracking-[-0.035em] text-ink">{money(plan.monthlyPriceMinor)}</span>
-        <span className="text-[14px] text-ink-3"> / mois</span>
+        <span className="tabular text-4xl leading-none font-semibold tracking-[-0.035em] text-ink">{money(plan.monthlyPriceMinor)}</span>
+        <span className="text-sm text-ink-3"> / mois</span>
       </p>
 
       <div className="mt-5">
-        <div className="flex justify-between text-[13px]">
+        <div className="flex justify-between text-sm">
           <span className="text-ink-2">Revenu mensuel récurrent</span>
           <span className="tabular font-medium text-ink">{money(plan.mrrMinor)}</span>
         </div>
@@ -129,9 +128,9 @@ function PlanCard({ plan, catalog, color, share, onEdit, onDecide }: PlanCardPro
         <Limit label="Tables" value={plan.limits.tablesPerEstablishment} />
         <Limit label="Équipe" value={plan.limits.staffPerEstablishment} />
       </dl>
-      <p className="mt-1.5 text-[12px] text-ink-3">Établissements, puis tables et équipe par établissement</p>
+      <p className="mt-1.5 text-xs text-ink-3">Établissements, puis tables et équipe par établissement</p>
 
-      <ul className="mt-6 mb-6 flex flex-col gap-2.5 text-[14px]">
+      <ul className="mt-6 mb-6 flex flex-col gap-2.5 text-sm">
         {catalog.features.map((feature) => {
           const included = plan.features.includes(feature.key);
           return (
@@ -152,7 +151,7 @@ function PlanCard({ plan, catalog, color, share, onEdit, onDecide }: PlanCardPro
       </ul>
 
       <footer className="mt-auto flex items-center gap-1 border-t border-line pt-4">
-        <p className="mr-auto text-[12px] text-ink-3">{history}</p>
+        <p className="mr-auto text-xs text-ink-3">{history}</p>
         {!plan.isTrial && (
           <IconAction label={`Faire de ${plan.name} la formule d’essai`} onClick={() => onDecide('trial')}>
             <FlaskConical className="size-4" aria-hidden />
@@ -175,8 +174,8 @@ function PlanCard({ plan, catalog, color, share, onEdit, onDecide }: PlanCardPro
 function Limit({ label, value }: { label: string; value: number | null }) {
   return (
     <div className="rounded-xl bg-paper px-3 py-2.5">
-      <dt className="text-[12px] text-ink-3">{label}</dt>
-      <dd className="tabular mt-0.5 text-[16px] font-semibold text-ink">{value === null ? '∞' : value}</dd>
+      <dt className="text-xs text-ink-3">{label}</dt>
+      <dd className="tabular mt-0.5 text-base font-semibold text-ink">{value === null ? '∞' : value}</dd>
     </div>
   );
 }
@@ -242,7 +241,7 @@ function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan
           <>
             <ul className="flex flex-col gap-2">
               {previewLines(preview, name, labels).map((line) => (
-                <li key={line.text} className={`flex gap-2 rounded-lg px-3 py-2 text-[14px] ${line.warning ? 'bg-wait text-wait-ink' : 'bg-sunken text-ink'}`}>
+                <li key={line.text} className={`flex gap-2 rounded-lg px-3 py-2 text-sm ${line.warning ? 'bg-wait text-wait-ink' : 'bg-sunken text-ink'}`}>
                   {line.warning && <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />}
                   {line.text}
                 </li>
@@ -255,13 +254,13 @@ function EditPlanDialog({ plan, catalog, labels, onClose }: { plan: PlatformPlan
             <Input label="Nom" name="name" value={form.name} onChange={(event) => set({ name: event.target.value })} maxLength={30} placeholder={plan ? undefined : 'Starter'} autoFocus={!plan} />
             <Input label="Prix mensuel (F CFA)" name="price" inputMode="numeric" value={form.price} onChange={(event) => set({ price: event.target.value })} placeholder={plan ? undefined : '10 000'} />
             <fieldset className="grid grid-cols-3 gap-3">
-              <legend className="mb-1.5 text-[13px] text-ink-2">Limites, vide pour illimité</legend>
+              <legend className="mb-1.5 text-sm text-ink-2">Limites, vide pour illimité</legend>
               <Input label="Établissements" name="establishments" inputMode="numeric" placeholder="Illimité" value={form.establishments} onChange={(event) => set({ establishments: event.target.value })} />
               <Input label="Tables" name="tables" inputMode="numeric" placeholder="Illimité" value={form.tables} onChange={(event) => set({ tables: event.target.value })} />
               <Input label="Équipe" name="staff" inputMode="numeric" placeholder="Illimité" value={form.staff} onChange={(event) => set({ staff: event.target.value })} />
             </fieldset>
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 text-[13px] text-ink-2">Modules compris</legend>
+              <legend className="mb-1.5 text-sm text-ink-2">Modules compris</legend>
               {catalog.features.map((feature) => (
                 <Checkbox key={feature.key} label={feature.label} checked={form.features.includes(feature.key)} onChange={() => toggle(feature.key)} />
               ))}
@@ -350,7 +349,7 @@ function IconAction({ label, onClick, danger, children }: { label: string; onCli
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={`grid size-8 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunken ${danger ? 'hover:text-late' : 'hover:text-ink'}`}
+      className={`grid size-11 pointer-fine:size-8 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sunken ${danger ? 'hover:text-late' : 'hover:text-ink'}`}
     >
       {children}
     </button>
