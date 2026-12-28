@@ -2,8 +2,8 @@
 
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, FileText, Lock } from 'lucide-react';
-import Link from 'next/link';
 import { useState } from 'react';
+import { ButtonLink } from '@/components/ui/button-link';
 import { Button, Card } from '@/components/ui';
 import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { useCurrency } from '@/hooks/use-currency';
@@ -53,12 +53,12 @@ export function ExportPanel() {
     <Card className="mt-6 p-5">
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <h2 className="text-[15px] font-semibold text-ink">Exporter les ventes</h2>
-          <p className="text-[13px] text-ink-2">Pour le comptable (CSV) ou pour garder une trace (récapitulatif imprimable).</p>
+          <h2 className="text-base font-semibold text-ink">Exporter les ventes</h2>
+          <p className="text-sm text-ink-2">Pour le comptable (CSV) ou pour garder une trace (récapitulatif imprimable).</p>
         </div>
-        <label className="ml-auto flex flex-col gap-1 text-[12px] text-ink-2">
+        <label className="flex w-full flex-col gap-1 sm:ml-auto sm:w-auto text-xs text-ink-2">
           Période
-          <select value={preset} onChange={(event) => setPreset(event.target.value as ExportPreset)} className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-[14px] text-ink">
+          <select value={preset} onChange={(event) => setPreset(event.target.value as ExportPreset)} className="h-11 rounded-lg border border-line-strong bg-surface px-2 text-sm text-ink">
             {EXPORT_PRESETS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -68,13 +68,13 @@ export function ExportPanel() {
         </label>
         {preset === 'custom' && (
           <>
-            <label className="flex flex-col gap-1 text-[12px] text-ink-2">
+            <label className="flex flex-col gap-1 text-xs text-ink-2">
               Du
-              <input type="date" value={custom.from} onChange={(event) => setCustom({ ...custom, from: event.target.value })} className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-[14px]" />
+              <input type="date" value={custom.from} onChange={(event) => setCustom({ ...custom, from: event.target.value })} className="h-11 rounded-lg border border-line-strong bg-surface px-2 text-sm" />
             </label>
-            <label className="flex flex-col gap-1 text-[12px] text-ink-2">
+            <label className="flex flex-col gap-1 text-xs text-ink-2">
               Au
-              <input type="date" value={custom.to} onChange={(event) => setCustom({ ...custom, to: event.target.value })} className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-[14px]" />
+              <input type="date" value={custom.to} onChange={(event) => setCustom({ ...custom, to: event.target.value })} className="h-11 rounded-lg border border-line-strong bg-surface px-2 text-sm" />
             </label>
           </>
         )}
@@ -85,26 +85,22 @@ export function ExportPanel() {
             <Download className="size-4" aria-hidden />
             Télécharger (CSV)
           </Button>
-          <Link
-            href={ready ? `/app/statistiques/recapitulatif?du=${range.from}&au=${range.to}` : '#'}
-            aria-disabled={!ready}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3.5 text-[14px] font-medium text-ink ring-1 ring-line hover:bg-sunken"
-          >
+          <ButtonLink variant="secondary" href={ready ? `/app/statistiques/recapitulatif?du=${range.from}&au=${range.to}` : '#'} aria-disabled={!ready}>
             <FileText className="size-4" aria-hidden />
             Récapitulatif (PDF)
-          </Link>
+          </ButtonLink>
         </div>
       ) : (
-        <p className="mt-4 inline-flex items-center gap-1.5 text-[13px] text-ink-3">
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm text-ink-3">
           <Lock className="size-3.5" aria-hidden />
           L’export des ventes est compris dans la formule {exportsPlan}.
         </p>
       )}
       {optionsAllowed && options.data && options.data.length > 0 && (
         <div className="mt-6">
-          <h3 className="text-[14px] font-semibold text-ink">Ventes par option</h3>
-          <table className="mt-2 w-full text-left text-[14px]">
-            <thead className="text-[12px] text-ink-3">
+          <h3 className="text-sm font-semibold text-ink">Ventes par option</h3>
+          <table className="mt-2 w-full text-left text-sm">
+            <thead className="text-xs text-ink-3">
               <tr>
                 <th className="py-1.5 font-medium">Plat</th>
                 <th className="py-1.5 font-medium">Option</th>
@@ -117,7 +113,7 @@ export function ExportPanel() {
                 <tr key={`${row.menuItemId}-${row.group}-${row.option}`} className="border-t border-line">
                   <td className="py-1.5 text-ink-2">{row.item}</td>
                   <td className="py-1.5 text-ink">
-                    {row.option} <span className="text-[12px] text-ink-3">· {row.group}</span>
+                    {row.option} <span className="text-xs text-ink-3">· {row.group}</span>
                   </td>
                   <td className="tabular py-1.5 text-right font-semibold">×{row.quantity}</td>
                   <td className="tabular py-1.5 text-right">{formatMoney(row.amountMinor, currency)}</td>
