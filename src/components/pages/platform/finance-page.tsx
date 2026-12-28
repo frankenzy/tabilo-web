@@ -14,7 +14,7 @@ import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { ExpensesTab, IncomeTab } from './finance-entries';
 import {
-  CATEGORY_LABELS, chartMonthLabel, currentMonth, dayLabel, FINANCE_KEY, isCurrentOrFuture, money, parsePeriod, periodKey, periodLabel, shiftPeriod, signedMoney, togglePeriodKind,
+  CATEGORY_LABELS, chartMonthLabel, collectedDetail, currentMonth, dayLabel, FINANCE_KEY, isCurrentOrFuture, money, parsePeriod, periodKey, periodLabel, shiftPeriod, signedMoney, togglePeriodKind,
   type Period,
 } from './finance-logic';
 import { SectionTabs, Stepper } from './platform-ui';
@@ -134,7 +134,7 @@ function ResultHero({ data, period }: { data: FinanceOverview; period: Period })
           <dt className="text-xs font-medium text-white/55">Encaissé</dt>
           <dd className="tabular mt-1 text-2xl leading-tight font-semibold tracking-[-0.02em]">{money(data.collected.totalMinor)}</dd>
           <dd className="mt-0.5 truncate text-xs text-white/45">
-            {data.collected.otherMinor > 0 ? `dont ${money(data.collected.otherMinor)} hors abonnements` : 'abonnements'}
+            {collectedDetail(data.collected)}
           </dd>
         </div>
         <div className="border-white/10 px-6 max-sm:border-t sm:border-l py-5 lg:px-8">

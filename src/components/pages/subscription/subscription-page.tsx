@@ -3,11 +3,12 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Check, Download, Lock, MessageCircle, Receipt as ReceiptIcon } from 'lucide-react';
 import Link from 'next/link';
-import { Badge, Button, Card, ErrorState, PageHeader, Spinner } from '@/components/ui';
+import { Badge, Button, buttonClass, Card, ErrorState, PageHeader, Spinner } from '@/components/ui';
 import type { SubscriptionOverview } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
-import { privacyApi, subscriptionApi } from '@/services/api';
+import { EventOfferCard } from '@/components/pages/event-pass/event-offer-card';
+import { eventPassApi, privacyApi, subscriptionApi } from '@/services/api';
 import { toast } from '@/stores/toast.store';
 import { errorMessage, toHttpError } from '@/services/http';
 import { formatMoney } from '@/utils/money';
@@ -41,7 +42,8 @@ export function SubscriptionPage() {
       <div className="grid max-w-5xl gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-5">
           <ReferralBenefitCard data={data} />
-          <CurrentPlan data={data} />
+          {!data.eventMode && <CurrentPlan data={data} />}
+          <EventOffers />
           <Catalog data={data} />
         </div>
         <div className="flex flex-col gap-5">
@@ -139,7 +141,8 @@ function Catalog({ data }: { data: SubscriptionOverview }) {
     <Card className="p-5">
       <h2 className="text-[15px] font-semibold text-ink">Les formules</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        {data.catalog.map((plan) => {
+        {data.catalog.map((definition) => {
+          const plan = { ...definition, current: definition.current && !data.eventMode };
           const saving = firstPaymentSaving(data, plan.monthlyPriceMinor, 1);
           return (
             <div key={plan.key} className={cn('rounded-xl p-4 ring-1', plan.current ? 'bg-ink text-white ring-ink' : 'bg-surface ring-line')}>
@@ -162,6 +165,25 @@ function Catalog({ data }: { data: SubscriptionOverview }) {
           );
         })}
       </div>
+    </Card>
+  );
+}
+
+/** Spec 069. */
+function EventOffers() {
+  const establishmentId = useEstablishmentId();
+  const { data } = useQuery({ queryKey: estKey(establishmentId, 'event-pass'), queryFn: () => eventPassApi.overview(establishmentId) });
+  if (!data || data.refusal?.code === 'MONTHLY_PLAN_ACTIVE') return null;
+  return (
+    <Card title="Pour un seul événement" aside="Paiement unique, sans abonnement">
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {data.offers.map((offer) => (
+          <EventOfferCard key={offer.key} offer={offer} />
+        ))}
+      </ul>
+      <Link href="/app/evenement" className={buttonClass('secondary', 'md', 'mt-4 self-start')}>
+        Voir la page « Événement »
+      </Link>
     </Card>
   );
 }
@@ -219,7 +241,7 @@ function Payments({ data }: { data: SubscriptionOverview }) {
                     N° {payment.number} · {formatMoney(payment.amountMinor, 'XOF')}
                   </span>
                   <span className="block text-[12px] text-ink-3">
-                    {METHOD_LABELS[payment.method]} · {payment.months} mois · {dateFr(payment.createdAt)}
+                    {METHOD_LABELS[payment.method]} · {payment.isEventPass ? payment.planName : `${payment.months} mois`} · {dateFr(payment.createdAt)}
                   </span>
                   {payment.discountMinor > 0 && !payment.cancelledAt && <span className="block text-[12px] text-done">{formatMoney(payment.discountMinor, 'XOF')} de réduction</span>}
                 </span>

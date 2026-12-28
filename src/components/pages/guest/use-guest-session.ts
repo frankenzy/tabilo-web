@@ -20,7 +20,7 @@ export type GuestSessionState =
   | { phase: 'settled'; marker: number; token: string | null; context: GuestContext | null }
   /** Spec 047, R5 : le client a libéré la table — « À bientôt ». */
   | { phase: 'left' }
-  | { phase: 'error'; kind: 'invalid' | 'busy' | 'network' | 'suspended'; message: string };
+  | { phase: 'error'; kind: 'invalid' | 'busy' | 'network' | 'suspended' | 'event_closed'; message: string };
 
 export function useGuestSession(code: string) {
   const [state, setState] = useState<GuestSessionState>({ phase: 'loading' });
@@ -53,7 +53,7 @@ export function useGuestSession(code: string) {
       const http = toHttpError(error);
       // Spec 035, R6 : compte suspendu, écran d'indisponibilité.
       const kind =
-        http.code === 'ACCOUNT_SUSPENDED' ? 'suspended' : http.status === 404 || http.status === 400 ? 'invalid' : http.status === 429 ? 'busy' : 'network';
+        http.code === 'ACCOUNT_SUSPENDED' ? 'suspended' : http.code === 'EVENT_CLOSED' ? 'event_closed' : http.status === 404 || http.status === 400 ? 'invalid' : http.status === 429 ? 'busy' : 'network';
       const message =
         kind === 'invalid'
           ? 'Ce QR code n’est plus valide. Demandez de l’aide au personnel.'

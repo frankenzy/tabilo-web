@@ -16,8 +16,8 @@ const dateFr = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric
 export function ReceiptView({ receipt }: { receipt: Receipt }) {
   const rows: [string, string][] = [
     ['Compte', receipt.tenantName],
-    ['Formule', receipt.planName],
-    ['Période', `du ${dateFr(receipt.periodStart)} au ${dateFr(receipt.periodEnd)} (${receipt.months} mois)`],
+    [receipt.isEventPass ? 'Achat' : 'Formule', receipt.planName],
+    ['Période', `du ${dateFr(receipt.periodStart)} au ${dateFr(receipt.periodEnd)}${receipt.isEventPass ? '' : ` (${receipt.months} mois)`}`],
     ['Moyen de paiement', METHOD_LABELS[receipt.method]],
     ...(receipt.reference ? ([['Référence', receipt.reference]] as [string, string][]) : []),
     ['Date', dateFr(receipt.createdAt)],

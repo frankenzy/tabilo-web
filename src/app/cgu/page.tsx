@@ -27,7 +27,7 @@ export default function Page() {
       </ul>
       <h2>3. Formules, essai et paiement</h2>
       <ul>
-        <li>Le service est proposé selon les formules Essentiel, Pro et Premium, dont le contenu et le prix sont affichés dans la page « Abonnement ».</li>
+        <li>Le service est proposé par abonnement mensuel ou par pass d’événement. Les formules, leur contenu et leur prix sont affichés dans la page « Abonnement ».</li>
         <li>Un essai gratuit de 3 jours est ouvert à l’inscription.</li>
         <li>
           L’abonnement se paie d’avance, pour 1, 3, 6 ou 12 mois, auprès de l’éditeur (espèces, Mobile Money ou virement) ; un reçu est remis pour chaque
@@ -36,6 +36,14 @@ export default function Page() {
         <li>
           Sans paiement à l’échéance, le service continue pendant un délai de grâce de 7 jours, puis il est suspendu. Aucune donnée n’est effacée du fait de la
           suspension ; le service reprend dès le paiement.
+        </li>
+        <li>
+          Le pass d’événement se paie en une fois, sans abonnement ni renouvellement. Il ouvre les commandes d’un établissement à l’heure fixée par l’éditeur
+          après le paiement, pour la durée affichée à l’achat. La demande d’un pass met fin à l’essai gratuit.
+        </li>
+        <li>
+          À la fin du pass, les commandes s’arrêtent et l’établissement est mis en pause. Aucune donnée n’est effacée de ce fait ; un nouveau pass ou un
+          abonnement rouvre le service, avec les mêmes QR codes.
         </li>
       </ul>
       <h2>4. Disponibilité</h2>

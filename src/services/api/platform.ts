@@ -1,7 +1,7 @@
 import type {
   FinanceCategory, FinanceEntries, FinanceEntry, FinanceEntryKind, FinanceOverview, FinancePayment, FinanceReceivables, FinanceRecurring, FinanceTransfer,
   FinanceTreasury, PaymentMethod, PlanKey, PlanPreview, PlanValues, PlatformDashboard, PlatformPlans, PlatformTenantDetail, PlatformTenantRow, Receipt, Influencer, PayoutList,
-  ReferralRow, ReferralSettings,
+  PlatformEventPasses, ReferralRow, ReferralSettings,
 } from '@/contracts';
 import { httpPlatform } from '@/services/http';
 
@@ -40,6 +40,19 @@ export const platformApi = {
   close: (id: string, body: { confirmName: string; reason: string; days: number }) => data(httpPlatform.post<PlatformTenantDetail>(`/platform/tenants/${id}/close`, body)),
   restore: (id: string, reason: string) => data(httpPlatform.post<PlatformTenantDetail>(`/platform/tenants/${id}/restore`, { reason })),
   cancelPayment: (paymentId: string, reason: string) => data(httpPlatform.post<Receipt>(`/platform/payments/${paymentId}/cancel`, { reason })),
+};
+
+const EVENT_PASSES = '/platform/event-passes';
+
+/** Spec 069 : pass d'événement. */
+export const eventPassesApi = {
+  list: () => data(httpPlatform.get<PlatformEventPasses>(EVENT_PASSES)),
+  confirm: (id: string, body: { startsAt: string; method: PaymentMethod; reference?: string }) => data(httpPlatform.post<PlatformEventPasses>(`${EVENT_PASSES}/${id}/confirm`, body)),
+  reschedule: (id: string, body: { startsAt: string; reason: string }) => data(httpPlatform.post<PlatformEventPasses>(`${EVENT_PASSES}/${id}/reschedule`, body)),
+  cancel: (id: string, reason: string) => data(httpPlatform.post<PlatformEventPasses>(`${EVENT_PASSES}/${id}/cancel`, { reason })),
+  updateOffer: (key: string, body: { name: string; priceMinor: number; maxTables: number; maxStaff: number; durationHours: number; reason: string; version: number }) =>
+    data(httpPlatform.put<PlatformEventPasses>(`${EVENT_PASSES}/offers/${key}`, body)),
+  updateSettings: (body: { maxPasses: number; windowDays: number; reason: string }) => data(httpPlatform.put<PlatformEventPasses>(`${EVENT_PASSES}/settings`, body)),
 };
 
 export interface FinanceEntryInput {

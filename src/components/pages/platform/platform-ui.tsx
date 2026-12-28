@@ -14,11 +14,12 @@ export const STATE_DOT: Record<AccountState, string> = {
   suspended: 'bg-late ring-late-soft',
 };
 
-export function AccountStatus({ state, className }: { state: AccountState; className?: string }) {
+/** Spec 069 : un compte en mode événement a l'état technique `suspended`, sans être suspendu. */
+export function AccountStatus({ state, eventMode = false, className }: { state: AccountState; eventMode?: boolean; className?: string }) {
   return (
     <span className={cn('inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap text-ink-2', className)}>
-      <span className={cn('size-2 rounded-full ring-4', STATE_DOT[state])} aria-hidden />
-      {STATE_LABELS[state]}
+      <span className={cn('size-2 rounded-full ring-4', eventMode ? STATE_DOT.trial : STATE_DOT[state])} aria-hidden />
+      {eventMode ? 'Événement' : STATE_LABELS[state]}
     </span>
   );
 }

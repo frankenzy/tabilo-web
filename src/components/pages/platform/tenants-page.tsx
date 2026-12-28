@@ -127,16 +127,22 @@ function TenantTable({ tenants, hrefOf }: { tenants: PlatformTenantRow[]; hrefOf
                     <Link href={href} onClick={(event) => event.stopPropagation()} className="block truncate font-medium text-ink outline-none focus-visible:underline">
                       {row.name}
                     </Link>
-                    <p className="text-sm text-ink-3">{row.planName}</p>
+                    <p className="text-sm text-ink-3">{row.eventMode ? 'Pass Événement' : row.planName}</p>
                   </div>
                 </div>
               </td>
               <td className="px-4 py-3.5">
-                <AccountStatus state={row.accountState} />
+                <AccountStatus state={row.accountState} eventMode={row.eventMode && !row.manuallySuspended} />
               </td>
               <td className="px-4 py-3.5">
-                <p className="tabular text-ink">{dateFr(row.paidUntil)}</p>
-                <p className={cn('text-sm', dueTone(due))}>{relativeDay(due)}</p>
+                {row.eventMode ? (
+                  <span className="text-ink-3">Sans échéance</span>
+                ) : (
+                  <>
+                    <p className="tabular text-ink">{dateFr(row.paidUntil)}</p>
+                    <p className={cn('text-sm', dueTone(due))}>{relativeDay(due)}</p>
+                  </>
+                )}
               </td>
               <td className="tabular px-4 py-3.5 text-right text-ink">{row.establishments}</td>
               <td className="tabular px-4 py-3.5 text-right text-ink">{row.tables}</td>
@@ -168,11 +174,11 @@ function TenantLine({ row, href }: { row: PlatformTenantRow; href: string }) {
         <Avatar tinted name={row.name} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium text-ink">{row.name}</span>
-          <span className="block text-sm text-ink-2">{row.planName}</span>
+          <span className="block text-sm text-ink-2">{row.eventMode ? 'Pass Événement' : row.planName}</span>
         </span>
         <span className="flex shrink-0 flex-col items-end">
-          <AccountStatus state={row.accountState} />
-          <span className={cn('text-sm', dueTone(due))}>{relativeDay(due)}</span>
+          <AccountStatus state={row.accountState} eventMode={row.eventMode && !row.manuallySuspended} />
+          {!row.eventMode && <span className={cn('text-sm', dueTone(due))}>{relativeDay(due)}</span>}
         </span>
       </Link>
     </li>

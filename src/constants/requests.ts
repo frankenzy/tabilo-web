@@ -101,6 +101,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   'escalation_rule.updated': "Règle d'escalade modifiée",
   'escalation_rule.archived': "Règle d'escalade archivée",
   'auth.password_reset': 'Mot de passe réinitialisé',
+  'event_pass.requested': 'Pass d’événement demandé',
+  'event_pass.selection_changed': 'Tables et équipe de l’événement choisies',
   'legal.terms_accepted': 'Conditions d’utilisation acceptées',
   'subscription.state_changed': 'État de l’abonnement modifié',
   'privacy.exported': 'Données exportées',

@@ -1,4 +1,4 @@
-import type { FinanceCategory, FinanceEntryKind, PaymentMethod } from '@/contracts';
+import type { FinanceCategory, FinanceEntryKind, FinanceOverview, PaymentMethod } from '@/contracts';
 import { formatMoney } from '@/utils/money';
 
 export const FINANCE_KEY = ['platform', 'finance'] as const;
@@ -35,6 +35,14 @@ export const ACCOUNT_LABELS: Record<PaymentMethod, string> = {
 };
 
 export const money = (minor: number) => formatMoney(minor, 'XOF');
+
+export function collectedDetail({ eventsMinor, otherMinor }: FinanceOverview['collected']): string {
+  const parts = [
+    ...(eventsMinor > 0 ? [`${money(eventsMinor)} de pass Événement`] : []),
+    ...(otherMinor > 0 ? [`${money(otherMinor)} hors abonnements`] : []),
+  ];
+  return parts.length > 0 ? `dont ${parts.join(' et ')}` : 'abonnements';
+}
 
 /** R11 : « +235 000 F CFA » ou « −40 000 F CFA » ; le signe se lit même sans la couleur. */
 export function signedMoney(minor: number): string {

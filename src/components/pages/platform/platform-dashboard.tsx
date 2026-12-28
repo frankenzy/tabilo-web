@@ -191,14 +191,24 @@ const TODO_SHOWN = 8;
 /** Spec 050, P2 ; spec 065, R5 : qui relancer, combien, et par où. */
 function Todo({ data }: { data: PlatformDashboard }) {
   const [all, setAll] = useState(false);
-  const { todo, payoutsToApprove } = data;
-  const total = todo.length + (payoutsToApprove ? 1 : 0);
+  const { todo, payoutsToApprove, eventPassesToConfirm } = data;
+  const total = todo.length + (payoutsToApprove ? 1 : 0) + (eventPassesToConfirm > 0 ? 1 : 0);
   return (
     <Card title="À traiter" aside={total > 0 && <span className="tabular">{total}</span>}>
       {total === 0 ? (
         <EmptyState title="Rien à traiter" description="Aucun retard, aucune échéance proche, aucun compte inactif." />
       ) : (
         <ul className="-my-3 divide-y divide-line">
+          {eventPassesToConfirm > 0 && (
+            <li>
+              <Link href="/plateforme/evenements" className="flex min-h-11 items-center justify-between gap-3 py-3 text-sm">
+                <span className="font-medium text-ink">
+                  {eventPassesToConfirm} pass d’événement à confirmer
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-ink-3" aria-hidden />
+              </Link>
+            </li>
+          )}
           {payoutsToApprove && (
             <li>
               <Link href={`/plateforme/parrainage?onglet=versements&mois=${payoutsToApprove.month}`} className="flex min-h-11 items-center justify-between gap-3 py-3 text-sm">

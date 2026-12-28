@@ -71,15 +71,16 @@ export function GuestPage({ code }: { code: string }) {
     );
   }
   if (state.phase === 'left') return <LeftScreen onBack={retry} />;
-  // Spec 035, R6 : compte suspendu — une horloge, compris sans lire ; on peut réessayer plus tard.
-  if (state.phase === 'error' && state.kind === 'suspended') {
+  // Spec 035, R6 et spec 069 : une horloge, compris sans lire ; on peut réessayer plus tard.
+  if (state.phase === 'error' && (state.kind === 'suspended' || state.kind === 'event_closed')) {
+    const eventClosed = state.kind === 'event_closed';
     return (
       <Screen>
         <span className="grid size-24 place-items-center rounded-full bg-sunken text-ink-3" aria-hidden>
           <Clock3 className="size-12" />
         </span>
-        <h1 className="text-lg font-semibold text-ink">Service momentanément indisponible</h1>
-        <p className="max-w-xs text-sm text-ink-2">Adressez-vous au personnel.</p>
+        <h1 className="text-lg font-semibold text-ink">{eventClosed ? 'Ce service n’est pas ouvert pour le moment.' : 'Service momentanément indisponible'}</h1>
+        {!eventClosed && <p className="max-w-xs text-sm text-ink-2">Adressez-vous au personnel.</p>}
         <Button onClick={retry} size="lg" variant="secondary" className="mt-2 h-12 text-base">
           <RotateCw className="size-5" aria-hidden />
           Réessayer

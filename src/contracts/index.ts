@@ -56,6 +56,8 @@ export interface AccountInfo {
   plan: PlanKey;
   planName: string;
   state: AccountState;
+  /** Spec 069 : le compte vit de pass d'événement ; `state` vaut alors `suspended`. */
+  eventMode?: boolean;
   paidUntil: string;
   graceUntil: string;
   features: PlanFeature[];
@@ -80,6 +82,8 @@ export interface Receipt {
   months: number;
   plan: PlanKey;
   planName: string;
+  /** Spec 069 : reçu d'un pass, sans durée en mois. */
+  isEventPass: boolean;
   periodStart: string;
   periodEnd: string;
   createdAt: string;
@@ -104,6 +108,7 @@ export interface SubscriptionOverview {
   plan: PlanKey;
   planName: string;
   state: AccountState;
+  eventMode: boolean;
   paidUntil: string;
   graceUntil: string;
   contact: string;
@@ -114,6 +119,68 @@ export interface SubscriptionOverview {
   payments: Receipt[];
 }
 
+/** Spec 069. */
+export type EventPassStatus = 'pending_payment' | 'scheduled' | 'active' | 'expired' | 'cancelled';
+export type EventPhase = 'preparing' | 'open' | 'closing' | 'paused';
+
+export interface EventOffer {
+  key: string;
+  name: string;
+  priceMinor: number;
+  maxTables: number;
+  maxStaff: number;
+  durationHours: number;
+}
+
+export interface EventPass extends Omit<EventOffer, 'key'> {
+  id: string;
+  offerKey: string;
+  status: EventPassStatus;
+  desiredStartAt: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  cancelReason: string | null;
+  createdAt: string;
+}
+
+export interface EventPassState {
+  /** `null` hors du mode événement. */
+  phase: EventPhase | null;
+  pass: EventPass | null;
+}
+
+export interface EventSelection {
+  maxTables: number;
+  maxStaff: number;
+  tables: { id: string; label: string; area: string; kept: boolean }[];
+  staff: { id: string; name: string; role: string; isOwner: boolean; kept: boolean }[];
+}
+
+export interface EventPassOverview {
+  phase: EventPhase | null;
+  contact: string;
+  refusal: { code: string; message: string } | null;
+  offers: EventOffer[];
+  passes: EventPass[];
+  selection: EventSelection | null;
+}
+
+export type PlatformEventOffer = EventOffer & { version: number };
+
+export interface PlatformEventPass extends EventPass {
+  tenantId: string;
+  tenantName: string;
+  establishmentName: string | null;
+  phone: string | null;
+  receiptNumber: string | null;
+}
+
+export interface PlatformEventPasses {
+  offers: PlatformEventOffer[];
+  settings: { maxPasses: number; windowDays: number };
+  passes: PlatformEventPass[];
+}
+
 export interface PlatformTenantRow {
   id: string;
   name: string;
@@ -122,6 +189,7 @@ export interface PlatformTenantRow {
   accountState: AccountState;
   paidUntil: string;
   manuallySuspended: boolean;
+  eventMode: boolean;
   createdAt: string;
   establishments: number;
   tables: number;
@@ -176,6 +244,7 @@ export interface PlatformDashboard {
     conversion: { ended: number; converted: number };
   };
   todo: PlatformTodoItem[];
+  eventPassesToConfirm: number;
   payoutsToApprove: { count: number; netMinor: number; month: string } | null;
   usage: {
     ordersByDay: { day: string; count: number }[];
@@ -1075,7 +1144,7 @@ export type FinanceCategory =
 
 export interface FinanceOverview {
   period: string;
-  collected: { subscriptionsMinor: number; otherMinor: number; totalMinor: number };
+  collected: { subscriptionsMinor: number; eventsMinor: number; otherMinor: number; totalMinor: number };
   spentMinor: number;
   resultMinor: number;
   months: { month: string; collectedMinor: number; spentMinor: number; resultMinor: number }[];
@@ -1130,6 +1199,7 @@ export interface FinancePayment {
   account: PaymentMethod;
   plan: PlanKey;
   months: number;
+  eventPassName: string | null;
   createdAt: string;
   cancelledAt: string | null;
   cancelReason: string | null;

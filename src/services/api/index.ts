@@ -1,6 +1,6 @@
 import type {
   AppNotification, Area, AuditEntry, LoyaltyPrize, LoyaltyProgram, LoyaltyRedemption, EscalationRule, Establishment, LiveOverview, Me, MenuCategory, MenuItem, Page, QrCode, SalesOverview, SalesPeriod, TableOccupation, TablesOverview, Timeline, TimelineQuery,
-  OptionSale, OrderReceipt, Receipt, ReceiptLink, ReferralCodeCheck, Report, RequestType, SalesSummary, Role, ServiceRequest, ServiceRequestDetail, StaffMember, SubscriptionOverview, Table, UnpaidAlert, UnpaidAlertResolution, WrittenOff,
+  OptionSale, OrderReceipt, Receipt, ReceiptLink, ReferralCodeCheck, Report, RequestType, SalesSummary, Role, ServiceRequest, ServiceRequestDetail, StaffMember, EventPassOverview, EventPassState, SubscriptionOverview, Table, UnpaidAlert, UnpaidAlertResolution, WrittenOff,
 } from '@/contracts';
 import { API_BASE, http, httpAuth, httpGuest } from '@/services/http';
 import { setAccessToken } from '@/services/auth/auth-token';
@@ -205,6 +205,14 @@ export const menuApi = {
 export const subscriptionApi = {
   overview: (e: string) => data(http.get<SubscriptionOverview>(`${est(e)}/subscription`)),
   receipt: (e: string, id: string) => data(http.get<Receipt>(`${est(e)}/subscription/receipts/${id}`)),
+};
+
+/** Spec 069. */
+export const eventPassApi = {
+  status: (e: string) => data(http.get<EventPassState>(`${est(e)}/event-pass/status`)),
+  overview: (e: string) => data(http.get<EventPassOverview>(`${est(e)}/event-pass`)),
+  request: (e: string, body: { offerKey: string; desiredStartAt: string }) => data(http.post<EventPassOverview>(`${est(e)}/event-pass`, body)),
+  select: (e: string, body: { tableIds: string[]; userIds: string[] }) => data(http.put<EventPassOverview>(`${est(e)}/event-pass/selection`, body)),
 };
 
 export const menuImageUrl = (imageId: string) => `${API_BASE}/guest/menu-images/${imageId}`;

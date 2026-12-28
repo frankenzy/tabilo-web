@@ -57,8 +57,8 @@ export function TenantPage({ id }: { id: string }) {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl leading-tight font-semibold tracking-tight break-words sm:text-3xl text-ink">{tenant.name}</h1>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
-              <AccountStatus state={tenant.accountState} />
-              <span>Formule {tenant.planName}</span>
+              <AccountStatus state={tenant.accountState} eventMode={tenant.eventMode && !tenant.manuallySuspended} />
+              {!tenant.eventMode && <span>Formule {tenant.planName}</span>}
               <span>Client depuis le {dateFr(tenant.createdAt)}</span>
               {tenant.referral && (
                 <span>
@@ -155,7 +155,7 @@ function Subscription({ tenant, onChanged, onDecide }: SectionProps & { onChange
   const [plan, setPlan] = useState<PlanKey>(tenant.plan);
   const plans = usePlatformPlans().data?.plans ?? [];
   const [days, setDays] = useState('7');
-  const suspended = tenant.manuallySuspended || tenant.accountState === 'suspended';
+  const suspended = tenant.manuallySuspended || (tenant.accountState === 'suspended' && !tenant.eventMode);
   const extend = useMutation({
     mutationFn: (count: number) => platformApi.extend(tenant.id, count),
     onSuccess: (detail) => {
@@ -185,6 +185,8 @@ function Subscription({ tenant, onChanged, onDecide }: SectionProps & { onChange
             variant="secondary"
             className="h-12"
             loading={extend.isPending}
+            disabled={tenant.eventMode}
+            title={tenant.eventMode ? 'Compte en mode événement' : undefined}
             onClick={() => {
               const value = Number(days);
               if (!Number.isInteger(value) || value < 1 || value > 90) return toast.error('De 1 à 90 jours');
@@ -373,11 +375,15 @@ function Payments({ tenant, onChanged, onDecide }: SectionProps & { onChanged: (
               <span className="min-w-0 flex-1">
                 <span className={`tabular block font-semibold text-ink ${payment.cancelledAt ? 'line-through' : ''}`}>{formatMoney(payment.amountMinor, 'XOF')}</span>
                 <span className="block text-sm text-ink-3">
-                  {METHOD_LABELS[payment.method]} · {payment.months} mois · {payment.planName} · {dateFr(payment.createdAt)}
+                  {METHOD_LABELS[payment.method]} · {!payment.isEventPass && `${payment.months} mois · `}{payment.planName} · {dateFr(payment.createdAt)}
                 </span>
               </span>
               {payment.cancelledAt ? (
                 <Badge tone="late">Annulé</Badge>
+              ) : payment.isEventPass ? (
+                <Link href="/plateforme/evenements" className={buttonClass('ghost', 'sm')}>
+                  Voir le pass
+                </Link>
               ) : (
                 <Button size="sm" variant="ghost" aria-label={`Annuler le reçu ${payment.number}`} onClick={() => onDecide({ kind: 'cancel-payment', payment })}>
                   Annuler

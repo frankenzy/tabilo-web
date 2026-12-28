@@ -8,6 +8,7 @@ import { accountBanner, whatsappLink } from '@/components/pages/subscription/sub
 import { useAccount } from '@/hooks/use-account';
 import { cn } from '@/lib/utils';
 import { useMembership } from '@/stores/auth.store';
+import { EventBanner } from './event-banner';
 
 /** Pages encore ouvertes quand le compte est suspendu (spec 035, R6). */
 const OPEN_WHEN_SUSPENDED = ['/app/abonnement', '/app/compte'];
@@ -21,12 +22,13 @@ export function AccountBanner() {
   const owner = useMembership()?.role.key === 'owner';
   const pathname = usePathname();
   const router = useRouter();
-  const suspended = account?.state === 'suspended';
+  const suspended = account?.state === 'suspended' && !account.eventMode;
 
   useEffect(() => {
     if (suspended && !OPEN_WHEN_SUSPENDED.some((path) => pathname.startsWith(path))) router.replace('/app/abonnement');
   }, [suspended, pathname, router]);
 
+  if (account?.eventMode) return <EventBanner />;
   const banner = accountBanner(account, owner, Date.now());
   if (!banner || !account) return null;
   const Icon = banner.tone === 'danger' ? AlertTriangle : Clock;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Layers, LayoutDashboard, LogOut, Megaphone, MoreHorizontal, ShieldCheck, Store, Wallet, type LucideIcon } from 'lucide-react';
+import { CalendarClock, Layers, LayoutDashboard, LogOut, Megaphone, MoreHorizontal, ShieldCheck, Store, Wallet, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, type FormEvent, type ReactNode } from 'react';
@@ -18,6 +18,7 @@ const NAV: { href: string; label: string; short?: string; icon: LucideIcon; inBa
   { href: '/plateforme', label: 'Tableau de bord', short: 'Accueil', icon: LayoutDashboard, inBar: true },
   { href: '/plateforme/comptes', label: 'Gestion des clients', short: 'Clients', icon: Store, inBar: true },
   { href: '/plateforme/forfaits', label: 'Forfaits', icon: Layers },
+  { href: '/plateforme/evenements', label: 'Événements', icon: CalendarClock },
   { href: '/plateforme/finance', label: 'Finance', icon: Wallet, inBar: true },
   { href: '/plateforme/parrainage', label: 'Parrainage', icon: Megaphone },
 ];
