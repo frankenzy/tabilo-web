@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const PHONE = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true };
 const API = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3090'}/api/v1/`;
 const SECTIONS = [
-  'Avec Tabilo, SCANNER C’EST COMMANDER.',
+  'Scanner, c’est commander.',
   'De la table à la caisse.',
   'Un prix par mois, selon votre salle.',
   'Avant de commencer',
@@ -49,7 +49,7 @@ test('CA-066-02 — l’ancienne adresse mène à la connexion, puis à la page 
   await page.goto('/?next=/app/commandes');
   await expect(page).toHaveURL(/\/login\?next=/);
   await page.getByLabel('Adresse e-mail').fill(email);
-  await page.getByLabel('Mot de passe').fill(password);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL((url) => url.pathname === '/app/commandes');
 
@@ -59,7 +59,7 @@ test('CA-066-02 — l’ancienne adresse mène à la connexion, puis à la page 
 
   await page.goto('/?next=https://example.com/piege');
   await page.getByLabel('Adresse e-mail').fill(email);
-  await page.getByLabel('Mot de passe').fill(password);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL((url) => url.origin === 'http://localhost:3004' && url.pathname.startsWith('/app'));
 });
@@ -216,4 +216,48 @@ test('CA-066-12 — sans nom de domaine, aucune page ne peut être indexée', as
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   }
+});
+
+test('CA-066-05 — les cartes des formules ont la même hauteur, module ouvert ou non', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const cards = page.locator('#prix > ul > li');
+  await expect(cards.first()).toBeVisible();
+  const heights = () => cards.evaluateAll((items) => new Set(items.map((item) => Math.round(item.getBoundingClientRect().height))).size);
+  expect(await heights()).toBe(1);
+  await cards.locator('summary').first().click();
+  await expect(cards.locator('details[open]')).toHaveCount(1);
+  expect(await heights()).toBe(1);
+});
+
+test('CA-066-07 — client, serveur et gérant : trois cartes de même hauteur, avant et après la commande', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const guest = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Le client' }) }).locator('h3 + div > div');
+  const heights = async () => new Set(await Promise.all([guest, waiter(page), manager(page)].map(async (card) => Math.round((await card.boundingBox())!.height)))).size;
+  await expect(knob(page)).toBeVisible();
+  expect(await heights()).toBe(1);
+  await knob(page).press('Enter');
+  await expect(manager(page)).toContainText('La table 4 a payé.');
+  await expect.poll(heights).toBe(1);
+});
+
+test('CA-066-16 — le chevalet QR suit le doigt, puis revient à sa place', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const qr = page.getByAltText('Le chevalet QR posé sur la table 4');
+  const home = (await qr.boundingBox())!;
+  const x = home.x + home.width / 2;
+  const y = home.y + home.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 420, y - 80, { steps: 5 });
+  const distanceTo = async (dx: number, dy: number) => {
+    const box = (await qr.boundingBox())!;
+    return Math.hypot(box.x - home.x - dx, box.y - home.y - dy);
+  };
+  await expect.poll(() => distanceTo(420, -80)).toBeLessThan(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+  await page.mouse.up();
+  await expect.poll(() => distanceTo(0, 0)).toBeLessThan(1);
 });

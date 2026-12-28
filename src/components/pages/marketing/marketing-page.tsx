@@ -6,9 +6,12 @@ import { Brand } from '@/components/layouts/brand';
 import { whatsappLink } from '@/components/pages/subscription/subscription-logic';
 import { ButtonLink } from '@/components/ui/button-link';
 import { LEGAL_CONTACT } from '@/constants/legal';
+import { cn } from '@/lib/utils';
 import { formatMoney } from '@/utils/money';
+import { geistSerif } from './marketing-fonts';
 import { featureLines, limitLines, moduleCount, type PublicPlan } from './marketing-logic';
 import { PAGE_WIDTH, SECTION_TITLE } from './marketing-styles';
+import { Springy } from './springy';
 import { TableFour } from './table-four';
 
 const WHATSAPP_LINK = whatsappLink(LEGAL_CONTACT, 'Bonjour, je voudrais des renseignements sur TABILO pour mon établissement.');
@@ -57,27 +60,29 @@ function Hero() {
   return (
     <section className={`${PAGE_WIDTH} grid grid-cols-1 items-center gap-10 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-14`}>
       <div className="lg:pb-14">
-        <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl xl:text-7xl">
-          Avec Tabilo, <span className="block">SCANNER C’EST COMMANDER.</span>
+        <h1 className={cn(geistSerif.className, 'text-4xl leading-none tracking-tight text-ink sm:text-5xl lg:text-6xl xl:text-7xl')}>
+          Scanner, <span className="block">c’est commander.</span>
         </h1>
-        <p className="mt-4 text-lg text-ink-2">Pour les maquis, restaurants, bars, cafés et glaciers.</p>
+        <p className="mt-4 text-lg text-ink-2">Maquis, restaurant, café : vos clients commandent depuis leur table.</p>
         <div className="mt-6">
           <Actions />
         </div>
       </div>
-      <div className="relative mx-auto h-88 w-full max-w-sm overflow-hidden sm:h-120">
-        <Image
-          src={carteClient}
-          alt="La carte du restaurant sur le téléphone du client, avec la photo et le prix de chaque plat"
-          unoptimized
-          priority
-          className="absolute top-0 right-2 w-56 rounded-4xl border-8 border-ink sm:w-72"
-        />
-        <div className="absolute bottom-8 left-2 w-40 sm:w-48">
-          {/* eslint-disable-next-line @next/next/no-img-element -- SVG produit par /qr-exemple */}
-          <img src="/qr-exemple" alt="Le chevalet QR posé sur la table 4" width={1000} height={1240} className="h-auto w-full -rotate-3 rounded-2xl shadow-(--shadow-pop)" />
-          <span aria-hidden className="absolute -top-2 -right-2 size-6 animate-marketing-drop rounded-full bg-brand" />
+      <div className="relative mx-auto h-88 w-full max-w-sm sm:h-120">
+        <div className="absolute inset-0 overflow-hidden">
+          <Image
+            src={carteClient}
+            alt="La carte du restaurant sur le téléphone du client, avec la photo et le prix de chaque plat"
+            unoptimized
+            priority
+            className="absolute top-0 right-2 w-56 rounded-4xl border-8 border-ink sm:w-72"
+          />
         </div>
+        <Springy className="absolute bottom-8 left-2 w-40 sm:w-48">
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG produit par /qr-exemple */}
+          <img src="/qr-exemple" alt="Le chevalet QR posé sur la table 4" width={1000} height={1240} draggable={false} className="h-auto w-full -rotate-3 rounded-2xl shadow-(--shadow-pop)" />
+          <span aria-hidden className="absolute -top-2 -right-2 size-6 animate-marketing-drop rounded-full bg-brand" />
+        </Springy>
       </div>
     </section>
   );
@@ -125,7 +130,7 @@ function Plans({ plans }: { plans: PublicPlan[] }) {
       ) : (
         <>
           <p className="mt-3 text-lg text-ink-2">QR, écran du serveur et caisse compris.</p>
-          <ul className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-3 lg:gap-6">
+          <ul className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
             {plans.map((plan, index) => (
               <Plan key={plan.name} plan={plan} previous={plans[index - 1]} />
             ))}
@@ -185,7 +190,7 @@ function Footer() {
 
 export function MarketingPage({ plans }: { plans: PublicPlan[] }) {
   return (
-    <div data-espace="gestion">
+    <div data-espace="gestion" className="overflow-x-clip">
       <header className="sticky top-0 z-10 border-b border-line bg-paper">
         <div className={`${PAGE_WIDTH} flex h-16 items-center justify-between`}>
           <Brand className="text-lg" />

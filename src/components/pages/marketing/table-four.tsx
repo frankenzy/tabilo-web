@@ -32,9 +32,9 @@ function useEnteredView(ref: RefObject<HTMLElement | null>): boolean {
 
 function Step({ who, children }: { who: string; children: ReactNode }) {
   return (
-    <li>
+    <li className="flex flex-col">
       <h3 className="mb-2 text-lg font-semibold text-ink">{who}</h3>
-      {children}
+      <div className="grid flex-1 grid-cols-1">{children}</div>
     </li>
   );
 }
@@ -84,7 +84,7 @@ function WaiterOrder({ sent }: { sent: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const arrives = useEnteredView(ref) && sent;
   return (
-    <div ref={ref}>
+    <div ref={ref} className="grid grid-cols-1">
       <div key={String(arrives)} data-testid="marketing-serveur" className={cn(CARD, 'overflow-hidden', arrives && 'animate-rise')}>
         <div className="flex items-center gap-3 bg-sunken/70 p-3">
           <span className="grid size-12 place-items-center rounded-xl bg-wait text-xl font-bold text-wait-ink">4</span>
@@ -149,7 +149,7 @@ export function TableFour() {
           De la table à la caisse.
         </h2>
         <p className="mt-2 text-lg text-ink-2">Glissez pour commander.</p>
-        <ol className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+        <ol className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
           <Step who="Le client">
             <GuestOrder sent={sent} onSend={() => setSent(true)} />
           </Step>
