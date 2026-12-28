@@ -57,11 +57,11 @@ import {
   isServed,
   tableLook,
   TONE_CARD,
-  tableSize,
-  TONE_LEGEND,
   type TableFilters,
 } from "./tables-logic";
 import { ButtonLink } from "@/components/ui/button-link";
+import { Filters, SearchField } from "@/components/ui/filters";
+import { MoreMenu } from "@/components/ui/more-menu";
 import { Skeleton, SkeletonScreen } from "@/components/ui/skeleton";
 
 /**
@@ -75,7 +75,7 @@ export function TablesPage() {
   const establishmentId = useEstablishmentId();
   const liveInterval = useLiveRefetchInterval();
   const now = useNow();
-  const { data, isPending, isError, error, refetch } = useQuery({
+  const { data, isPending, isLoadingError, error, refetch } = useQuery({
     queryKey: estKey(establishmentId, "tables-overview"),
     queryFn: () => floorApi.tablesOverview(establishmentId),
     refetchInterval: Math.min(liveInterval, OCCUPANCY_REFRESH_MS),
@@ -119,6 +119,7 @@ export function TablesPage() {
   );
   const areas = useMemo(() => areasOf(tables), [tables]);
   const counts = tableCounts(tables);
+  const canPrint = canQr && tables.length > 0;
   const selected = tables.find((table) => table.id === tableId) ?? null;
   const openFloor = (next: FloorDialog) => {
     setTableId(null);
@@ -128,21 +129,19 @@ export function TablesPage() {
   return (
     <>
       <PageHeader
+        compact
         title="Tables"
-        description="État de chaque table en temps réel : occupation, taille et montant commandé."
+        description="État de chaque table en temps réel : occupation, couverts et montant commandé."
         actions={
           <>
             {canManage && (
-              <Button
-                variant="secondary"
-                onClick={() => setFloorDialog({ kind: "zones" })}
-              >
+              <Button variant="secondary" className="max-sm:hidden" onClick={() => setFloorDialog({ kind: "zones" })}>
                 <Layers className="size-4" aria-hidden />
                 Zones
               </Button>
             )}
-            {canQr && tables.length > 0 && (
-              <ButtonLink href="/app/tables/qr" variant="secondary">
+            {canPrint && (
+              <ButtonLink href="/app/tables/qr" variant="secondary" className="max-sm:hidden">
                 <Printer className="size-4" aria-hidden />
                 Imprimer les QR codes
               </ButtonLink>
@@ -151,116 +150,76 @@ export function TablesPage() {
               <Button
                 onClick={() => setFloorDialog({ kind: "table" })}
                 disabled={floorAreas.length === 0}
-                title={
-                  floorAreas.length === 0 ? "Créez d’abord une zone" : undefined
-                }
+                title={floorAreas.length === 0 ? "Créez d’abord une zone" : undefined}
               >
                 <Plus className="size-4" aria-hidden />
                 Nouvelle table
               </Button>
+            )}
+            {(canManage || canPrint) && (
+              <MoreMenu
+                label="Autres actions"
+                className="sm:hidden"
+                actions={[
+                  ...(canManage ? [{ label: "Zones", icon: Layers, onSelect: () => setFloorDialog({ kind: "zones" }) }] : []),
+                  ...(canPrint ? [{ label: "Imprimer les QR codes", icon: Printer, href: "/app/tables/qr" }] : []),
+                ]}
+              />
             )}
           </>
         }
       />
 
       {isPending ? (
-        <SkeletonScreen className="flex flex-col gap-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-32" />
-            ))}
-          </div>
-          <Skeleton className="h-11 max-md:h-[6.25rem]" />
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <SkeletonScreen className="flex flex-col gap-4">
+          <Skeleton className="h-[5.25rem]" />
+          <Skeleton className="h-11" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }, (_, i) => (
-              <Skeleton key={i} className="h-44" />
+              <Skeleton key={i} className="h-40" />
             ))}
           </div>
         </SkeletonScreen>
-      ) : isError ? (
+      ) : isLoadingError ? (
         <ErrorState
           message={errorMessage(error)}
           onRetry={() => void refetch()}
         />
       ) : (
-        <div className="flex flex-col gap-5">
-          <section
-            aria-label="Compteurs"
-            className="grid grid-cols-2 gap-3 lg:grid-cols-4"
-          >
-            <div className="flex flex-col justify-between gap-4 rounded-(--radius-card) bg-gradient-to-br from-brand-fill to-brand-strong p-4 text-white shadow-sm sm:p-5">
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-[15px] font-medium sm:text-[17px]">
-                  Commandes du jour
-                </p>
-                <TableIcon className="size-7 shrink-0 opacity-90 sm:size-8" />
-              </div>
-              <p
-                className="tabular text-3xl font-semibold"
-                data-testid="orders-today"
-              >
-                {data.ordersToday}
-              </p>
-            </div>
-            <Counter
-              label="Occupées"
-              value={counts.occupied}
-              className="text-brand"
-            />
-            <Counter label="Libres" value={counts.free} className="text-done" />
-            <Counter
-              label="Total tables"
-              value={counts.total}
-              className="text-ink"
-            />
-          </section>
+        <div className="flex flex-col gap-4">
+          <dl className="grid grid-cols-[1fr_1fr_auto] divide-x divide-line rounded-(--radius-card) bg-surface py-3 ring-1 ring-line sm:grid-cols-3 sm:py-4">
+            <Counter label="Occupées" value={counts.occupied} total={counts.total} />
+            <Counter label="Libres" value={counts.free} />
+            <Counter label="Commandes du jour" value={data.ordersToday} testId="orders-today" />
+          </dl>
 
-          <section
-            aria-label="Recherche et filtres"
-            className="grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1fr)_12rem_12rem]"
-          >
-            <label className="relative col-span-2 md:col-span-1">
-              <span className="sr-only">Rechercher une table</span>
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3"
-                aria-hidden
-              />
-              <input
-                type="search"
-                value={filters.query}
-                onChange={(event) =>
-                  setFilters((f) => ({ ...f, query: event.target.value }))
-                }
-                placeholder="Rechercher une table…"
-                className="h-11 w-full rounded-(--radius-card) bg-surface pr-3 pl-9 text-sm text-ink ring-1 ring-line-strong outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-brand"
-              />
-            </label>
-            <FilterSelect
-              label="État"
-              value={filters.status}
-              onChange={(event) =>
-                setFilters((f) => ({
-                  ...f,
-                  status: event.target.value as TableFilters["status"],
-                }))
-              }
-            >
-              <option value="all">Tous les états</option>
-              <option value="occupied">Occupées</option>
-              <option value="free">Libres</option>
-            </FilterSelect>
-            <FilterSelect
-              label="Zone"
-              value={filters.areaId}
-              onChange={(event) => setFilters((f) => ({ ...f, areaId: event.target.value }))}
-            >
-              <option value="all">Toutes les zones</option>
-              {areas.map((area) => (
-                <option key={area.id} value={area.id}>
-                  {area.name}
-                </option>
-              ))}
-            </FilterSelect>
+          <section aria-label="Recherche et filtres" className="flex gap-2 sm:grid sm:grid-cols-[minmax(0,1fr)_12rem_12rem] sm:gap-3">
+            <SearchField
+              label="Rechercher une table"
+              placeholder="Rechercher une table…"
+              value={filters.query}
+              onChange={(query) => setFilters((f) => ({ ...f, query }))}
+              className="flex-1"
+            />
+            <Filters active={Number(filters.status !== "all") + Number(filters.areaId !== "all")}>
+              <FilterSelect
+                label="État"
+                value={filters.status}
+                onChange={(event) => setFilters((f) => ({ ...f, status: event.target.value as TableFilters["status"] }))}
+              >
+                <option value="all">Tous les états</option>
+                <option value="occupied">Occupées</option>
+                <option value="free">Libres</option>
+              </FilterSelect>
+              <FilterSelect label="Zone" value={filters.areaId} onChange={(event) => setFilters((f) => ({ ...f, areaId: event.target.value }))}>
+                <option value="all">Toutes les zones</option>
+                {areas.map((area) => (
+                  <option key={area.id} value={area.id}>
+                    {area.name}
+                  </option>
+                ))}
+              </FilterSelect>
+            </Filters>
           </section>
 
           {tables.length === 0 ? (
@@ -295,21 +254,18 @@ export function TablesPage() {
               title="Aucune table trouvée"
             />
           ) : (
-            <>
-              <Legend />
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {visible.map((table) => (
-                  <TableCard
-                    key={table.id}
-                    table={table}
-                    requests={byTable.get(table.id) ?? []}
-                    now={now}
-                    currency={data.currency}
-                    onOpen={() => setTableId(table.id)}
-                  />
-                ))}
-              </ul>
-            </>
+            <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+              {visible.map((table) => (
+                <TableCard
+                  key={table.id}
+                  table={table}
+                  requests={byTable.get(table.id) ?? []}
+                  now={now}
+                  currency={data.currency}
+                  onOpen={() => setTableId(table.id)}
+                />
+              ))}
+            </ul>
           )}
         </div>
       )}
@@ -353,48 +309,17 @@ export function TablesPage() {
   );
 }
 
-function Counter({
-  label,
-  value,
-  className,
-}: {
-  label: string;
-  value: number;
-  className: string;
-}) {
+function Counter({ label, value, total, testId }: { label: string; value: number; total?: number; testId?: string }) {
   return (
-    <div className="flex flex-col justify-between gap-4 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line sm:p-5">
-      <p className="text-[15px] font-medium text-ink sm:text-[17px]">{label}</p>
-      <p
-        className={cn(
-          "tabular overflow-hidden text-3xl font-semibold",
-          className,
-        )}
-      >
+    <div className="min-w-0 px-3 sm:px-5">
+      <dt className="text-xs font-medium whitespace-nowrap text-ink-2 sm:text-sm">{label}</dt>
+      <dd className="tabular mt-1 text-2xl leading-none font-semibold tracking-tight text-ink sm:text-3xl" data-testid={testId}>
         <span key={value} className="inline-block animate-number-in">
           {value}
         </span>
-      </p>
+        {total !== undefined && <span className="text-base font-medium text-ink-3"> / {total}</span>}
+      </dd>
     </div>
-  );
-}
-
-function Legend() {
-  return (
-    <ul
-      className="-mb-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2"
-      aria-label="Légende"
-    >
-      {TONE_LEGEND.map((item) => (
-        <li key={item.tone} className="flex items-center gap-1.5">
-          <span
-            className={cn("size-2.5 rounded-sm", item.swatch)}
-            aria-hidden
-          />
-          {item.label}
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -418,7 +343,7 @@ function TableCard({
         type="button"
         onClick={onOpen}
         className={cn(
-          "flex h-full w-full flex-col justify-between gap-6 rounded-(--radius-card) p-4 text-left transition-[transform,box-shadow,background-color] duration-(--duree-micro) ease-apple hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]",
+          "flex h-full w-full flex-col justify-between gap-3 rounded-(--radius-card) p-3 text-left sm:gap-6 sm:p-4 transition-[transform,box-shadow,background-color] duration-(--duree-micro) ease-apple hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none active:scale-[0.98]",
           // Spec 023, R1 : toute la carte prend la couleur de l'état.
           TONE_CARD[look.tone],
           look.escalated && "animate-attention",
@@ -427,7 +352,7 @@ function TableCard({
         data-tone={look.tone}
         aria-label={`Table ${table.label}, ${look.label.toLowerCase()}${requests.length ? `, ${requests.length} demande${requests.length > 1 ? "s" : ""} en cours` : ""}${precisionLabel(requests.map((request) => request.note).filter(Boolean).join(" · ") || null)}`}
       >
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start justify-between gap-2 max-sm:flex-col">
           <span className="flex items-center gap-2">
             <TableDrawing label={table.label} plate={CARD_PLATE[look.tone]} />
             {/* Spec 022, R5 : une demande en cours porte une précision (à emporter, piment). */}
@@ -435,20 +360,19 @@ function TableCard({
           </span>
           <span
             className={cn(
-              "flex shrink-0 flex-col items-end rounded-2xl px-3 py-1 text-[13px] font-semibold",
+              "flex shrink-0 flex-col items-start rounded-2xl px-3 py-1 text-sm font-semibold whitespace-nowrap sm:items-end",
               CARD_BADGE[look.tone],
             )}
           >
             {look.label}
             {look.oldestCreatedAt && (
-              <span className="tabular font-mono text-[11px] opacity-80">
+              <span className="tabular font-mono text-xs opacity-80">
                 {formatClock(secondsSince(look.oldestCreatedAt, now))}
               </span>
             )}
           </span>
         </div>
-        <div className="flex items-baseline justify-between gap-2 text-sm">
-          <span className="opacity-75">{tableSize(table.seats)}</span>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
           <span className="opacity-75">
             {table.seats} couvert{table.seats > 1 ? "s" : ""}
           </span>
@@ -482,22 +406,5 @@ function TableDrawing({ label, plate }: { label: string; plate: string }) {
     >
       <span className="max-w-24 truncate">{label}</span>
     </div>
-  );
-}
-
-function TableIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      className={className}
-      aria-hidden
-    >
-      <ellipse cx="16" cy="9" rx="12" ry="4" />
-      <path d="M16 13v12M11 27h10" />
-    </svg>
   );
 }

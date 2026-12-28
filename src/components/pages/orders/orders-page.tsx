@@ -1,8 +1,7 @@
 'use client';
 
-import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, Check, CheckCheck, ClipboardList, CookingPot, Info, MoreHorizontal, Search, SlidersHorizontal, X, type LucideIcon } from 'lucide-react';
+import { ArrowDown, Check, CheckCheck, ClipboardList, CookingPot, Info, Search, type LucideIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { CategoryImage } from '@/components/pages/menu/category-image';
 import { capabilitiesOf, type Viewer } from '@/components/pages/requests/capabilities';
@@ -10,6 +9,8 @@ import { RequestCard } from '@/components/pages/requests/request-card';
 import { RequestDialogs, type RequestDialog } from '@/components/pages/requests/request-dialogs';
 import { useActiveRequests, useFloor, useRequestAction, useRequestTypes, useUnpaidOrders } from '@/components/pages/requests/use-requests';
 import { Button, Dialog, EmptyState, ErrorState, FilterSelect, moveChoiceWithKeys, Spinner } from '@/components/ui';
+import { FilterButton, SearchField } from '@/components/ui/filters';
+import { MoreMenu } from '@/components/ui/more-menu';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
 import type { ServiceRequest } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
@@ -153,19 +154,7 @@ export function OrdersPage() {
           <span className="relative z-10 hidden w-px self-stretch bg-line sm:block" aria-hidden />
           <ViewIcon active={view === 'served'} onClick={() => setView('served')} label="Servies aujourd’hui" icon={CheckCheck} />
         </div>
-        <button
-          type="button"
-          onClick={() => setFiltersOpen(true)}
-          aria-label={activeFilters > 0 ? `Filtrer, ${activeFilters} filtre${activeFilters > 1 ? 's actifs' : ' actif'}` : 'Filtrer'}
-          className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink ring-1 ring-line-strong sm:hidden"
-        >
-          <SlidersHorizontal className="size-5" aria-hidden />
-          {activeFilters > 0 && (
-            <span className="tabular absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-ink text-xs font-semibold text-white" aria-hidden>
-              {activeFilters}
-            </span>
-          )}
-        </button>
+        <FilterButton active={activeFilters} onClick={() => setFiltersOpen(true)} />
       </header>
 
       <OrderToolbar filters={filters} onChange={setFilters} areas={areas} statuses={statuses} className="mt-4 max-sm:hidden" />
@@ -301,24 +290,17 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
           </span>
         </span>
         {hasMenu && (
-          <Menu.Root>
-            <Menu.Trigger className="-m-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-surface hover:text-ink" aria-label="Autres actions">
-              <MoreHorizontal className="size-5" aria-hidden />
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Content align="end" sideOffset={6} className="z-50 min-w-52 rounded-xl bg-surface p-1 shadow-pop ring-1 ring-line animate-rise">
-                {caps.acknowledge && <Item onSelect={onAcknowledge}>Acquitter l’escalade</Item>}
-                {caps.assign && <Item onSelect={() => onDialog({ kind: 'assign', request })}>{request.assignee ? 'Réaffecter…' : 'Affecter…'}</Item>}
-                {caps.transfer && <Item onSelect={() => onDialog({ kind: 'transfer', request })}>Transférer…</Item>}
-                {caps.release && <Item onSelect={() => onDialog({ kind: 'release', request })}>Remettre en attente…</Item>}
-                {caps.cancel && (
-                  <Item danger onSelect={() => onDialog({ kind: 'cancel', request })}>
-                    Annuler la commande…
-                  </Item>
-                )}
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu.Root>
+          <MoreMenu
+            label="Autres actions"
+            className="-m-2 hover:bg-surface"
+            actions={[
+              ...(caps.acknowledge ? [{ label: 'Acquitter l’escalade', onSelect: onAcknowledge }] : []),
+              ...(caps.assign ? [{ label: request.assignee ? 'Réaffecter…' : 'Affecter…', onSelect: () => onDialog({ kind: 'assign', request }) }] : []),
+              ...(caps.transfer ? [{ label: 'Transférer…', onSelect: () => onDialog({ kind: 'transfer', request }) }] : []),
+              ...(caps.release ? [{ label: 'Remettre en attente…', onSelect: () => onDialog({ kind: 'release', request }) }] : []),
+              ...(caps.cancel ? [{ label: 'Annuler la commande…', danger: true, onSelect: () => onDialog({ kind: 'cancel', request }) }] : []),
+            ]}
+          />
         )}
       </header>
 
@@ -384,17 +366,6 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
         )}
       </div>
     </article>
-  );
-}
-
-function Item({ children, onSelect, danger }: { children: React.ReactNode; onSelect: () => void; danger?: boolean }) {
-  return (
-    <Menu.Item
-      onSelect={onSelect}
-      className={cn('flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none pointer-fine:min-h-9 data-[highlighted]:bg-sunken', danger ? 'text-late' : 'text-ink')}
-    >
-      {children}
-    </Menu.Item>
   );
 }
 
@@ -485,27 +456,13 @@ function OrderToolbar({
         className,
       )}
     >
-      <label className={cn('relative col-span-2 xl:col-span-1', statuses && 'md:col-span-3')}>
-        <span className="sr-only">Rechercher une commande</span>
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
-        <input
-          type="search"
-          value={filters.query}
-          onChange={(event) => onChange({ ...filters, query: event.target.value })}
-          placeholder="Table, plat ou note…"
-          className="h-11 w-full rounded-(--radius-card) bg-surface pr-9 pl-9 text-sm text-ink ring-1 ring-line-strong outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-brand [&::-webkit-search-cancel-button]:hidden"
-        />
-        {filters.query && (
-          <button
-            type="button"
-            onClick={() => onChange({ ...filters, query: '' })}
-            className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-ink-3 hover:bg-sunken hover:text-ink"
-            aria-label="Vider la recherche"
-          >
-            <X className="size-4" aria-hidden />
-          </button>
-        )}
-      </label>
+      <SearchField
+        label="Rechercher une commande"
+        placeholder="Table, plat ou note…"
+        value={filters.query}
+        onChange={(query) => onChange({ ...filters, query })}
+        className={cn('col-span-2 xl:col-span-1', statuses && 'md:col-span-3')}
+      />
       {statuses && (
         <FilterSelect label="État" value={filters.status} onChange={(event) => onChange({ ...filters, status: event.target.value as OrderFilters['status'] })}>
           <option value="all">Tous les états</option>

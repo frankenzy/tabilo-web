@@ -397,16 +397,16 @@ export function FormError({ message }: { message?: string | null }) {
 }
 
 export function PageHeader({
-  eyebrow, title, description, actions, className,
-}: { eyebrow?: ReactNode; title: string; description?: string; actions?: ReactNode; className?: string }) {
+  eyebrow, title, description, actions, className, compact = false,
+}: { eyebrow?: ReactNode; title: string; description?: string; actions?: ReactNode; className?: string; /** Spec 064, R1 : titre et action sur une ligne au téléphone, sans la description. */ compact?: boolean }) {
   return (
-    <header className={cn('mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3', className)}>
+    <header className={cn('mb-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3', compact && 'max-sm:mb-4 max-sm:flex-nowrap max-sm:items-center max-sm:gap-2', className)}>
       <div className="min-w-0">
         {eyebrow && <div className="mb-1.5 text-sm font-medium text-ink-3">{eyebrow}</div>}
-        <h1 className="text-3xl leading-[1.1] font-bold tracking-tight text-ink">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-base text-ink-2">{description}</p>}
+        <h1 className={cn('text-3xl leading-[1.1] font-bold tracking-tight text-ink', compact && 'max-sm:text-2xl')}>{title}</h1>
+        {description && <p className={cn('mt-1.5 max-w-2xl text-base text-ink-2', compact && 'max-sm:hidden')}>{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className={cn('flex flex-wrap items-center gap-2', compact && 'max-sm:flex-nowrap max-sm:gap-1')}>{actions}</div>}
     </header>
   );
 }
