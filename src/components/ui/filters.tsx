@@ -3,7 +3,7 @@
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { Dialog } from '.';
+import { CONTROL_OUTLINE, Dialog } from '.';
 
 export function FilterButton({ active, onClick, className }: { active: number; onClick: () => void; className?: string }) {
   return (
@@ -11,7 +11,7 @@ export function FilterButton({ active, onClick, className }: { active: number; o
       type="button"
       onClick={onClick}
       aria-label={active > 0 ? `Filtrer, ${active} filtre${active > 1 ? 's actifs' : ' actif'}` : 'Filtrer'}
-      className={cn('relative grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink ring-1 ring-line-strong sm:hidden', className)}
+      className={cn('relative grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink ring-1 ring-line sm:hidden', className)}
     >
       <SlidersHorizontal className="size-5" aria-hidden />
       {active > 0 && (
@@ -49,7 +49,10 @@ export function SearchField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="h-11 w-full rounded-(--radius-card) bg-surface pr-11 pl-9 text-base text-ink ring-1 ring-line-strong outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-ink sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+        className={cn(
+          'h-11 w-full rounded-(--radius-card) bg-surface pr-11 pl-9 text-base text-ink placeholder:text-ink-3 sm:text-sm [&::-webkit-search-cancel-button]:hidden',
+          CONTROL_OUTLINE,
+        )}
       />
       {value && (
         <button type="button" onClick={() => onChange('')} className="absolute top-0 right-0 grid size-11 place-items-center rounded-full text-ink-3 hover:text-ink" aria-label="Vider la recherche">

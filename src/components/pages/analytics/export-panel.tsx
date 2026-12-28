@@ -4,7 +4,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, FileText, Lock } from 'lucide-react';
 import { useState } from 'react';
 import { ButtonLink } from '@/components/ui/button-link';
-import { Button, Card } from '@/components/ui';
+import { Button, Card, CONTROL_OUTLINE } from '@/components/ui';
+import { cn } from '@/lib/utils';
 import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { useCurrency } from '@/hooks/use-currency';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
@@ -58,7 +59,7 @@ export function ExportPanel() {
         </div>
         <label className="flex w-full flex-col gap-1 sm:ml-auto sm:w-auto text-xs text-ink-2">
           Période
-          <select value={preset} onChange={(event) => setPreset(event.target.value as ExportPreset)} className="h-11 rounded-lg border border-line-strong bg-surface px-2 text-sm text-ink">
+          <select value={preset} onChange={(event) => setPreset(event.target.value as ExportPreset)} className={cn('h-11 rounded-lg bg-surface px-2 text-sm text-ink', CONTROL_OUTLINE)}>
             {EXPORT_PRESETS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -70,11 +71,11 @@ export function ExportPanel() {
           <>
             <label className="flex flex-col gap-1 text-xs text-ink-2">
               Du
-              <input type="date" value={custom.from} onChange={(event) => setCustom({ ...custom, from: event.target.value })} className="h-11 rounded-lg border border-line-strong bg-surface px-2 text-sm" />
+              <input type="date" value={custom.from} onChange={(event) => setCustom({ ...custom, from: event.target.value })} className={cn('h-11 rounded-lg bg-surface px-2 text-sm text-ink', CONTROL_OUTLINE)} />
             </label>
             <label className="flex flex-col gap-1 text-xs text-ink-2">
               Au
-              <input type="date" value={custom.to} onChange={(event) => setCustom({ ...custom, to: event.target.value })} className="h-11 rounded-lg border border-line-strong bg-surface px-2 text-sm" />
+              <input type="date" value={custom.to} onChange={(event) => setCustom({ ...custom, to: event.target.value })} className={cn('h-11 rounded-lg bg-surface px-2 text-sm text-ink', CONTROL_OUTLINE)} />
             </label>
           </>
         )}

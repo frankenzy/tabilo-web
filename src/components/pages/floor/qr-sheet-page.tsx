@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Printer, ScanLine } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Button, EmptyState, ErrorState, Spinner } from '@/components/ui';
+import { Button, CONTROL_OUTLINE, EmptyState, ErrorState, Spinner } from '@/components/ui';
 import { EstablishmentLogo } from '@/components/ui/establishment-logo';
 import { brandOf } from '@/constants/branding';
 import type { QrCode } from '@/contracts';
@@ -83,7 +83,7 @@ export function QrSheetPage() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-[12px] text-ink-2">
             Modèle
-            <select value={template} onChange={(event) => setTemplate(event.target.value as QrTemplate)} className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-[14px] text-ink">
+            <select value={template} onChange={(event) => setTemplate(event.target.value as QrTemplate)} className={cn('h-9 rounded-lg bg-surface px-2 text-[14px] text-ink', CONTROL_OUTLINE)}>
               {(Object.keys(TEMPLATES) as QrTemplate[]).map((key) => (
                 <option key={key} value={key}>
                   {TEMPLATES[key].label}
@@ -93,7 +93,7 @@ export function QrSheetPage() {
           </label>
           <label className="flex flex-col gap-1 text-[12px] text-ink-2">
             Zone
-            <select value={areaId} onChange={(event) => setAreaId(event.target.value)} className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-[14px] text-ink">
+            <select value={areaId} onChange={(event) => setAreaId(event.target.value)} className={cn('h-9 rounded-lg bg-surface px-2 text-[14px] text-ink', CONTROL_OUTLINE)}>
               <option value="all">Toutes les zones</option>
               {areas.map(([id, label]) => (
                 <option key={id} value={id}>

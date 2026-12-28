@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus, Trash2 } from 'lucide-react';
+import { CONTROL_OUTLINE } from '@/components/ui';
 import { cn } from '@/lib/utils';
 import { DAY_LABELS, type Slot } from '@/utils/slots';
 
@@ -31,13 +32,13 @@ export function SlotsEditor({ label, slots, onChange }: { label: string; slots: 
               );
             })}
           </div>
-          <select value={slot.start} onChange={(event) => update(index, { start: event.target.value })} aria-label="Début" className="h-8 rounded-md border border-line-strong bg-surface px-1.5 text-sm">
+          <select value={slot.start} onChange={(event) => update(index, { start: event.target.value })} aria-label="Début" className={cn('h-8 rounded-md bg-surface px-1.5 text-sm', CONTROL_OUTLINE)}>
             {QUARTERS.map((time) => (
               <option key={time}>{time}</option>
             ))}
           </select>
           <span className="text-sm text-ink-3">→</span>
-          <select value={slot.end} onChange={(event) => update(index, { end: event.target.value })} aria-label="Fin" className="h-8 rounded-md border border-line-strong bg-surface px-1.5 text-sm">
+          <select value={slot.end} onChange={(event) => update(index, { end: event.target.value })} aria-label="Fin" className={cn('h-8 rounded-md bg-surface px-1.5 text-sm', CONTROL_OUTLINE)}>
             {QUARTERS.map((time) => (
               <option key={time}>{time}</option>
             ))}

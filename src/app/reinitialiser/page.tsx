@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { AuthLayout, authLinkClass } from '@/components/layouts/auth-layout';
-import { Button, FormError, Input } from '@/components/ui';
+import { PasswordInput } from '@/components/pages/auth/password-input';
+import { Button, FormError } from '@/components/ui';
 import { PASSWORD_MIN_LENGTH } from '@/contracts';
 import { authApi } from '@/services/api';
 import { errorMessage } from '@/services/http';
@@ -40,8 +41,8 @@ function ResetForm() {
   }
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <Input label="Nouveau mot de passe" name="password" type="password" autoComplete="new-password" hint={`${PASSWORD_MIN_LENGTH} caractères au minimum.`} autoFocus />
-      <Input label="Confirmer" name="confirm" type="password" autoComplete="new-password" />
+      <PasswordInput label="Nouveau mot de passe" name="password" autoComplete="new-password" hint={`${PASSWORD_MIN_LENGTH} caractères au minimum.`} autoFocus />
+      <PasswordInput label="Confirmer" name="confirm" autoComplete="new-password" />
       <FormError message={error} />
       <Button type="submit" size="lg" loading={submitting}>
         Enregistrer

@@ -171,7 +171,6 @@ export function AuthShowcase() {
       <Link href="/" aria-label="Accueil TABILO" className="mb-6 self-start lg:hidden">
         <Brand className="text-xl [&>span]:size-9 [&>span]:text-base" />
       </Link>
-      <p className="animate-page-in text-sm font-medium text-brand-strong">Restaurants · cafés · glaciers</p>
       <h1 className="mt-3 max-w-2xl animate-page-in text-3xl leading-[1.05] font-semibold tracking-tight text-ink [animation-delay:80ms] sm:text-5xl">
         Restez à votre table, le service vient à vous
       </h1>

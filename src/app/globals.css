@@ -67,7 +67,7 @@
 
   /* Formes partagées avec l'écran client : l'espace de gestion les redéfinit plus bas, le client garde celles-ci. */
   --radius-button: 0.5rem;
-  --radius-control: 0.5rem;
+  --radius-control: 12px;
   --radius-dialog: 1rem;
   --sheet-gap: 0px;
   --radius-floating: 0px;
@@ -319,7 +319,6 @@
 :root:has([data-espace='gestion']) {
   --radius-card: 22px;
   --radius-button: 9999px;
-  --radius-control: 12px;
   --radius-dialog: 28px;
   --sheet-gap: 8px;
   --radius-floating: 28px;

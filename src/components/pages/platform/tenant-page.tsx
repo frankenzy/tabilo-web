@@ -175,7 +175,7 @@ function Subscription({ tenant, onChanged, onDecide }: SectionProps & { onChange
               </option>
             ))}
           </Select>
-          <Button variant="secondary" disabled={plan === tenant.plan} onClick={() => onDecide({ kind: 'plan', planKey: plan })}>
+          <Button variant="secondary" className="h-12" disabled={plan === tenant.plan} onClick={() => onDecide({ kind: 'plan', planKey: plan })}>
             Changer
           </Button>
         </div>
@@ -183,6 +183,7 @@ function Subscription({ tenant, onChanged, onDecide }: SectionProps & { onChange
           <Input label="Prolonger de (jours)" name="days" type="number" min={1} max={90} value={days} onChange={(event) => setDays(event.target.value)} />
           <Button
             variant="secondary"
+            className="h-12"
             loading={extend.isPending}
             onClick={() => {
               const value = Number(days);

@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Gift, ImagePlus, Infinity as InfinityIcon, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
-import { Button, FormError, Input, Select } from '@/components/ui';
+import { Button, CONTROL_OUTLINE, FormError, Input, Select } from '@/components/ui';
 import type { LoyaltyPrize, MenuCategory } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
@@ -122,9 +122,9 @@ function PrizeRow({
             const name = event.target.value.trim();
             if (name && name !== prize.name) onChange({ name });
           }}
-          className="w-full truncate rounded-lg h-11 bg-transparent px-1 text-sm pointer-fine:h-8 font-semibold text-ink outline-none focus:bg-sunken"
+          className={cn('h-11 w-full truncate rounded-lg bg-surface px-2 text-sm font-semibold text-ink pointer-fine:h-9', CONTROL_OUTLINE)}
         />
-        <p className="px-1 text-xs text-ink-3">{prize.kind === 'menu_item' ? 'Plat de la carte, offert' : 'Lot remis à la main'}</p>
+        <p className="mt-1 px-2 text-xs text-ink-3">{prize.kind === 'menu_item' ? 'Plat de la carte, offert' : 'Lot remis à la main'}</p>
       </div>
       <label className="flex items-center gap-1.5 text-sm text-ink-2">
         Chance
@@ -137,7 +137,7 @@ function PrizeRow({
             const weight = Number(event.target.value);
             if (Number.isInteger(weight) && weight >= 1 && weight <= 100 && weight !== prize.weight) onChange({ weight });
           }}
-          className="w-14 h-11 rounded-lg bg-sunken px-2 text-right pointer-fine:h-9 tabular-nums text-ink outline-none"
+          className={cn('h-11 w-14 rounded-lg bg-surface px-2 text-right text-ink tabular-nums pointer-fine:h-9', CONTROL_OUTLINE)}
         />
         <span className="w-10 text-right font-semibold tabular-nums text-brand-strong">{share} %</span>
       </label>
@@ -154,7 +154,7 @@ function PrizeRow({
             if (monthlyStock !== null && (!Number.isInteger(monthlyStock) || monthlyStock < 1)) return;
             if (monthlyStock !== prize.monthlyStock) onChange({ monthlyStock });
           }}
-          className="w-16 h-11 rounded-lg bg-sunken px-2 text-right pointer-fine:h-9 tabular-nums text-ink outline-none"
+          className={cn('h-11 w-16 rounded-lg bg-surface px-2 text-right text-ink tabular-nums pointer-fine:h-9', CONTROL_OUTLINE)}
         />
         <span className="w-14 text-xs tabular-nums text-ink-3">
           {prize.monthlyStock === null ? <InfinityIcon className="size-4" aria-label="sans limite" /> : `${prize.drawnThisMonth} tirés`}

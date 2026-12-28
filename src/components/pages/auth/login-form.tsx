@@ -1,7 +1,9 @@
 'use client';
 
+import { Mail } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { PasswordInput } from '@/components/pages/auth/password-input';
 import { Button, FormError, Input } from '@/components/ui';
 import { fieldErrors, loginSchema } from '@/contracts';
 import { authApi } from '@/services/api';
@@ -40,8 +42,8 @@ export function LoginForm({ autoFocus = true }: { autoFocus?: boolean }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <Input label="Adresse e-mail" name="email" type="email" autoComplete="username" inputMode="email" error={errors.email} autoFocus={autoFocus} />
-      <Input label="Mot de passe" name="password" type="password" autoComplete="current-password" error={errors.password} />
+      <Input icon={Mail} label="Adresse e-mail" name="email" type="email" autoComplete="username" inputMode="email" error={errors.email} autoFocus={autoFocus} />
+      <PasswordInput label="Mot de passe" name="password" autoComplete="current-password" error={errors.password} />
       <FormError message={formError} />
       <Button type="submit" size="lg" loading={submitting} className="mt-1">
         Se connecter

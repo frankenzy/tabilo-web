@@ -2,6 +2,7 @@
 
 import { Check, Plus, Trash2 } from 'lucide-react';
 import type { MenuCategory } from '@/contracts';
+import { CONTROL_OUTLINE } from '@/components/ui';
 import { cn, randomId } from '@/lib/utils';
 
 import { bundleGroupsError, MAX_CHOICES, MAX_GROUPS, type BundleGroupDraft } from './bundle-logic';
@@ -43,7 +44,7 @@ export function BundleGroupsEditor({
               maxLength={40}
               placeholder={index === 0 ? 'Plat' : index === 1 ? 'Boisson' : 'Dessert'}
               aria-label={`Nom de la rubrique ${index + 1}`}
-              className="h-9 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2.5 text-sm text-ink outline-none focus:border-ink-3"
+              className={cn('h-9 min-w-0 flex-1 rounded-lg bg-surface px-2.5 text-sm text-ink', CONTROL_OUTLINE)}
             />
             <span className="tabular shrink-0 text-xs text-ink-3">{group.choiceIds.length} plat{group.choiceIds.length > 1 ? 's' : ''}</span>
             {groups.length > 1 && (

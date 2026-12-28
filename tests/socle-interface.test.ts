@@ -38,7 +38,7 @@ describe('Spec 061 — socle de l’interface', () => {
     expect(contrast(color(text), color(background))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(['surface', 'paper'])('CA-061-01 — la bordure d’un champ se voit sur %s', (background) => {
+  it.each(['surface', 'paper'])('CA-061-01 — un interrupteur éteint se voit sur %s', (background) => {
     expect(contrast(color('line-strong'), color(background))).toBeGreaterThanOrEqual(3);
   });
 

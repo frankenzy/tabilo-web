@@ -111,7 +111,7 @@ test.beforeAll(async ({ browser }) => {
   });
   await phone.goto('/login');
   await phone.getByLabel('Adresse e-mail').fill(WAITER.email);
-  await phone.getByLabel('Mot de passe').fill(WAITER.password);
+  await phone.getByLabel('Mot de passe', { exact: true }).fill(WAITER.password);
   await phone.getByRole('button', { name: 'Se connecter' }).click();
   await expect(phone).toHaveURL(/\/app\/commandes/);
 });

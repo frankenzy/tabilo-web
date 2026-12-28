@@ -75,7 +75,7 @@ function ReceiptSearch({ onFound }: { onFound: (request: Awaited<ReturnType<type
     if (number.trim()) search.mutate(number.trim());
   };
   return (
-    <form onSubmit={submit} role="search" className="flex h-11 items-center gap-1.5 rounded-(--radius-card) bg-surface pl-3 ring-1 ring-line-strong focus-within:ring-2 focus-within:ring-ink max-sm:order-1 max-sm:w-full">
+    <form onSubmit={submit} role="search" className="flex h-11 items-center gap-1.5 rounded-(--radius-card) bg-surface pl-3 ring-1 ring-line transition-shadow duration-(--duree-micro) ease-apple ring-inset hover:ring-line-strong/50 focus-within:ring-2 focus-within:ring-ink max-sm:order-1 max-sm:w-full">
       <ReceiptText className="size-4 shrink-0 text-ink-3" aria-hidden />
       <input
         value={number}

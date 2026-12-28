@@ -4,7 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { AlertTriangle, CheckCircle2, ChevronDown, Info, Loader2, X } from 'lucide-react';
 import {
   forwardRef, useEffect, useId, useLayoutEffect, useRef, useState,
-  type ButtonHTMLAttributes, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
+  type ButtonHTMLAttributes, type ComponentType, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '@/lib/utils';
 import { useToastStore } from '@/stores/toast.store';
@@ -60,9 +60,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   );
 });
 
-const CONTROL =
-  'w-full rounded-(--radius-control) bg-surface px-3 text-base text-ink ring-1 ring-inset ring-line-strong placeholder:text-ink-3 sm:text-sm ' +
-  'focus:outline-none focus:ring-2 focus:ring-ink disabled:bg-sunken disabled:text-ink-3 aria-[invalid=true]:ring-late';
+export const CONTROL_OUTLINE =
+  'ring-1 ring-inset ring-line outline-none transition-shadow duration-(--duree-micro) ease-apple ' +
+  'hover:ring-line-strong/50 focus:ring-2 focus:ring-ink disabled:ring-line aria-[invalid=true]:ring-late';
+
+const CONTROL = cn(
+  'w-full rounded-(--radius-control) bg-surface px-3 text-base text-ink placeholder:text-ink-3 disabled:bg-sunken disabled:text-ink-3 sm:text-sm',
+  CONTROL_OUTLINE,
+);
 
 interface FieldShellProps {
   label: string;
@@ -99,14 +104,30 @@ interface FieldProps {
   hint?: string;
 }
 
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & FieldProps>(function Input(
-  { label, error, hint, className, ...props },
+interface InputProps extends InputHTMLAttributes<HTMLInputElement>, FieldProps {
+  icon?: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+  trailing?: ReactNode;
+}
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+  { label, error, hint, icon: Icon, trailing, className, ...props },
   ref,
 ) {
   return (
     <FieldShell label={label} error={error} hint={hint}>
       {({ id, describedBy }) => (
-        <input ref={ref} id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} className={cn(CONTROL, 'h-11', className)} {...props} />
+        <div className="relative">
+          {Icon && <Icon className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />}
+          <input
+            ref={ref}
+            id={id}
+            aria-invalid={Boolean(error)}
+            aria-describedby={describedBy}
+            className={cn(CONTROL, 'h-12', Icon && 'pl-10', trailing && 'pr-12', className)}
+            {...props}
+          />
+          {trailing && <div className="absolute inset-y-0 right-0.5 flex items-center">{trailing}</div>}
+        </div>
       )}
     </FieldShell>
   );
@@ -131,7 +152,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
   return (
     <FieldShell label={label} error={error} hint={hint}>
       {({ id, describedBy }) => (
-        <select ref={ref} id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} className={cn(CONTROL, 'h-11 pr-8', className)} {...props}>
+        <select ref={ref} id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} className={cn(CONTROL, 'h-12 pr-8', className)} {...props}>
           {children}
         </select>
       )}
@@ -144,7 +165,7 @@ export function FilterSelect({ label, className, children, ...props }: SelectHTM
     <label className={cn('relative', className)}>
       <span className="sr-only">{label}</span>
       <select
-        className="h-11 w-full appearance-none truncate rounded-(--radius-card) bg-surface pr-9 pl-3 text-sm font-medium text-ink ring-1 ring-line-strong outline-none focus:ring-2 focus:ring-ink"
+        className={cn('h-11 w-full appearance-none truncate rounded-(--radius-card) bg-surface pr-9 pl-3 text-sm font-medium text-ink', CONTROL_OUTLINE)}
         {...props}
       >
         {children}

@@ -56,7 +56,7 @@ test.beforeAll(async ({ browser }) => {
   phone = await (await browser.newContext({ viewport: PHONE, isMobile: true, hasTouch: true, locale: 'fr-FR' })).newPage();
   await phone.goto('/plateforme');
   await phone.getByLabel('Adresse e-mail').fill(EMAIL);
-  await phone.getByLabel('Mot de passe').fill(ADMIN_PASSWORD);
+  await phone.getByLabel('Mot de passe', { exact: true }).fill(ADMIN_PASSWORD);
   await phone.getByRole('button', { name: 'Se connecter' }).click();
   await expect(phone.getByRole('navigation', { name: 'Console' }).last()).toBeVisible();
   api = await playwrightRequest.newContext({ baseURL: API, storageState: await phone.context().storageState() });

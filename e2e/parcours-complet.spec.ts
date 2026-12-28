@@ -46,7 +46,7 @@ test('un espace protégé renvoie vers la connexion', async ({ browser }) => {
   await page.goto('/app/dashboard');
   await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fdashboard/);
   await page.getByLabel('Adresse e-mail').fill('inconnu@example.test');
-  await page.getByLabel('Mot de passe').fill('mauvais-mot-de-passe');
+  await page.getByLabel('Mot de passe', { exact: true }).fill('mauvais-mot-de-passe');
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page.getByText('E-mail ou mot de passe incorrect.')).toBeVisible();
   await page.context().close();
@@ -63,11 +63,11 @@ test('le gérant crée son établissement', async () => {
   await owner.getByLabel('Nom', { exact: true }).fill('Koné');
   await owner.getByLabel('Téléphone').fill('07 08 09 10 11');
   await owner.getByLabel('Adresse e-mail').fill(OWNER.email);
-  await owner.getByLabel('Mot de passe').fill('court');
+  await owner.getByLabel('Mot de passe', { exact: true }).fill('court');
   await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
   await owner.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(owner.getByText('Au moins 10 caractères.')).toBeVisible();
-  await owner.getByLabel('Mot de passe').fill(OWNER.password);
+  await owner.getByLabel('Mot de passe', { exact: true }).fill(OWNER.password);
   await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
   await owner.getByRole('button', { name: 'Créer mon compte' }).click();
 
@@ -138,7 +138,7 @@ test('le gérant ajoute un serveur', async () => {
 test('le serveur se connecte, change son mot de passe et n’accède pas à l’administration', async () => {
   await waiter.goto('/login');
   await waiter.getByLabel('Adresse e-mail').fill(WAITER.email);
-  await waiter.getByLabel('Mot de passe').fill(WAITER.initial);
+  await waiter.getByLabel('Mot de passe', { exact: true }).fill(WAITER.initial);
   await waiter.getByRole('button', { name: 'Se connecter' }).click();
 
   await expect(waiter).toHaveURL(/\/app\/compte/);

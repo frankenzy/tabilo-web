@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus, Trash2 } from 'lucide-react';
+import { CONTROL_OUTLINE } from '@/components/ui';
 import { cn, randomId } from '@/lib/utils';
 
 /** Spec 038, R1 : un groupe d'options en cours d'édition. Les montants sont saisis en F (unités majeures). */
@@ -23,7 +24,7 @@ export interface OptionGroupDraft {
 export const newOption = (): OptionDraft => ({ key: randomId(), name: '', price: '0', isAvailable: true });
 export const newGroup = (): OptionGroupDraft => ({ key: randomId(), name: '', multiple: false, required: true, options: [newOption(), newOption()] });
 
-const field = 'h-9 rounded-lg border border-line bg-surface px-2.5 text-sm text-ink outline-none focus:border-ink-3';
+const field = cn('h-9 rounded-lg bg-surface px-2.5 text-sm text-ink', CONTROL_OUTLINE);
 
 /** Spec 038, P1 : groupes (nom, un ou plusieurs choix, obligatoire), options (nom, supplément, disponible). */
 export function OptionGroupsEditor({ groups, currency, onChange }: { groups: OptionGroupDraft[]; currency: string; onChange: (groups: OptionGroupDraft[]) => void }) {

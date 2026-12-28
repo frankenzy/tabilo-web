@@ -12,7 +12,7 @@ async function signIn(browser: Browser, options: Parameters<Browser['newContext'
   const page = await (await browser.newContext(options)).newPage();
   await page.goto('/login');
   await page.getByLabel(/e-mail/i).fill(OWNER.email);
-  await page.getByLabel('Mot de passe').fill(OWNER.password);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(OWNER.password);
   await page.getByRole('button', { name: /connecter/i }).click();
   await expect(page).toHaveURL(/\/app\//);
   return page;
@@ -55,7 +55,7 @@ test.beforeAll(async ({ browser }) => {
   await desk.getByLabel('Nom', { exact: true }).fill('Koné');
   await desk.getByLabel('Téléphone').fill('07 08 09 10 12');
   await desk.getByLabel('Adresse e-mail').fill(OWNER.email);
-  await desk.getByLabel('Mot de passe').fill(OWNER.password);
+  await desk.getByLabel('Mot de passe', { exact: true }).fill(OWNER.password);
   await desk.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
   await desk.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(desk).toHaveURL(/\/app\/tables/);
@@ -225,7 +225,7 @@ test('CA-061-09, 10 — squelette après 200 ms, jamais sur une réponse rapide'
 test('CA-061-11 — la console a les formes du restaurant', async () => {
   await desk.goto('/plateforme');
   const radius = (target: Locator) => target.evaluate((element) => parseFloat(getComputedStyle(element).borderRadius));
-  expect(await radius(desk.getByLabel('Mot de passe'))).toBe(12);
+  expect(await radius(desk.getByLabel('Mot de passe', { exact: true }))).toBe(12);
   expect(await radius(desk.getByRole('button', { name: 'Se connecter' }))).toBeGreaterThan(100);
 });
 

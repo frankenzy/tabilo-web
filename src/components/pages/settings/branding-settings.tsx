@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, ImagePlus, Trash2 } from 'lucide-react';
 import { useRef, useState, type CSSProperties } from 'react';
-import { Button, FormError } from '@/components/ui';
+import { Button, FormError, Input } from '@/components/ui';
 import { EstablishmentLogo } from '@/components/ui/establishment-logo';
 import { BRAND_COLORS, BRAND_PALETTE, brandVariables, DEFAULT_BRAND, WELCOME_MAX } from '@/constants/branding';
 import type { Establishment } from '@/contracts';
@@ -132,19 +132,14 @@ export function BrandingSettings({ data }: { data: Establishment }) {
           </p>
         </fieldset>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-ink">Mot d’accueil</span>
-          <input
-            value={welcome}
-            maxLength={WELCOME_MAX}
-            onChange={(event) => setWelcome(event.target.value)}
-            placeholder="Bienvenue chez nous !"
-            className="h-11 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink outline-none focus:border-ink-3"
-          />
-          <span className="text-xs text-ink-3">
-            Facultatif · {welcome.trim().length}/{WELCOME_MAX} caractères. Affiché une fois, sous le nom.
-          </span>
-        </label>
+        <Input
+          label="Mot d’accueil"
+          value={welcome}
+          maxLength={WELCOME_MAX}
+          onChange={(event) => setWelcome(event.target.value)}
+          placeholder="Bienvenue chez nous !"
+          hint={`Facultatif · ${welcome.trim().length}/${WELCOME_MAX} caractères. Affiché une fois, sous le nom.`}
+        />
 
         <QrSettings
           name={data.name}

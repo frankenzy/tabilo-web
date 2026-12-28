@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import {
   Card,
+  CONTROL_OUTLINE,
   ErrorState,
   Spinner,
   Tabs,
@@ -323,7 +324,7 @@ function DateSelect({
       <select
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-11 appearance-none pointer-fine:h-9 rounded-lg bg-surface pr-8 pl-3 text-sm font-medium text-ink ring-1 ring-line-strong outline-none focus:ring-2 focus:ring-brand"
+        className={cn('h-11 appearance-none pointer-fine:h-9 rounded-lg bg-surface pr-8 pl-3 text-sm font-medium text-ink', CONTROL_OUTLINE)}
       >
         {children}
       </select>

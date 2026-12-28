@@ -4,7 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ban, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock, Gift, Layers, Minus, Percent, PauseCircle, Plus, Search, SearchX, ShoppingBag, Sparkles, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Button, FormError, Textarea } from '@/components/ui';
+import { Button, CONTROL_OUTLINE, FormError, Textarea } from '@/components/ui';
 import type { GuestContext, GuestRequest, MenuCategory, MenuItem, OrderLine } from '@/contracts';
 import { CategoryImage } from '@/components/pages/menu/category-image';
 import { cn, randomId } from '@/lib/utils';
@@ -196,7 +196,10 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
               placeholder="Rechercher un plat…"
               aria-label="Rechercher dans la carte"
               enterKeyHint="search"
-              className="h-12 w-full rounded-full bg-surface pr-12 pl-12 text-base text-ink shadow-sm ring-1 ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className={cn(
+                'h-12 w-full rounded-full bg-surface pr-12 pl-12 text-base text-ink shadow-sm placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden',
+                CONTROL_OUTLINE,
+              )}
             />
             {query && (
               <button

@@ -1,5 +1,6 @@
 'use client';
 
+import { Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -9,6 +10,7 @@ import { fieldErrors, PASSWORD_MIN_LENGTH, registerSchema } from '@/contracts';
 import { authApi } from '@/services/api';
 import { restoreSession } from '@/services/auth/session';
 import { errorMessage } from '@/services/http';
+import { PasswordInput } from '@/components/pages/auth/password-input';
 import { ReferralCodeField } from '@/components/pages/auth/referral-code-field';
 import { forgetLink, type ReferralEntry } from '@/utils/referral';
 
@@ -114,11 +116,10 @@ export default function RegisterPage() {
             <Input label="Nom" name="lastName" autoComplete="family-name" error={errors.lastName} />
           </div>
           <Input label="Téléphone" name="phone" type="tel" autoComplete="tel" error={errors.phone} />
-          <Input label="Adresse e-mail" name="email" type="email" autoComplete="username" inputMode="email" error={errors.email} />
-          <Input
+          <Input icon={Mail} label="Adresse e-mail" name="email" type="email" autoComplete="username" inputMode="email" error={errors.email} />
+          <PasswordInput
             label="Mot de passe"
             name="password"
-            type="password"
             autoComplete="new-password"
             error={errors.password}
             hint={`${PASSWORD_MIN_LENGTH} caractères au minimum.`}

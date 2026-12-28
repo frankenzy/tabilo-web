@@ -57,7 +57,7 @@ test('le gérant ouvre son établissement et une table', async () => {
   await owner.getByLabel('Nom', { exact: true }).fill('Koné');
   await owner.getByLabel('Téléphone').fill('07 08 09 10 11');
   await owner.getByLabel('Adresse e-mail').fill(OWNER.email);
-  await owner.getByLabel('Mot de passe').fill(OWNER.password);
+  await owner.getByLabel('Mot de passe', { exact: true }).fill(OWNER.password);
   await owner.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();
   await owner.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(owner).toHaveURL(/\/app\/tables/);
