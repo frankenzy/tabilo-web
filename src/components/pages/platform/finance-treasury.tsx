@@ -20,7 +20,7 @@ export function TreasuryTab({ period }: { period: Period }) {
   const [cancelling, setCancelling] = useState<FinanceTransfer | null>(null);
   const query = useQuery({ queryKey: [...FINANCE_KEY, 'treasury', periodKey(period)], queryFn: () => financeApi.treasury(periodKey(period)) });
   if (query.isPending) return <Spinner />;
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (query.isLoadingError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const byAccount = new Map(query.data.accounts.map((row) => [row.account, row]));
 
   return (
@@ -31,11 +31,11 @@ export function TreasuryTab({ period }: { period: Period }) {
             const row = byAccount.get(account)!;
             return (
               <li key={account} className="flex flex-col rounded-2xl bg-paper p-4 ring-1 ring-line/70">
-                <span className="text-[13px] font-medium text-ink-3">{ACCOUNT_LABELS[account]}</span>
-                <span className={cn('tabular mt-1 text-[24px] leading-tight font-semibold tracking-[-0.02em]', row.balanceMinor < 0 ? 'text-late' : 'text-ink')}>
+                <span className="text-sm font-medium text-ink-3">{ACCOUNT_LABELS[account]}</span>
+                <span className={cn('tabular mt-1 text-2xl leading-tight font-semibold tracking-[-0.02em]', row.balanceMinor < 0 ? 'text-late' : 'text-ink')}>
                   {money(row.balanceMinor)}
                 </span>
-                <button type="button" onClick={() => setOpening(row)} className="mt-2 self-start text-[12px] text-ink-3 underline-offset-4 hover:text-ink hover:underline">
+                <button type="button" onClick={() => setOpening(row)} className="mt-2 min-h-11 self-start text-left text-xs pointer-fine:min-h-0 text-ink-3 underline-offset-4 hover:text-ink hover:underline">
                   {row.opening.isDefault ? 'Saisir le solde de départ' : `Départ : ${money(row.opening.amountMinor)} au ${dayLabel(row.opening.date)}`}
                 </button>
               </li>
@@ -55,20 +55,20 @@ export function TreasuryTab({ period }: { period: Period }) {
         ) : (
           <ul className="-mx-2 divide-y divide-line/60">
             {query.data.transfers.map((transfer) => (
-              <li key={transfer.id} className="flex items-center gap-3 px-2 py-3">
-                <span className="min-w-0 flex-1">
-                  <span className={cn('flex items-center gap-1.5 text-[14px] font-medium', transfer.cancelledAt ? 'text-ink-3 line-through' : 'text-ink')}>
+              <li key={transfer.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-2 py-3">
+                <span className="min-w-0 flex-1 basis-44">
+                  <span className={cn('flex items-center gap-1.5 text-sm font-medium', transfer.cancelledAt ? 'text-ink-3 line-through' : 'text-ink')}>
                     {ACCOUNT_LABELS[transfer.fromAccount]}
                     <ArrowRight className="size-3.5" aria-label="vers" />
                     {ACCOUNT_LABELS[transfer.toAccount]}
                   </span>
-                  <span className="block truncate text-[13px] text-ink-3">
+                  <span className="block truncate text-sm text-ink-3">
                     {transfer.cancelledAt
                       ? `Annulé : ${transfer.cancelReason ?? ''}`
                       : [dayLabel(transfer.date), transfer.feeMinor > 0 && `frais ${money(transfer.feeMinor)}`, transfer.note].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span className={cn('tabular text-[14px] font-semibold', transfer.cancelledAt ? 'text-ink-3 line-through' : 'text-ink')}>{money(transfer.amountMinor)}</span>
+                <span className={cn('tabular text-sm font-semibold', transfer.cancelledAt ? 'text-ink-3 line-through' : 'text-ink')}>{money(transfer.amountMinor)}</span>
                 {!transfer.cancelledAt && (
                   <Button size="sm" variant="secondary" onClick={() => setCancelling(transfer)}>Annuler</Button>
                 )}

@@ -59,7 +59,7 @@ export function ExpensesTab({ period }: { period: Period }) {
             <Repeat className="size-4" aria-hidden />
             Charges récurrentes
           </Button>
-          <span className="flex-1" />
+          <span className="flex-1 max-sm:hidden" />
           <FilterSelect label="Caisse" value={account} onChange={(event) => setAccount(event.target.value as PaymentMethod | '')}>
             <option value="">Toutes les caisses</option>
             {ACCOUNTS.map((value) => (
@@ -75,7 +75,7 @@ export function ExpensesTab({ period }: { period: Period }) {
         </div>
         {query.isPending ? (
           <Spinner />
-        ) : query.isError ? (
+        ) : query.isLoadingError ? (
           <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
         ) : query.data.items.length === 0 ? (
           <EmptyState title="Aucune dépense" description={account || category ? 'Aucune dépense ne correspond à ces filtres.' : 'Rien n’est enregistré sur cette période.'} />
@@ -103,13 +103,13 @@ function Proposals({ proposals, onConfirm }: { proposals: FinanceProposal[]; onC
       <ul className="-mx-2">
         {proposals.map((proposal) => (
           <li key={`${proposal.recurringId}-${proposal.month}`} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl px-2 py-2.5">
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-medium text-ink">{proposal.label}</span>
-              <span className="block truncate text-[13px] text-ink-3">
+            <span className="min-w-0 flex-1 basis-40">
+              <span className="block truncate text-sm font-medium text-ink">{proposal.label}</span>
+              <span className="block truncate text-sm text-ink-3">
                 Prévue le {dayLabel(proposal.dueDate)} · {ACCOUNT_LABELS[proposal.account]}
               </span>
             </span>
-            <span className="tabular text-[14px] font-semibold text-ink">{money(proposal.amountMinor)}</span>
+            <span className="tabular text-sm font-semibold text-ink">{money(proposal.amountMinor)}</span>
             <span className="flex gap-2">
               <Button size="sm" variant="secondary" loading={skip.isPending && skip.variables === proposal} onClick={() => skip.mutate(proposal)}>
                 Ignorer ce mois
@@ -132,7 +132,7 @@ export function IncomeTab({ period }: { period: Period }) {
   const payments = useQuery({ queryKey: [...FINANCE_KEY, 'payments', filter], queryFn: () => financeApi.payments(filter) });
   const incomes = useQuery({ queryKey: [...FINANCE_KEY, 'entries', 'income', filter], queryFn: () => financeApi.entries({ ...filter, kind: 'income' }) });
 
-  const failed = payments.error ?? incomes.error;
+  const failed = (payments.isLoadingError && payments.error) || (incomes.isLoadingError && incomes.error);
   return (
     <>
       <Card title="Encaissements" aside={payments.data && incomes.data && <span className="tabular">{money(payments.data.totalMinor + incomes.data.totalMinor)}</span>}>
@@ -141,7 +141,7 @@ export function IncomeTab({ period }: { period: Period }) {
             <Plus className="size-4" aria-hidden />
             Autre entrée
           </Button>
-          <span className="flex-1" />
+          <span className="flex-1 max-sm:hidden" />
           <FilterSelect label="Caisse" value={account} onChange={(event) => setAccount(event.target.value as PaymentMethod | '')}>
             <option value="">Toutes les caisses</option>
             {ACCOUNTS.map((value) => (
@@ -213,13 +213,13 @@ function Line({ title, detail, amountMinor, cancelled, attachment }: { title: st
   return (
     <>
       <span className="min-w-0 flex-1">
-        <span className={cn('flex items-center gap-1.5 text-[14px] font-medium text-ink', isCancelled && 'text-ink-3 line-through')}>
+        <span className={cn('flex items-center gap-1.5 text-sm font-medium text-ink', isCancelled && 'text-ink-3 line-through')}>
           <span className="truncate">{title}</span>
           {attachment && <Paperclip className="size-3.5 shrink-0 text-ink-3" aria-label="Justificatif joint" />}
         </span>
-        <span className="block truncate text-[13px] text-ink-3">{isCancelled ? `Annulé : ${cancelled ?? ''}` : detail}</span>
+        <span className="block truncate text-sm text-ink-3">{isCancelled ? `Annulé : ${cancelled ?? ''}` : detail}</span>
       </span>
-      <span className={cn('tabular shrink-0 text-[14px] font-semibold', isCancelled ? 'text-ink-3 line-through' : 'text-ink')}>{money(amountMinor)}</span>
+      <span className={cn('tabular shrink-0 text-sm font-semibold', isCancelled ? 'text-ink-3 line-through' : 'text-ink')}>{money(amountMinor)}</span>
     </>
   );
 }
@@ -250,7 +250,7 @@ function EntryDetail({ entry, onClose, onEdit }: { entry: FinanceEntry; onClose:
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()} title={entry.label} description={`${CATEGORY_LABELS[entry.category]} · ${ACCOUNT_LABELS[entry.account]}`}>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         <dt className="text-ink-3">Montant</dt>
         <dd className={cn('tabular font-semibold text-ink', entry.cancelledAt && 'line-through')}>{money(entry.amountMinor)}</dd>
         <dt className="text-ink-3">Date</dt>
@@ -278,7 +278,7 @@ function EntryDetail({ entry, onClose, onEdit }: { entry: FinanceEntry; onClose:
           </>
         )}
       </dl>
-      {entry.transferId && <p className="mt-4 rounded-lg bg-sunken px-3 py-2 text-[13px] text-ink-2">Frais d’un virement : ils s’annulent avec lui, depuis « Trésorerie ».</p>}
+      {entry.transferId && <p className="mt-4 rounded-lg bg-sunken px-3 py-2 text-sm text-ink-2">Frais d’un virement : ils s’annulent avec lui, depuis « Trésorerie ».</p>}
 
       <div className="mt-5 flex flex-wrap gap-2">
         {entry.attachment && <AttachmentButton entryId={entry.id} mime={entry.attachment.mime} />}
@@ -345,7 +345,7 @@ function AttachmentButton({ entryId, mime }: { entryId: string; mime: string }) 
 
 function AttachmentPicker({ label, loading, onFile }: { label: string; loading?: boolean; onFile: (file: File) => void }) {
   return (
-    <label className={cn('inline-flex cursor-pointer items-center gap-2 rounded-(--radius-button) px-3 py-1.5 text-[13px] font-medium text-ink ring-1 ring-line hover:bg-sunken', loading && 'pointer-events-none opacity-60')}>
+    <label className={cn('inline-flex cursor-pointer items-center gap-2 rounded-(--radius-button) px-3 py-1.5 text-sm font-medium text-ink ring-1 ring-line hover:bg-sunken', loading && 'pointer-events-none opacity-60')}>
       <Camera className="size-4" aria-hidden />
       {loading ? 'Envoi…' : label}
       <input
@@ -478,7 +478,7 @@ function EntryDialog({ form, period, onClose }: { form: EntryForm; period: Perio
         {form.mode !== 'edit' && (
           <div>
             <AttachmentPicker label={file ? file.name : 'Photo du reçu ou PDF (facultatif)'} onFile={pickFile} />
-            {errors.attachment && <p role="alert" className="mt-1.5 text-[13px] text-late">{errors.attachment}</p>}
+            {errors.attachment && <p role="alert" className="mt-1.5 text-sm text-late">{errors.attachment}</p>}
           </div>
         )}
         {form.mode === 'edit' && <Input label="Motif de la correction" name="reason" error={errors.reason} />}
@@ -538,21 +538,21 @@ function RecurringDialog({ onClose }: { onClose: () => void }) {
     <Dialog open onOpenChange={(open) => !open && onClose()} title="Charges récurrentes" description="Proposées chaque mois à partir du jour choisi, à confirmer dans « Dépenses ».">
       {query.isPending ? (
         <Spinner />
-      ) : query.isError ? (
+      ) : query.isLoadingError ? (
         <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
       ) : (
         <ul className="-mx-2 mb-4 divide-y divide-line/60">
-          {query.data.length === 0 && <li className="px-2 py-3 text-[14px] text-ink-3">Aucune charge récurrente.</li>}
+          {query.data.length === 0 && <li className="px-2 py-3 text-sm text-ink-3">Aucune charge récurrente.</li>}
           {query.data.map((charge) => (
             <li key={charge.id} className="px-2 py-3">
               <div className="flex items-center gap-3">
                 <span className="min-w-0 flex-1">
-                  <span className={cn('block truncate text-[14px] font-medium', charge.stoppedAt ? 'text-ink-3' : 'text-ink')}>{charge.label}</span>
-                  <span className="block truncate text-[13px] text-ink-3">
+                  <span className={cn('block truncate text-sm font-medium', charge.stoppedAt ? 'text-ink-3' : 'text-ink')}>{charge.label}</span>
+                  <span className="block truncate text-sm text-ink-3">
                     Le {charge.dayOfMonth} de chaque mois · {ACCOUNT_LABELS[charge.account]} · {CATEGORY_LABELS[charge.category]}
                   </span>
                 </span>
-                <span className="tabular text-[14px] font-semibold text-ink">{money(charge.amountMinor)}</span>
+                <span className="tabular text-sm font-semibold text-ink">{money(charge.amountMinor)}</span>
                 {charge.stoppedAt ? (
                   <Badge tone="neutral">Arrêtée</Badge>
                 ) : (

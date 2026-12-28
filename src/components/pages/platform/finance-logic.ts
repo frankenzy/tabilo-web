@@ -51,6 +51,11 @@ export function periodKey(period: Period): string {
   return period.kind === 'month' ? period.month : period.year;
 }
 
+export function parsePeriod(key: string, now = new Date()): Period {
+  if (/^\d{4}$/.test(key)) return { kind: 'year', year: key };
+  return { kind: 'month', month: /^\d{4}-(0[1-9]|1[0-2])$/.test(key) ? key : currentMonth(now) };
+}
+
 export function shiftPeriod(period: Period, step: number): Period {
   if (period.kind === 'year') return { kind: 'year', year: String(Number(period.year) + step) };
   const [year, month] = period.month.split('-').map(Number);

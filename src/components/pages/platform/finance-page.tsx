@@ -1,52 +1,58 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { ChevronRight, Download } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
-import { Button, Card, EmptyState, ErrorState, PageHeader, Spinner, Tabs } from '@/components/ui';
+import type { ReactNode } from 'react';
+import { Button, Card, EmptyState, ErrorState, PageHeader, Spinner } from '@/components/ui';
 import { SeriesChart } from '@/components/ui/charts/series-chart';
 import type { FinanceOverview, FinanceReceivable } from '@/contracts';
+import { useUrlParam } from '@/hooks/use-url-param';
 import { cn } from '@/lib/utils';
 import { financeApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { ExpensesTab, IncomeTab } from './finance-entries';
 import {
-  CATEGORY_LABELS, chartMonthLabel, currentMonth, dayLabel, FINANCE_KEY, isCurrentOrFuture, money, periodKey, periodLabel, shiftPeriod, signedMoney, togglePeriodKind,
+  CATEGORY_LABELS, chartMonthLabel, currentMonth, dayLabel, FINANCE_KEY, isCurrentOrFuture, money, parsePeriod, periodKey, periodLabel, shiftPeriod, signedMoney, togglePeriodKind,
   type Period,
 } from './finance-logic';
+import { SectionTabs, Stepper } from './platform-ui';
 import { TreasuryTab } from './finance-treasury';
 import { Avatar } from '@/components/ui/avatar';
 
-type Tab = 'overview' | 'expenses' | 'income' | 'treasury' | 'receivables';
+type Tab = 'apercu' | 'depenses' | 'encaissements' | 'tresorerie' | 'a-encaisser';
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'overview', label: 'Vue d’ensemble' },
-  { value: 'expenses', label: 'Dépenses' },
-  { value: 'income', label: 'Encaissements' },
-  { value: 'treasury', label: 'Trésorerie' },
-  { value: 'receivables', label: 'À encaisser' },
+  { value: 'apercu', label: 'Vue d’ensemble' },
+  { value: 'depenses', label: 'Dépenses' },
+  { value: 'encaissements', label: 'Encaissements' },
+  { value: 'tresorerie', label: 'Trésorerie' },
+  { value: 'a-encaisser', label: 'À encaisser' },
 ];
 
 /** Spec 057 : la finance de la plateforme, par mois ou par année. */
 export function FinancePage() {
-  const [period, setPeriod] = useState<Period>({ kind: 'month', month: currentMonth() });
-  const [tab, setTab] = useState<Tab>('overview');
-
+  const [tab, setTab] = useUrlParam<Tab>('onglet', 'apercu', TABS.map((item) => item.value));
+  const [key, setKey] = useUrlParam<string>('periode', currentMonth());
+  const period = parsePeriod(key);
+  const setPeriod = (next: Period) => setKey(periodKey(next));
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <PageHeader
-        className="mb-0"
+        compact
+        className="mb-0 max-sm:mb-0"
         title="Finance"
         description="Ce qui entre, ce qui sort, ce qui reste dans chaque caisse."
-        actions={tab !== 'receivables' && <PeriodBar period={period} onChange={setPeriod} />}
       />
-      <Tabs label="Finance" value={tab} onChange={setTab} tabs={TABS} />
-      {tab === 'overview' && <OverviewTab period={period} onOpen={setTab} />}
-      {tab === 'expenses' && <ExpensesTab period={period} />}
-      {tab === 'income' && <IncomeTab period={period} />}
-      {tab === 'treasury' && <TreasuryTab period={period} />}
-      {tab === 'receivables' && <ReceivablesTab />}
+      <div className="flex flex-wrap items-center justify-between gap-3 max-sm:flex-col max-sm:items-stretch">
+        <SectionTabs label="Finance" value={tab} onChange={setTab} tabs={TABS} />
+        {tab !== 'a-encaisser' && <PeriodBar period={period} onChange={setPeriod} />}
+      </div>
+      {tab === 'apercu' && <OverviewTab period={period} onOpen={setTab} />}
+      {tab === 'depenses' && <ExpensesTab period={period} />}
+      {tab === 'encaissements' && <IncomeTab period={period} />}
+      {tab === 'tresorerie' && <TreasuryTab period={period} />}
+      {tab === 'a-encaisser' && <ReceivablesTab />}
     </div>
   );
 }
@@ -67,27 +73,17 @@ function PeriodBar({ period, onChange }: { period: Period; onChange: (period: Pe
   });
   return (
     <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
-      <div className="flex items-center rounded-full bg-surface p-1 ring-1 ring-line">
-        <button type="button" onClick={() => onChange(shiftPeriod(period, -1))} className="rounded-full p-1.5 text-ink-2 hover:bg-sunken hover:text-ink" aria-label="Période précédente">
-          <ChevronLeft className="size-4" aria-hidden />
-        </button>
-        <span className="tabular min-w-[9.5rem] text-center text-[14px] font-semibold text-ink" aria-live="polite">
-          {periodLabel(period)}
-        </span>
-        <button
-          type="button"
-          onClick={() => onChange(shiftPeriod(period, 1))}
-          disabled={isCurrentOrFuture(period)}
-          className="rounded-full p-1.5 text-ink-2 hover:bg-sunken hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent"
-          aria-label="Période suivante"
-        >
-          <ChevronRight className="size-4" aria-hidden />
-        </button>
-      </div>
-      <Button variant="secondary" size="sm" onClick={() => onChange(togglePeriodKind(period))}>
+      <Stepper
+        label={periodLabel(period)}
+        previousLabel="Période précédente"
+        nextLabel="Période suivante"
+        isLast={isCurrentOrFuture(period)}
+        onShift={(step) => onChange(shiftPeriod(period, step))}
+      />
+      <Button variant="secondary" size="sm" className="max-sm:flex-1" onClick={() => onChange(togglePeriodKind(period))}>
         {period.kind === 'month' ? 'Voir l’année' : 'Voir un mois'}
       </Button>
-      <Button variant="secondary" size="sm" loading={download.isPending} onClick={() => download.mutate()}>
+      <Button variant="secondary" size="sm" className="max-sm:flex-1" loading={download.isPending} onClick={() => download.mutate()}>
         <Download className="size-4" aria-hidden />
         Exporter
       </Button>
@@ -98,22 +94,22 @@ function PeriodBar({ period, onChange }: { period: Period; onChange: (period: Pe
 function OverviewTab({ period, onOpen }: { period: Period; onOpen: (tab: Tab) => void }) {
   const query = useQuery({ queryKey: [...FINANCE_KEY, 'overview', periodKey(period)], queryFn: () => financeApi.overview(periodKey(period)) });
   if (query.isPending) return <Spinner />;
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (query.isLoadingError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const data = query.data;
   return (
     <>
       <ResultHero data={data} period={period} />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Shortcut label="Trésorerie, toutes caisses" value={money(data.treasuryMinor)} negative={data.treasuryMinor < 0} detail="solde actuel" onClick={() => onOpen('treasury')} />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Shortcut label="Trésorerie, toutes caisses" value={money(data.treasuryMinor)} negative={data.treasuryMinor < 0} detail="solde actuel" onClick={() => onOpen('tresorerie')} />
         <Shortcut
           label="À encaisser sous 30 jours"
           value={money(data.receivables.upcomingMinor + data.receivables.overdueMinor)}
           detail={data.receivables.overdueCount > 0 ? `dont ${money(data.receivables.overdueMinor)} en retard` : 'aucun retard'}
           warning={data.receivables.overdueCount > 0}
-          onClick={() => onOpen('receivables')}
+          onClick={() => onOpen('a-encaisser')}
         />
       </div>
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <MonthsChart data={data} className="lg:col-span-2" />
         <Categories data={data} />
       </div>
@@ -125,26 +121,26 @@ function OverviewTab({ period, onOpen }: { period: Period; onOpen: (tab: Tab) =>
 function ResultHero({ data, period }: { data: FinanceOverview; period: Period }) {
   const positive = data.resultMinor >= 0;
   return (
-    <section className="relative overflow-hidden rounded-[24px] bg-ink text-white shadow-[0_20px_50px_-24px_rgb(27_25_23/0.6)]">
+    <section className="relative overflow-hidden rounded-(--radius-card) bg-ink text-white ">
       <div aria-hidden className={cn('pointer-events-none absolute -top-32 -right-24 size-[420px] rounded-full blur-[90px]', positive ? 'bg-done/25' : 'bg-late/30')} />
       <div className="relative p-6 lg:p-8">
-        <p className="text-[13px] font-medium text-white/55">Résultat · {periodLabel(period)}</p>
-        <p className={cn('tabular mt-2 text-[44px] leading-none font-semibold tracking-[-0.035em] lg:text-[52px]', positive ? 'text-[#7ee2ad]' : 'text-[#ffb4ab]')}>
+        <p className="text-sm font-medium text-white/55">Résultat · {periodLabel(period)}</p>
+        <p className={cn('tabular mt-2 text-3xl leading-none whitespace-nowrap font-semibold tracking-[-0.035em] sm:text-5xl', positive ? 'text-done-soft' : 'text-late-soft')}>
           {signedMoney(data.resultMinor)}
         </p>
       </div>
-      <dl className="relative grid grid-cols-2 border-t border-white/10">
+      <dl className="relative grid grid-cols-1 border-t sm:grid-cols-2 border-white/10">
         <div className="px-6 py-5 lg:px-8">
-          <dt className="text-[12px] font-medium text-white/55">Encaissé</dt>
-          <dd className="tabular mt-1 text-[24px] leading-tight font-semibold tracking-[-0.02em]">{money(data.collected.totalMinor)}</dd>
-          <dd className="mt-0.5 truncate text-[12px] text-white/45">
+          <dt className="text-xs font-medium text-white/55">Encaissé</dt>
+          <dd className="tabular mt-1 text-2xl leading-tight font-semibold tracking-[-0.02em]">{money(data.collected.totalMinor)}</dd>
+          <dd className="mt-0.5 truncate text-xs text-white/45">
             {data.collected.otherMinor > 0 ? `dont ${money(data.collected.otherMinor)} hors abonnements` : 'abonnements'}
           </dd>
         </div>
-        <div className="border-l border-white/10 px-6 py-5 lg:px-8">
-          <dt className="text-[12px] font-medium text-white/55">Dépensé</dt>
-          <dd className="tabular mt-1 text-[24px] leading-tight font-semibold tracking-[-0.02em]">{money(data.spentMinor)}</dd>
-          <dd className="mt-0.5 truncate text-[12px] text-white/45">dépenses confirmées</dd>
+        <div className="border-white/10 px-6 max-sm:border-t sm:border-l py-5 lg:px-8">
+          <dt className="text-xs font-medium text-white/55">Dépensé</dt>
+          <dd className="tabular mt-1 text-2xl leading-tight font-semibold tracking-[-0.02em]">{money(data.spentMinor)}</dd>
+          <dd className="mt-0.5 truncate text-xs text-white/45">dépenses confirmées</dd>
         </div>
       </dl>
     </section>
@@ -156,12 +152,12 @@ function Shortcut({ label, value, detail, negative, warning, onClick }: { label:
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-center justify-between gap-4 rounded-[20px] bg-surface p-5 text-left shadow-[0_1px_2px_rgb(27_25_23/0.04)] ring-1 ring-line transition-colors hover:ring-ink/20 lg:p-6"
+      className="group flex items-center justify-between gap-4 rounded-(--radius-card) bg-surface p-5 text-left ring-1 ring-line transition-colors hover:ring-ink/20 lg:p-6"
     >
       <span className="min-w-0">
-        <span className="block text-[13px] font-medium text-ink-3">{label}</span>
-        <span className={cn('tabular mt-1 block text-[26px] leading-tight font-semibold tracking-[-0.02em]', negative ? 'text-late' : 'text-ink')}>{value}</span>
-        <span className={cn('mt-0.5 block truncate text-[13px]', warning ? 'text-late' : 'text-ink-3')}>{detail}</span>
+        <span className="block text-sm font-medium text-ink-3">{label}</span>
+        <span className={cn('tabular mt-1 block text-2xl leading-tight font-semibold tracking-[-0.02em]', negative ? 'text-late' : 'text-ink')}>{value}</span>
+        <span className={cn('mt-0.5 block truncate text-sm', warning ? 'text-late' : 'text-ink-3')}>{detail}</span>
       </span>
       <ChevronRight className="size-5 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
     </button>
@@ -215,7 +211,7 @@ function Categories({ data }: { data: FinanceOverview }) {
         <ul className="flex flex-col gap-3.5">
           {data.byCategory.map((row) => (
             <li key={row.category}>
-              <div className="flex items-baseline justify-between gap-3 text-[14px]">
+              <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="truncate text-ink">{CATEGORY_LABELS[row.category]}</span>
                 <span className="tabular shrink-0 font-medium text-ink">{money(row.amountMinor)}</span>
               </div>
@@ -223,7 +219,7 @@ function Categories({ data }: { data: FinanceOverview }) {
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken">
                   <span className="block h-full rounded-full bg-late/70" style={{ width: `${row.percent}%` }} />
                 </span>
-                <span className="tabular w-9 text-right text-[12px] text-ink-3">{row.percent} %</span>
+                <span className="tabular w-9 text-right text-xs text-ink-3">{row.percent} %</span>
               </div>
             </li>
           ))}
@@ -237,10 +233,10 @@ function Categories({ data }: { data: FinanceOverview }) {
 function ReceivablesTab() {
   const query = useQuery({ queryKey: [...FINANCE_KEY, 'receivables'], queryFn: financeApi.receivables });
   if (query.isPending) return <Spinner />;
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (query.isLoadingError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const { overdue, upcoming, overdueMinor, upcomingMinor } = query.data;
   return (
-    <div className="grid gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <Card title={`En retard · ${overdue.length}`} aside={<span className="tabular">{money(overdueMinor)}</span>}>
         {overdue.length === 0 ? (
           <EmptyState title="Aucun retard" />
@@ -267,12 +263,12 @@ function ReceivableList({ rows, detail }: { rows: FinanceReceivable[]; detail: (
           <Link href={`/plateforme/comptes/${row.tenantId}`} className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-paper">
             <Avatar tinted name={row.name} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-medium text-ink">{row.name}</span>
-              <span className="block truncate text-[13px] text-ink-3">
+              <span className="block truncate text-sm font-medium text-ink">{row.name}</span>
+              <span className="block truncate text-sm text-ink-3">
                 {row.planName} · {detail(row)}
               </span>
             </span>
-            <span className="tabular shrink-0 text-[14px] font-semibold text-ink">{money(row.expectedMinor)}</span>
+            <span className="tabular shrink-0 text-sm font-semibold text-ink">{money(row.expectedMinor)}</span>
           </Link>
         </li>
       ))}
