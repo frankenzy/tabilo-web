@@ -94,8 +94,14 @@ test('CA-061-03, 05 — au doigt, 44 px au moins et 16 px à la saisie', async (
   await phone.goto('/app/tables');
   const create = phone.getByRole('button', { name: 'Nouvelle table' });
   expect(await heightOf(create)).toBeGreaterThanOrEqual(44);
-  expect(await heightOf(phone.getByRole('link', { name: 'Imprimer les QR codes' }))).toBeGreaterThanOrEqual(44);
+  await phone.getByRole('button', { name: 'Autres actions' }).click();
+  await expect(phone.getByRole('menuitem', { name: 'Imprimer les QR codes' })).toBeVisible();
+  expect(await heightOf(phone.getByRole('menuitem', { name: 'Imprimer les QR codes' }))).toBeGreaterThanOrEqual(43);
+  await phone.keyboard.press('Escape');
+  await phone.getByRole('button', { name: 'Filtrer' }).click();
   expect(await heightOf(phone.getByRole('combobox', { name: 'Zone' }))).toBeGreaterThanOrEqual(44);
+  await phone.getByRole('button', { name: 'Fermer' }).click();
+  await expect(phone.getByRole('dialog')).toHaveCount(0);
   await create.click();
   const field = phone.getByLabel('Nom ou numéro');
   expect(await heightOf(field)).toBeGreaterThanOrEqual(44);

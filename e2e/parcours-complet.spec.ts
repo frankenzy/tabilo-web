@@ -113,8 +113,9 @@ test('le gérant crée une zone, une table et récupère le QR code', async () =
 
   // Le téléphone enchaîne deux demandes dans ce parcours : pas de délai entre elles.
   await owner.getByRole('link', { name: 'Paramètres' }).click();
+  await owner.getByRole('link', { name: /^Limites et sécurité/ }).click();
   await owner.getByLabel('Délai entre deux demandes (secondes)').fill('0');
-  await owner.locator('form', { has: owner.getByLabel('Délai entre deux demandes (secondes)') }).getByRole('button', { name: 'Enregistrer' }).click();
+  await owner.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await expect(owner.getByText('Paramètres enregistrés')).toBeVisible();
 });
 
@@ -127,8 +128,8 @@ test('le gérant ajoute un serveur', async () => {
   await owner.getByLabel('Rôle').selectOption({ label: 'Serveur' });
   await owner.getByLabel('Mot de passe initial').fill(WAITER.initial);
   await owner.getByRole('button', { name: 'Ajouter', exact: true }).click();
-  await expect(owner.getByText('Koffi Yao')).toBeVisible();
-  await expect(owner.getByText('Mot de passe à changer')).toBeVisible();
+  await expect(owner.getByRole('row', { name: /Koffi Yao/ })).toBeVisible();
+  await expect(owner.getByRole('row', { name: /Koffi Yao/ }).getByText('Mot de passe à changer')).toBeVisible();
 
   await owner.getByRole('tab', { name: 'Rôles' }).click();
   await expect(owner.getByRole('columnheader', { name: /Gérant/ })).toBeVisible();
@@ -237,6 +238,7 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
   await owner.keyboard.press('Escape');
 
   await owner.getByRole('link', { name: 'Rapport' }).click();
+  await owner.getByRole('tab', { name: 'Service' }).click();
   await expect(owner.getByText('Prise en charge médiane').first()).toBeVisible();
   await expect(owner.getByRole('rowheader', { name: /De l'eau/ })).toBeVisible();
   await expect(owner.getByRole('rowheader', { name: /Koffi Yao/ })).toBeVisible();
@@ -249,14 +251,14 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
 test('le gérant configure types de demande et règles d’escalade', async () => {
   await owner.getByRole('link', { name: 'Paramètres' }).click();
 
-  await owner.getByRole('tab', { name: 'Types de demande' }).click();
+  await owner.getByRole('link', { name: /^Types de demande/ }).click();
   await owner.getByRole('button', { name: 'Ajouter' }).click();
   await owner.getByLabel('Libellé').fill('Un café');
   await owner.getByRole('button', { name: 'Café', exact: true }).click();
   await owner.getByRole('button', { name: 'Ajouter', exact: true }).last().click();
   await expect(owner.getByText('Un café')).toBeVisible();
 
-  await owner.getByRole('tab', { name: 'Escalade' }).click();
+  await owner.getByRole('link', { name: /^Escalade/ }).click();
   await expect(owner.getByText('Non prise en charge après 5 min')).toBeVisible();
   await owner.getByRole('button', { name: 'Ajouter' }).click();
   await owner.getByLabel('Nom', { exact: true }).fill('Addition lente');

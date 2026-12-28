@@ -76,8 +76,9 @@ test('le gérant ouvre son établissement et une table', async () => {
 
   // Le test enchaîne commande et appel depuis le même téléphone : pas de délai entre deux demandes.
   await owner.getByRole('link', { name: 'Paramètres' }).click();
+  await owner.getByRole('link', { name: /^Limites et sécurité/ }).click();
   await owner.getByLabel('Délai entre deux demandes (secondes)').fill('0');
-  await owner.locator('form', { has: owner.getByLabel('Délai entre deux demandes (secondes)') }).getByRole('button', { name: 'Enregistrer' }).click();
+  await owner.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await expect(owner.getByText('Paramètres enregistrés')).toBeVisible();
 });
 
@@ -119,7 +120,7 @@ test('CA-001-01, 03, 05, 07, 27 — le gérant construit sa carte', async () => 
   await owner.keyboard.press('Escape');
 
   // CA-001-07 : photo choisie dans le navigateur, réduite, envoyée (PUT) puis affichée.
-  await owner.locator('li').filter({ hasText: 'Garba' }).getByRole('button', { name: 'Modifier' }).click();
+  await owner.getByRole('button', { name: /^Garba/ }).click();
   await owner.getByRole('dialog').locator('input[type=file]').setInputFiles({ name: 'garba.png', mimeType: 'image/png', buffer: PNG });
   await expect(owner.getByRole('dialog').getByRole('img', { name: 'Aperçu' })).toBeVisible();
   await owner.getByRole('dialog').getByRole('button', { name: 'Enregistrer' }).click();
@@ -127,10 +128,14 @@ test('CA-001-01, 03, 05, 07, 27 — le gérant construit sa carte', async () => 
   await expect(owner.getByRole('img', { name: 'Garba' })).toBeVisible();
   await expect.poll(() => owner.getByRole('img', { name: 'Garba' }).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
+  await owner.getByRole('button', { name: 'Autres actions' }).click();
+  await owner.getByRole('menuitem', { name: 'Réorganiser les rubriques' }).click();
   await owner.getByRole('button', { name: 'Monter la rubrique Plats' }).click();
+  await expect(owner.getByRole('listitem').filter({ hasText: 'Plats' }).getByRole('button', { name: 'Monter la rubrique Plats' })).toBeDisabled();
+  await owner.getByRole('button', { name: 'Terminé' }).click();
   await expect(owner.getByRole('heading', { level: 2 }).first()).toContainText('Plats');
 
-  const alloco = owner.locator('li').filter({ hasText: 'Alloco' }).getByLabel('Disponible');
+  const alloco = owner.getByRole('switch', { name: 'Alloco disponible' });
   await alloco.click();
   await expect(alloco).not.toBeChecked();
   await expect(owner.locator('li').filter({ hasText: 'Alloco' }).getByText('Épuisé')).toBeVisible();
@@ -376,7 +381,7 @@ test('CA-001-22, 23 — le service reçoit la commande avec son contenu et la tr
 
 test('CA-001-13, R14 — commande suspendue : la carte reste consultable, sans panier', async () => {
   await owner.getByRole('link', { name: 'Paramètres' }).click();
-  await owner.getByRole('tab', { name: 'Types de demande' }).click();
+  await owner.getByRole('link', { name: /^Types de demande/ }).click();
   const row = owner.locator('li').filter({ hasText: 'Commandes de la carte' });
   await expect(row.getByRole('button', { name: 'Supprimer' })).toHaveCount(0);
   await row.getByRole('button', { name: 'Modifier' }).click();

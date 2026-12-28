@@ -270,6 +270,7 @@ test('CA-063-13 — l’état des demandes se lit dans « Rapport »', async () 
   await open(manager);
   await expect(manager.getByRole('tablist', { name: 'Découpage du graphique' })).toHaveCount(0);
   await manager.goto('/app/statistiques');
+  await manager.getByRole('tab', { name: 'Service' }).click();
   const states = manager.getByRole('region', { name: 'État des demandes' });
   await expect(states.getByRole('tab', { name: 'Heure' })).toHaveAttribute('aria-selected', 'true');
   await expect(states.getByRole('combobox', { name: 'Année' })).toBeVisible();
