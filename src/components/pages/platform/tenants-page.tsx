@@ -1,19 +1,22 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronRight, Search, X } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { EmptyState, ErrorState, PageHeader, Spinner, Tabs } from '@/components/ui';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Button, Card, EmptyState, ErrorState, PageHeader, Spinner } from '@/components/ui';
+import { SearchField } from '@/components/ui/filters';
 import type { AccountState, PlatformTenantRow } from '@/contracts';
+import { useUrlParam } from '@/hooks/use-url-param';
 import { cn } from '@/lib/utils';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
-import { daysFrom, relativeDay } from './platform-dashboard-logic';
-import { AccountStatus } from './platform-ui';
+import { dateFr, daysFrom, relativeDay } from './platform-dashboard-logic';
+import { AccountStatus, SectionTabs } from './platform-ui';
 import { Avatar } from '@/components/ui/avatar';
 
+const PAGE = 50;
 const FILTERS: { value: AccountState | 'all'; label: string }[] = [
   { value: 'all', label: 'Tous' },
   { value: 'trial', label: 'Essai' },
@@ -21,8 +24,6 @@ const FILTERS: { value: AccountState | 'all'; label: string }[] = [
   { value: 'past_due', label: 'En retard' },
   { value: 'suspended', label: 'Suspendus' },
 ];
-export const dateFr = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
-
 /** Échéance à moins d'une semaine : à surveiller ; dépassée : en retard. */
 function dueTone(days: number) {
   if (days < 0) return 'text-late';
@@ -32,8 +33,22 @@ function dueTone(days: number) {
 
 /** Spec 036, P1 : les comptes clients, leur état et leur activité, d'un coup d'œil. */
 export function TenantsPage() {
-  const [state, setState] = useState<AccountState | 'all'>('all');
-  const [q, setQ] = useState('');
+  const selected = useSearchParams().toString();
+  const hrefOf = (id: string) => `/plateforme/comptes/${id}${selected && `?${selected}`}`;
+  const [state, setState] = useUrlParam('etat', 'all', FILTERS.map((filter) => filter.value));
+  const [q, setQ] = useUrlParam<string>('q', '');
+  // L'adresse suit la frappe avec un léger retard : le champ garde sa propre valeur, et se vide si l'adresse perd la recherche.
+  const [typed, setTyped] = useState(q);
+  useEffect(() => {
+    if (q === '' && !new URLSearchParams(window.location.search).has('q')) setTyped('');
+  }, [q]);
+  const search = (value: string) => {
+    setTyped(value);
+    setQ(value);
+  };
+  const selection = `${state} ${q}`;
+  const [shown, setShown] = useState({ selection, count: PAGE });
+  const count = shown.selection === selection ? shown.count : PAGE;
   const query = useQuery({
     queryKey: ['platform', 'tenants', state, q],
     queryFn: () => platformApi.tenants({ state: state === 'all' ? undefined : state, q: q.trim() || undefined }),
@@ -42,81 +57,53 @@ export function TenantsPage() {
   const tenants = query.data ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <PageHeader
-        className="mb-0"
-        title="Comptes clients"
+        compact
+        className="mb-0 max-sm:mb-0"
+        title="Clients"
         description="Les restaurants abonnés, leur formule, leur échéance et leur activité."
-        actions={
-          query.data && (
-            <p className="sm:text-right">
-              <span className="tabular block text-[28px] leading-none font-semibold tracking-[-0.03em] text-ink">{tenants.length}</span>
-              <span className="text-[13px] text-ink-3">compte{tenants.length > 1 ? 's' : ''} affiché{tenants.length > 1 ? 's' : ''}</span>
-            </p>
-          )
-        }
+        actions={query.isSuccess && <p className="tabular text-sm text-ink-2">{`${tenants.length} compte${tenants.length > 1 ? 's' : ''}`}</p>}
       />
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Tabs label="État" value={state} onChange={setState} tabs={FILTERS} />
-        <label className="relative block w-full sm:max-w-[300px]">
-          <span className="sr-only">Rechercher un compte</span>
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
-          <input
-            type="search"
-            value={q}
-            onChange={(event) => setQ(event.target.value)}
-            placeholder="Nom du compte"
-            className="h-10 w-full rounded-xl border border-line-strong bg-surface pr-10 pl-10 text-[14px] text-ink outline-none transition-shadow placeholder:text-ink-3 focus:border-ink-3 focus:ring-4 focus:ring-ink/5 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {q && (
-            <button
-              type="button"
-              aria-label="Effacer la recherche"
-              onClick={() => setQ('')}
-              className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-ink-3 hover:bg-sunken hover:text-ink"
-            >
-              <X className="size-3.5" aria-hidden />
-            </button>
-          )}
-        </label>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <SearchField label="Rechercher un client" placeholder="Nom, téléphone, e-mail, reçu…" value={typed} onChange={search} className="sm:order-last sm:w-80" />
+        <SectionTabs label="État" value={state} onChange={setState} tabs={FILTERS} />
       </div>
 
       {query.isPending ? (
         <Spinner />
-      ) : query.isError ? (
+      ) : query.isLoadingError ? (
         <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />
       ) : tenants.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-line py-14">
-          <EmptyState title="Aucun compte" description="Aucun compte ne correspond à ce filtre." />
-        </div>
+        <EmptyState title="Aucun compte" description="Aucun compte ne correspond à ce filtre." />
       ) : (
-        <section
-          aria-busy={query.isFetching}
-          className={cn(
-            'overflow-hidden rounded-[20px] bg-surface shadow-[0_1px_2px_rgb(27_25_23/0.04)] ring-1 ring-line transition-opacity',
-            query.isFetching && 'opacity-70',
+        <>
+          <Card className={cn('overflow-hidden transition-opacity', query.isPlaceholderData && 'opacity-70')}>
+            <TenantTable tenants={tenants.slice(0, count)} hrefOf={hrefOf} />
+            <ul aria-label="Comptes clients" className="divide-y divide-line lg:hidden">
+              {tenants.slice(0, count).map((row) => (
+                <TenantLine key={row.id} row={row} href={hrefOf(row.id)} />
+              ))}
+            </ul>
+          </Card>
+          {tenants.length > count && (
+            <Button variant="secondary" className="self-center" onClick={() => setShown({ selection, count: count + PAGE })}>
+              Afficher la suite
+            </Button>
           )}
-        >
-          <TenantTable tenants={tenants} />
-          <ul className="divide-y divide-line lg:hidden">
-            {tenants.map((row) => (
-              <TenantCard key={row.id} row={row} />
-            ))}
-          </ul>
-        </section>
+        </>
       )}
     </div>
   );
 }
 
-function TenantTable({ tenants }: { tenants: PlatformTenantRow[] }) {
+function TenantTable({ tenants, hrefOf }: { tenants: PlatformTenantRow[]; hrefOf: (id: string) => string }) {
   const router = useRouter();
   const busiest = Math.max(1, ...tenants.map((row) => row.orders30d));
   return (
-    <table className="hidden w-full text-left text-[14px] lg:table">
+    <table className="hidden w-full text-left text-sm lg:table">
       <thead>
-        <tr className="border-b border-line bg-paper/60 text-[12px] text-ink-3">
+        <tr className="border-b border-line bg-paper/60 text-xs text-ink-3">
           <th className="py-3 pr-4 pl-6 font-medium">Compte</th>
           <th className="px-4 py-3 font-medium">État</th>
           <th className="px-4 py-3 font-medium">Échéance</th>
@@ -130,7 +117,7 @@ function TenantTable({ tenants }: { tenants: PlatformTenantRow[] }) {
       <tbody className="divide-y divide-line">
         {tenants.map((row) => {
           const due = daysFrom(row.paidUntil);
-          const href = `/plateforme/comptes/${row.id}`;
+          const href = hrefOf(row.id);
           return (
             <tr key={row.id} onClick={() => router.push(href)} className="group cursor-pointer transition-colors hover:bg-paper">
               <td className="py-3.5 pr-4 pl-6">
@@ -140,7 +127,7 @@ function TenantTable({ tenants }: { tenants: PlatformTenantRow[] }) {
                     <Link href={href} onClick={(event) => event.stopPropagation()} className="block truncate font-medium text-ink outline-none focus-visible:underline">
                       {row.name}
                     </Link>
-                    <p className="text-[13px] text-ink-3">{row.planName}</p>
+                    <p className="text-sm text-ink-3">{row.planName}</p>
                   </div>
                 </div>
               </td>
@@ -149,7 +136,7 @@ function TenantTable({ tenants }: { tenants: PlatformTenantRow[] }) {
               </td>
               <td className="px-4 py-3.5">
                 <p className="tabular text-ink">{dateFr(row.paidUntil)}</p>
-                <p className={cn('text-[13px]', dueTone(due))}>{relativeDay(due)}</p>
+                <p className={cn('text-sm', dueTone(due))}>{relativeDay(due)}</p>
               </td>
               <td className="tabular px-4 py-3.5 text-right text-ink">{row.establishments}</td>
               <td className="tabular px-4 py-3.5 text-right text-ink">{row.tables}</td>
@@ -173,33 +160,20 @@ function TenantTable({ tenants }: { tenants: PlatformTenantRow[] }) {
   );
 }
 
-function TenantCard({ row }: { row: PlatformTenantRow }) {
+function TenantLine({ row, href }: { row: PlatformTenantRow; href: string }) {
   const due = daysFrom(row.paidUntil);
   return (
     <li>
-      <Link href={`/plateforme/comptes/${row.id}`} className="block px-5 py-4 transition-colors hover:bg-paper">
-        <div className="flex items-center gap-3">
-          <Avatar tinted name={row.name} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-medium text-ink">{row.name}</p>
-            <p className="text-[13px] text-ink-3">{row.planName}</p>
-          </div>
+      <Link href={href} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-paper">
+        <Avatar tinted name={row.name} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-ink">{row.name}</span>
+          <span className="block text-sm text-ink-2">{row.planName}</span>
+        </span>
+        <span className="flex shrink-0 flex-col items-end">
           <AccountStatus state={row.accountState} />
-        </div>
-        <dl className="mt-3 grid grid-cols-3 gap-3 text-[13px] [&_dt]:whitespace-nowrap">
-          <div>
-            <dt className="text-ink-3">Échéance</dt>
-            <dd className={cn('font-medium', dueTone(due))}>{relativeDay(due)}</dd>
-          </div>
-          <div>
-            <dt className="text-ink-3">Tables</dt>
-            <dd className="tabular font-medium text-ink">{row.tables}</dd>
-          </div>
-          <div>
-            <dt className="text-ink-3">Commandes 30 j</dt>
-            <dd className="tabular font-medium text-ink">{row.orders30d.toLocaleString('fr-FR')}</dd>
-          </div>
-        </dl>
+          <span className={cn('text-sm', dueTone(due))}>{relativeDay(due)}</span>
+        </span>
       </Link>
     </li>
   );
