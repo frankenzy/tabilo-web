@@ -2,10 +2,10 @@
 
 import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Lock, Plus } from 'lucide-react';
+import { Check, ChevronRight, Lock, Plus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useStaff } from '@/components/pages/requests/use-requests';
-import { Badge, Button, Checkbox, Switch, ConfirmDialog, Dialog, DialogActions, DialogCancel, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
+import { Badge, Button, Card, Checkbox, Switch, ConfirmDialog, Dialog, DialogActions, DialogCancel, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
 import { fieldErrors, PASSWORD_MIN_LENGTH, staffSchema, type Role, type StaffMember } from '@/contracts';
 import { estKey, useEstablishmentId, useTimezone } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
@@ -50,6 +50,7 @@ export function TeamPage() {
   return (
     <>
       <PageHeader
+        compact
         title="Employés"
         description="Membres, rôles et permissions."
         actions={
@@ -87,64 +88,95 @@ export function TeamPage() {
 }
 
 function Members({ onDialog }: { onDialog: (dialog: TeamDialog) => void }) {
-  const { data, isPending, isError, error, refetch } = useStaff();
+  const { data, isPending, isLoadingError, error, refetch } = useStaff();
   const timezone = useTimezone();
   const me = useAuthStore((state) => state.me);
   if (isPending) return <Spinner />;
-  if (isError) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
+  if (isLoadingError) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
 
   return (
-    <DataTable label="Membres de l’établissement" minWidth={720}>
-      <THead>
-        <Th>Employé</Th>
-        <Th>Rôle</Th>
-        <Th>Statut</Th>
-        <Th>Dernière connexion</Th>
-        <th className="w-10 border-b border-line bg-sunken/85" aria-hidden />
-      </THead>
-      <TBody>
-        {data.map((member) => {
-          const self = member.id === me?.id;
-          return (
-            <TRow key={member.id} onOpen={() => onDialog({ kind: 'member', member })} label={`${member.firstName} ${member.lastName}, ${member.role.name}`}>
-              <Td>
-                <span className="flex items-center gap-3">
-                  <Avatar name={`${member.firstName} ${member.lastName}`} className="size-9" />
-                  <CellStack
-                    primary={
-                      <>
-                        {member.firstName} {member.lastName}
-                        {self && <span className="font-normal text-ink-3"> (vous)</span>}
-                      </>
-                    }
-                    secondary={member.email}
-                  />
+    <>
+      <Card className="overflow-hidden sm:hidden">
+        <ul aria-label="Membres de l’établissement" className="divide-y divide-line">
+          {data.map((member) => (
+            <li key={member.id}>
+              <button type="button" onClick={() => onDialog({ kind: 'member', member })} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                <Avatar name={`${member.firstName} ${member.lastName}`} className="size-10" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink">
+                    {member.firstName} {member.lastName}
+                    {member.id === me?.id && <span className="font-normal text-ink-2"> (vous)</span>}
+                  </span>
+                  <span className="block text-sm text-ink-2">
+                    {member.role.name} · {member.lastLoginAt ? `vu le ${formatDateTime(member.lastLoginAt, timezone)}` : 'jamais connecté'}
+                  </span>
+                  {(!isOrdinary(member) || member.revokedPermissions.length > 0) && (
+                    <span className="mt-1 flex flex-wrap gap-1">
+                      {!isOrdinary(member) && <MemberStatus member={member} />}
+                      {member.revokedPermissions.length > 0 && <Badge tone="wait">Personnalisé</Badge>}
+                    </span>
+                  )}
                 </span>
-              </Td>
-              <Td>
-                <span className="flex flex-wrap gap-1">
-                  <Badge tone={member.role.key === 'owner' ? 'brand' : 'neutral'}>{member.role.name}</Badge>
-                  {member.revokedPermissions.length > 0 && <Badge tone="wait">Personnalisé</Badge>}
-                </span>
-              </Td>
-              <Td>
-                <MemberStatus member={member} />
-              </Td>
-              <Td>
-                {member.lastLoginAt ? (
-                  <CellStack primary={<span className="tabular font-normal">{formatDateTime(member.lastLoginAt, timezone)}</span>} />
-                ) : (
-                  <span className="text-ink-3">Jamais connecté</span>
-                )}
-              </Td>
-              <ChevronCell />
-            </TRow>
-          );
-        })}
-      </TBody>
-    </DataTable>
+                <ChevronRight className="size-4 shrink-0 text-ink-3" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <DataTable label="Membres de l’établissement" minWidth={720} className="max-sm:hidden">
+        <THead>
+          <Th>Employé</Th>
+          <Th>Rôle</Th>
+          <Th>Statut</Th>
+          <Th>Dernière connexion</Th>
+          <th className="w-10 border-b border-line bg-sunken/85" aria-hidden />
+        </THead>
+        <TBody>
+          {data.map((member) => {
+            const self = member.id === me?.id;
+            return (
+              <TRow key={member.id} onOpen={() => onDialog({ kind: 'member', member })} label={`${member.firstName} ${member.lastName}, ${member.role.name}`}>
+                <Td>
+                  <span className="flex items-center gap-3">
+                    <Avatar name={`${member.firstName} ${member.lastName}`} className="size-9" />
+                    <CellStack
+                      primary={
+                        <>
+                          {member.firstName} {member.lastName}
+                          {self && <span className="font-normal text-ink-3"> (vous)</span>}
+                        </>
+                      }
+                      secondary={member.email}
+                    />
+                  </span>
+                </Td>
+                <Td>
+                  <span className="flex flex-wrap gap-1">
+                    <Badge tone={member.role.key === 'owner' ? 'brand' : 'neutral'}>{member.role.name}</Badge>
+                    {member.revokedPermissions.length > 0 && <Badge tone="wait">Personnalisé</Badge>}
+                  </span>
+                </Td>
+                <Td>
+                  <MemberStatus member={member} />
+                </Td>
+                <Td>
+                  {member.lastLoginAt ? (
+                    <CellStack primary={<span className="tabular font-normal">{formatDateTime(member.lastLoginAt, timezone)}</span>} />
+                  ) : (
+                    <span className="text-ink-3">Jamais connecté</span>
+                  )}
+                </Td>
+                <ChevronCell />
+              </TRow>
+            );
+          })}
+        </TBody>
+      </DataTable>
+    </>
   );
 }
+
+const isOrdinary = (member: StaffMember) => member.status === 'active' && !member.mustChangePassword;
 
 /**
  * Spec 010 : permissions de l'employé, une par ligne avec un interrupteur.
@@ -175,14 +207,14 @@ function MemberPermissions({ member, self }: { member: StaffMember; self: boolea
   return (
     <section aria-labelledby="member-permissions" className="mt-6">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 id="member-permissions" className="text-[15px] font-semibold text-ink">
+        <h3 id="member-permissions" className="text-base font-semibold text-ink">
           Permissions
         </h3>
-        <span className="tabular text-[13px] text-ink-3">
+        <span className="tabular text-sm text-ink-3">
           {granted.length} / {member.rolePermissions.length} du rôle {member.role.name}
         </span>
       </div>
-      <p className="mt-1 text-[13px] text-ink-2">
+      <p className="mt-1 text-sm text-ink-2">
         {locked ?? `Seules les permissions du rôle ${member.role.name} sont proposées : on peut en retirer, jamais en ajouter.`}
       </p>
       <ul className="mt-3 divide-y divide-line overflow-hidden rounded-(--radius-card) ring-1 ring-line">
@@ -297,7 +329,7 @@ function MemberDialog({ member, onDialog, onClose }: { member: StaffMember; onDi
           )}
         </div>
       ) : (
-        <p className="mt-6 text-[13px] text-ink-3">Seul un propriétaire peut modifier un autre propriétaire.</p>
+        <p className="mt-6 text-sm text-ink-3">Seul un propriétaire peut modifier un autre propriétaire.</p>
       )}
     </Dialog>
   );
@@ -398,7 +430,7 @@ function EditMemberDialog({ member, onClose }: { member: StaffMember; onClose: (
           <Input label="Prénom" name="firstName" defaultValue={member.firstName} />
           <Input label="Nom" name="lastName" defaultValue={member.lastName} />
         </div>
-        {self ? <p className="text-[13px] text-ink-3">Vous ne pouvez pas modifier votre propre rôle.</p> : <RoleSelect defaultValue={member.role.id} />}
+        {self ? <p className="text-sm text-ink-3">Vous ne pouvez pas modifier votre propre rôle.</p> : <RoleSelect defaultValue={member.role.id} />}
         <FormError message={error} />
         <DialogActions>
           <DialogCancel />
@@ -484,56 +516,75 @@ function Roles({ onDialog }: { onDialog: (dialog: TeamDialog) => void }) {
   const roles = useRoles();
   const catalog = useQuery({ queryKey: estKey(establishmentId, 'permissions'), queryFn: () => staffApi.permissions(establishmentId) });
   if (roles.isPending || catalog.isPending) return <Spinner />;
-  if (roles.isError || catalog.isError) return <ErrorState message={errorMessage(roles.error ?? catalog.error)} onRetry={() => void roles.refetch()} />;
+  if (roles.isLoadingError || catalog.isLoadingError) return <ErrorState message={errorMessage(roles.error ?? catalog.error)} onRetry={() => void roles.refetch()} />;
 
   return (
-    <DataTable label="Permissions par rôle" minWidth={160 + 140 * roles.data.length}>
-      <THead>
-        <Th className="sticky left-0 z-10 bg-sunken/95">Permission</Th>
-        {roles.data.map((role) => (
-          <Th key={role.id} align="center" className="normal-case tracking-normal">
-            <button
-              type="button"
-              onClick={() => onDialog({ kind: 'role-detail', role })}
-              className="group inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 transition-colors duration-(--duree-micro) ease-apple hover:bg-surface"
-            >
-              <span className="flex items-center gap-1 text-sm font-semibold text-ink">
-                {role.isSystem && <Lock className="size-3 text-ink-3" aria-label="Rôle système" />}
-                {role.name}
-              </span>
-              <span className="text-xs font-normal text-ink-3">
-                {role.members} membre{role.members > 1 ? 's' : ''}
-              </span>
-            </button>
-          </Th>
-        ))}
-      </THead>
-      <TBody>
-        {catalog.data.map((permission) => (
-          <TRow key={permission.key}>
-            <Td header className="sticky left-0 z-[1] bg-surface text-ink">
-              {permission.description}
-            </Td>
-            {roles.data.map((role) => {
-              const granted = role.permissions.includes(permission.key);
-              return (
-                <Td key={role.id} align="center">
-                  {granted ? (
-                    <span className="inline-grid size-6 place-items-center rounded-full bg-done-soft text-done" aria-label="Accordée">
-                      <Check className="size-3.5" strokeWidth={3} aria-hidden />
-                    </span>
-                  ) : (
-                    <span className="text-ink-3" aria-label="Non accordée">
-                      –
-                    </span>
-                  )}
-                </Td>
-              );
-            })}
-          </TRow>
-        ))}
-      </TBody>
-    </DataTable>
+    <>
+      <Card className="overflow-hidden sm:hidden">
+        <ul aria-label="Rôles" className="divide-y divide-line">
+          {roles.data.map((role) => (
+            <li key={role.id}>
+              <button type="button" onClick={() => onDialog({ kind: 'role-detail', role })} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-ink">{role.name}</span>
+                  <span className="block text-sm text-ink-2">
+                    {role.members} membre{role.members > 1 ? 's' : ''} · {role.permissions.length} permission{role.permissions.length > 1 ? 's' : ''}
+                  </span>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-ink-3" aria-hidden />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <DataTable label="Permissions par rôle" minWidth={160 + 140 * roles.data.length} className="max-sm:hidden">
+        <THead>
+          <Th className="sticky left-0 z-10 bg-sunken/95">Permission</Th>
+          {roles.data.map((role) => (
+            <Th key={role.id} align="center" className="normal-case tracking-normal">
+              <button
+                type="button"
+                onClick={() => onDialog({ kind: 'role-detail', role })}
+                className="group inline-flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 transition-colors duration-(--duree-micro) ease-apple hover:bg-surface"
+              >
+                <span className="flex items-center gap-1 text-sm font-semibold text-ink">
+                  {role.isSystem && <Lock className="size-3 text-ink-3" aria-label="Rôle système" />}
+                  {role.name}
+                </span>
+                <span className="text-xs font-normal text-ink-3">
+                  {role.members} membre{role.members > 1 ? 's' : ''}
+                </span>
+              </button>
+            </Th>
+          ))}
+        </THead>
+        <TBody>
+          {catalog.data.map((permission) => (
+            <TRow key={permission.key}>
+              <Td header className="sticky left-0 z-[1] bg-surface text-ink">
+                {permission.description}
+              </Td>
+              {roles.data.map((role) => {
+                const granted = role.permissions.includes(permission.key);
+                return (
+                  <Td key={role.id} align="center">
+                    {granted ? (
+                      <span className="inline-grid size-6 place-items-center rounded-full bg-done-soft text-done" aria-label="Accordée">
+                        <Check className="size-3.5" strokeWidth={3} aria-hidden />
+                      </span>
+                    ) : (
+                      <span className="text-ink-3" aria-label="Non accordée">
+                        –
+                      </span>
+                    )}
+                  </Td>
+                );
+              })}
+            </TRow>
+          ))}
+        </TBody>
+      </DataTable>
+    </>
   );
 }
 
@@ -551,7 +602,7 @@ function RoleDetailDialog({ role, onDialog, onClose }: { role: Role; onDialog: (
       variant="sheet"
     >
       {role.isSystem && (
-        <p className="mb-4 flex items-center gap-2 rounded-lg bg-sunken/70 px-3 py-2 text-[13px] text-ink-2">
+        <p className="mb-4 flex items-center gap-2 rounded-lg bg-sunken/70 px-3 py-2 text-sm text-ink-2">
           <Lock className="size-3.5" aria-hidden />
           Rôle système : ses permissions ne se modifient pas.
         </p>
@@ -611,7 +662,7 @@ function RoleDialog({ role, onClose }: { role?: Role; onClose: () => void }) {
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Input label="Nom du rôle" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Ex. : Chef de rang" />
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-2 text-[13px] font-medium text-ink">Permissions</legend>
+          <legend className="mb-2 text-sm font-medium text-ink">Permissions</legend>
           {catalog.isPending ? (
             <Spinner />
           ) : (
