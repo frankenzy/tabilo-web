@@ -984,18 +984,19 @@ export const escalationRuleSchema = z.object({
   isActive: z.boolean(),
 });
 
-export const establishmentSchema = z.object({
+export const establishmentInformationSchema = z.object({
   name: z.string().trim().min(2, 'Nom requis.').max(80),
   timezone: z.string().min(1),
   currency: z.enum(CURRENCIES),
   address: z.string().trim().max(160),
   phone: z.string().trim().max(30),
+});
+
+export const requestLimitsSchema = z.object({
   sessionTtlMinutes: z.coerce.number().int().min(15).max(720),
   maxActiveRequestsPerTable: z.coerce.number().int().min(1).max(20),
   maxRequestsPerSession: z.coerce.number().int().min(1).max(200),
   requestCooldownSeconds: z.coerce.number().int().min(0).max(300),
-  separateKitchen: z.boolean(),
-  pairingsEnabled: z.boolean(),
 });
 
 export const menuCategoryFormSchema = z.object({ name: z.string().trim().min(1, 'Nom de rubrique requis.').max(40, '40 caractères au plus.') });

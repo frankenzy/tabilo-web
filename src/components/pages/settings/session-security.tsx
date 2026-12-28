@@ -4,22 +4,24 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { LocateFixed, MapPin, MapPinOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Button, FormError, Input } from '@/components/ui';
-import type { Establishment } from '@/contracts';
+import { fieldErrors, requestLimitsSchema, type Establishment } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { establishmentApi } from '@/services/api';
 import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { ALERT_MINUTES, validateSessionSecurity, ZONE_RADIUS } from './session-security-logic';
-
+import { useUnsaved } from './unsaved';
 
 /**
- * Spec 027, R12 : section « Sessions et sécurité » — zone de l'établissement (position enregistrée sur place
+ * Spec 027, R12 : zone de l'établissement (position enregistrée sur place
  * par le gérant), rayon, et délai avant l'alerte de départ sans payer.
  */
 export function SessionSecuritySettings({ data }: { data: Establishment }) {
   const establishmentId = useEstablishmentId();
   const queryClient = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [edited, setEdited] = useState(false);
+  useUnsaved(edited);
   const [locating, setLocating] = useState(false);
   const hasZone = data.zoneLatitude != null && data.zoneLongitude != null;
   const save = useMutation({
@@ -27,7 +29,10 @@ export function SessionSecuritySettings({ data }: { data: Establishment }) {
     onSuccess: (updated, body) => {
       queryClient.setQueryData(estKey(establishmentId, 'establishment'), updated);
       if ('zoneLatitude' in body) toast.success(body.zoneLatitude === null ? 'Zone retirée' : 'Position enregistrée');
-      else toast.success('Paramètres enregistrés');
+      else {
+        setEdited(false);
+        toast.success('Paramètres enregistrés');
+      }
     },
   });
 
@@ -52,16 +57,27 @@ export function SessionSecuritySettings({ data }: { data: Establishment }) {
     const form = new FormData(event.currentTarget);
     const radius = Number(form.get('zoneRadiusM'));
     const minutes = Number(form.get('unpaidAlertMinutes'));
-    const found = validateSessionSecurity(radius, minutes);
+    const limits = requestLimitsSchema.safeParse(Object.fromEntries(form));
+    const found = { ...validateSessionSecurity(radius, minutes), ...(limits.error && fieldErrors(limits.error)) };
     setErrors(found);
-    if (Object.keys(found).length === 0) save.mutate({ zoneRadiusM: radius, unpaidAlertMinutes: minutes });
+    if (limits.success && Object.keys(found).length === 0) save.mutate({ ...limits.data, zoneRadiusM: radius, unpaidAlertMinutes: minutes });
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-10 flex max-w-xl flex-col gap-4 border-t border-line pt-8">
+    <form onSubmit={submit} onChange={() => setEdited(true)} noValidate className="flex max-w-xl flex-col gap-4">
       <div>
-        <h2 className="text-[15px] font-semibold text-ink">Sessions et sécurité</h2>
-        <p className="mt-1 text-[13px] text-ink-2">
+        <h3 className="text-base font-semibold text-ink">Demandes des clients</h3>
+        <p className="mt-1 text-sm text-ink-2">Ces limites protègent votre équipe d’un usage abusif d’un QR code.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Input label="Durée d’une session (minutes)" name="sessionTtlMinutes" type="number" min={15} max={720} defaultValue={data.sessionTtlMinutes} error={errors.sessionTtlMinutes && 'Entre 15 et 720.'} />
+        <Input label="Demandes simultanées par table" name="maxActiveRequestsPerTable" type="number" min={1} max={20} defaultValue={data.maxActiveRequestsPerTable} error={errors.maxActiveRequestsPerTable && 'Entre 1 et 20.'} />
+        <Input label="Demandes par session" name="maxRequestsPerSession" type="number" min={1} max={200} defaultValue={data.maxRequestsPerSession} error={errors.maxRequestsPerSession && 'Entre 1 et 200.'} />
+        <Input label="Délai entre deux demandes (secondes)" name="requestCooldownSeconds" type="number" min={0} max={300} defaultValue={data.requestCooldownSeconds} error={errors.requestCooldownSeconds && 'Entre 0 et 300.'} />
+      </div>
+      <div className="mt-4">
+        <h3 className="text-base font-semibold text-ink">Départ sans payer</h3>
+        <p className="mt-1 text-sm text-ink-2">
           Une commande passée loin de l’établissement est signalée au serveur. Un client servi qui ne règle pas déclenche une alerte au tableau de bord.
         </p>
       </div>
@@ -72,8 +88,8 @@ export function SessionSecuritySettings({ data }: { data: Establishment }) {
             {hasZone ? <MapPin className="size-5 text-done" /> : <MapPinOff className="size-5 text-ink-3" />}
           </span>
           <div className="min-w-0">
-            <p className="text-[14px] font-semibold text-ink">{hasZone ? 'Zone enregistrée' : 'Aucune zone'}</p>
-            <p className="text-[13px] text-ink-2">
+            <p className="text-sm font-semibold text-ink">{hasZone ? 'Zone enregistrée' : 'Aucune zone'}</p>
+            <p className="text-sm text-ink-2">
               {hasZone
                 ? 'La position des clients est vérifiée au moment de commander. Elle n’est jamais enregistrée.'
                 : 'Enregistrez la position depuis l’établissement, sur ce téléphone ou cet ordinateur.'}

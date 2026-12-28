@@ -15,6 +15,7 @@ import { errorMessage } from '@/services/http';
 import { toast } from '@/stores/toast.store';
 import { qrDesignOf, useLogoDataUrl } from '@/hooks/use-qr-design';
 import { ImageError, shrinkLogo } from '@/utils/image';
+import { useUnsaved } from './unsaved';
 import { styledQrSvg, svgDataUrl, type QrStyle } from '@/utils/qr';
 
 /**
@@ -36,6 +37,7 @@ export function BrandingSettings({ data }: { data: Establishment }) {
   const [logoError, setLogoError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const dirty = color !== savedColor || welcome.trim() !== savedWelcome || qrStyle !== savedQrStyle || qrCenter !== savedQrCenter;
+  useUnsaved(dirty);
 
   const onSaved = (updated: Establishment, message: string) => {
     queryClient.setQueryData(key, updated);
@@ -66,17 +68,12 @@ export function BrandingSettings({ data }: { data: Establishment }) {
   });
 
   return (
-    <section aria-labelledby="branding-title" className="grid max-w-4xl gap-8 md:grid-cols-[minmax(0,1fr)_280px]">
+    <div className="grid max-w-4xl gap-8 md:grid-cols-[minmax(0,1fr)_280px]">
       <div className="flex flex-col gap-6">
-        <div>
-          <h2 id="branding-title" className="text-[15px] font-semibold text-ink">
-            Apparence
-          </h2>
-          <p className="mt-1 text-[13px] text-ink-2">Ce que vos clients voient en scannant le QR de leur table.</p>
-        </div>
+        <p className="text-sm text-ink-2">Ce que vos clients voient en scannant le QR de leur table.</p>
 
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-medium text-ink">Logo</span>
+          <span className="text-sm font-medium text-ink">Logo</span>
           <div className="flex flex-wrap items-center gap-3">
             <EstablishmentLogo name={data.name} logoImageId={data.logoImageId ?? null} />
             <input
@@ -101,12 +98,12 @@ export function BrandingSettings({ data }: { data: Establishment }) {
               </Button>
             )}
           </div>
-          <p className="text-[12px] text-ink-3">Recadré au carré. Sans logo, l’initiale du nom s’affiche.</p>
+          <p className="text-xs text-ink-3">Recadré au carré. Sans logo, l’initiale du nom s’affiche.</p>
           <FormError message={logoError ?? (remove.isError ? errorMessage(remove.error) : null)} />
         </div>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-[13px] font-medium text-ink">Couleur principale</legend>
+          <legend className="mb-1 text-sm font-medium text-ink">Couleur principale</legend>
           <div role="radiogroup" aria-label="Couleur principale" className="flex flex-wrap gap-2.5">
             {BRAND_COLORS.map((option) => {
               const selected = option === color;
@@ -130,21 +127,21 @@ export function BrandingSettings({ data }: { data: Establishment }) {
               );
             })}
           </div>
-          <p className="text-[12px] text-ink-3">
+          <p className="text-xs text-ink-3">
             {BRAND_PALETTE[color as keyof typeof BRAND_PALETTE]?.label}. Les couleurs des états (retard, prête, à régler, appel) ne changent pas.
           </p>
         </fieldset>
 
         <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium text-ink">Mot d’accueil</span>
+          <span className="text-sm font-medium text-ink">Mot d’accueil</span>
           <input
             value={welcome}
             maxLength={WELCOME_MAX}
             onChange={(event) => setWelcome(event.target.value)}
             placeholder="Bienvenue chez nous !"
-            className="h-11 rounded-xl border border-line-strong bg-surface px-3 text-[15px] text-ink outline-none focus:border-ink-3"
+            className="h-11 rounded-xl border border-line-strong bg-surface px-3 text-base text-ink outline-none focus:border-ink-3"
           />
-          <span className="text-[12px] text-ink-3">
+          <span className="text-xs text-ink-3">
             Facultatif · {welcome.trim().length}/{WELCOME_MAX} caractères. Affiché une fois, sous le nom.
           </span>
         </label>
@@ -162,13 +159,13 @@ export function BrandingSettings({ data }: { data: Establishment }) {
         <FormError message={save.isError ? errorMessage(save.error) : null} />
         <div>
           <Button type="button" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
-            Enregistrer l’apparence
+            Enregistrer
           </Button>
         </div>
       </div>
 
       <PhonePreview name={data.name} logoImageId={data.logoImageId ?? null} color={color} welcome={welcome.trim()} />
-    </section>
+    </div>
   );
 }
 
@@ -178,27 +175,27 @@ function PhonePreview({ name, logoImageId, color, welcome }: { name: string; log
     <div aria-label="Aperçu du téléphone du client" className="self-start rounded-[32px] border-[6px] border-ink bg-paper p-4 shadow-lg" style={brandVariables(color) as CSSProperties}>
       <div className="flex items-center gap-2.5">
         <EstablishmentLogo name={name} logoImageId={logoImageId} />
-        <p className="min-w-0 truncate text-[15px] font-semibold text-ink">{name}</p>
+        <p className="min-w-0 truncate text-base font-semibold text-ink">{name}</p>
       </div>
-      {welcome && <p className="mt-2 rounded-xl bg-brand-soft px-3 py-2 text-[13px] font-medium text-brand-strong">{welcome}</p>}
-      <p className="mt-3 text-[12px] text-ink-2">
+      {welcome && <p className="mt-2 rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-brand-strong">{welcome}</p>}
+      <p className="mt-3 text-xs text-ink-2">
         <span className="font-semibold text-ink">Table 4</span> · Terrasse
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2" aria-hidden>
         {['Plats', 'Boissons'].map((label) => (
-          <div key={label} className="flex h-16 items-end rounded-xl bg-sunken p-2 text-[12px] font-semibold text-ink">
+          <div key={label} className="flex h-16 items-end rounded-xl bg-sunken p-2 text-xs font-semibold text-ink">
             {label}
           </div>
         ))}
       </div>
       <div className="mt-3 flex items-center justify-between rounded-xl bg-surface p-2.5 ring-1 ring-line" aria-hidden>
-        <span className="text-[13px] font-medium text-ink">Garba</span>
+        <span className="text-sm font-medium text-ink">Garba</span>
         <span className="grid size-8 place-items-center rounded-full bg-brand-fill text-lg leading-none font-semibold text-white">+</span>
       </div>
-      <div className="mt-4 flex h-12 items-center justify-center rounded-full bg-brand-fill text-[14px] font-semibold text-white" aria-hidden>
+      <div className="mt-4 flex h-12 items-center justify-center rounded-full bg-brand-fill text-sm font-semibold text-white" aria-hidden>
         Glisser pour commander
       </div>
-      <p className="mt-4 text-center text-[10px] text-ink-3">Service assuré avec TABILO</p>
+      <p className="mt-4 text-center text-xs text-ink-3">Service assuré avec TABILO</p>
     </div>
   );
 }
@@ -239,7 +236,7 @@ function QrSettings({
   const effectiveCenter = center === 'logo' && !logoImageId ? 'letters' : center;
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-[13px] font-medium text-ink">QR des tables</legend>
+      <legend className="mb-1 text-sm font-medium text-ink">QR des tables</legend>
       <div role="radiogroup" aria-label="Style du QR" className="flex flex-wrap gap-3">
         {QR_STYLE_OPTIONS.map((option) => {
           const svg = styledQrSvg(QR_PREVIEW_URL, qrDesignOf({ name, brandColor: color, qrStyle: option.value, qrCenter: effectiveCenter }, logo.data, QR_PREVIEW_TABLE));
@@ -250,7 +247,7 @@ function QrSettings({
               role="radio"
               aria-checked={style === option.value}
               onClick={() => onStyle(option.value)}
-              className={cn('flex w-32 flex-col items-center gap-1.5 rounded-xl p-2 text-[13px] font-medium text-ink ring-1 ring-line', style === option.value && 'ring-2 ring-ink')}
+              className={cn('flex w-32 flex-col items-center gap-1.5 rounded-xl p-2 text-sm font-medium text-ink ring-1 ring-line', style === option.value && 'ring-2 ring-ink')}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- QR dessiné dans le navigateur, en URL data */}
               <img src={svgDataUrl(svg)} alt="" className="size-28" />
@@ -274,7 +271,7 @@ function QrSettings({
           </Button>
         ))}
       </div>
-      {!logoImageId && <p className="text-[12px] text-ink-3">Ajoutez un logo pour le placer au centre du QR.</p>}
+      {!logoImageId && <p className="text-xs text-ink-3">Ajoutez un logo pour le placer au centre du QR.</p>}
     </fieldset>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Banknote, Check, Receipt, Store, UtensilsCrossed, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Banknote, Check, CookingPot, Receipt, Store, ThumbsUp, UtensilsCrossed, Zap, type LucideIcon } from 'lucide-react';
 import type { Establishment, ServiceMode } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
@@ -34,28 +34,27 @@ const MODES: { value: ServiceMode; title: string; kind: string; hint: string; ic
   },
 ];
 
+export function serviceModeTitle(mode: ServiceMode = 'serve_then_pay'): string {
+  return MODES.find((option) => option.value === mode)!.title;
+}
+
 /** Spec 030, P1 : la façon de servir s'enregistre d'un toucher ; les nouvelles commandes la suivent aussitôt. */
 export function ServiceModeSettings({ data }: { data: Establishment }) {
   const establishmentId = useEstablishmentId();
   const queryClient = useQueryClient();
   const mode = data.serviceMode ?? 'serve_then_pay';
   const save = useMutation({
-    mutationFn: (body: Pick<Establishment, 'serviceMode' | 'autoStartOrders'>) => establishmentApi.update(establishmentId, body),
+    mutationFn: (body: Partial<Pick<Establishment, 'serviceMode' | 'autoStartOrders' | 'separateKitchen' | 'pairingsEnabled'>>) => establishmentApi.update(establishmentId, body),
     onSuccess: (updated) => {
       queryClient.setQueryData(estKey(establishmentId, 'establishment'), updated);
-      toast.success('Façon de servir enregistrée');
+      toast.success('Réglage enregistré');
     },
     onError: (error) => toast.error('Réglage non enregistré', errorMessage(error)),
   });
 
   return (
-    <section aria-labelledby="service-mode-title" className="flex max-w-3xl flex-col gap-4">
-      <div>
-        <h2 id="service-mode-title" className="text-[15px] font-semibold text-ink">
-          Façon de servir
-        </h2>
-        <p className="mt-1 text-[13px] text-ink-2">Les commandes déjà envoyées gardent la façon de servir de leur envoi.</p>
-      </div>
+    <div className="flex max-w-3xl flex-col gap-4">
+      <p className="text-sm text-ink-2">Chaque choix s’enregistre aussitôt. Les commandes déjà envoyées gardent la façon de servir de leur envoi.</p>
       <div role="radiogroup" aria-label="Façon de servir" className="grid gap-3 sm:grid-cols-3">
         {MODES.map((option) => {
           const selected = option.value === mode;
@@ -88,33 +87,65 @@ export function ServiceModeSettings({ data }: { data: Establishment }) {
                 ))}
               </span>
               <span>
-                <span className="block text-[15px] font-semibold text-ink">{option.title}</span>
-                <span className="text-[12px] font-medium tracking-wide text-ink-3 uppercase">{option.kind}</span>
+                <span className="block text-base font-semibold text-ink">{option.title}</span>
+                <span className="text-xs font-medium tracking-wide text-ink-3 uppercase">{option.kind}</span>
               </span>
-              <span className="text-[13px] leading-snug text-ink-2">{option.hint}</span>
+              <span className="text-sm leading-snug text-ink-2">{option.hint}</span>
             </button>
           );
         })}
       </div>
       {/* R9 et CA-030-13 : sans objet en « Caisse d'abord », où l'encaissement lance la préparation. */}
       {mode !== 'pay_first' && (
-        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-4">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-5 accent-[var(--color-brand)]"
-            checked={data.autoStartOrders ?? false}
-            disabled={save.isPending}
-            onChange={(event) => save.mutate({ autoStartOrders: event.target.checked })}
-          />
-          <span>
-            <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
-              <Zap className="size-4 text-brand" aria-hidden />
-              Lancer la préparation tout de suite
-            </span>
-            <span className="mt-0.5 block text-[13px] text-ink-2">Une commande envoyée part en préparation sans toucher « Accepter ». Le client ne peut plus l’annuler.</span>
-          </span>
-        </label>
+        <InstantChoice
+          icon={Zap}
+          label="Lancer la préparation tout de suite"
+          hint="Une commande envoyée part en préparation sans toucher « Accepter ». Le client ne peut plus l’annuler."
+          checked={data.autoStartOrders ?? false}
+          disabled={save.isPending}
+          onChange={(autoStartOrders) => save.mutate({ autoStartOrders })}
+        />
       )}
-    </section>
+      <InstantChoice
+        icon={CookingPot}
+        label="Cuisine séparée : signaler les commandes prêtes au serveur"
+        hint="Ajoute l’étape « Prête » sur l’écran Commandes. Laissez décoché si la même personne prépare et sert."
+        checked={data.separateKitchen}
+        disabled={save.isPending}
+        onChange={(separateKitchen) => save.mutate({ separateKitchen })}
+      />
+      <InstantChoice
+        icon={ThumbsUp}
+        label="Afficher « Souvent pris avec » dans la fiche d’un plat"
+        hint="Propose au client, sous la quantité, les plats souvent commandés avec celui qu’il regarde."
+        checked={data.pairingsEnabled}
+        disabled={save.isPending}
+        onChange={(pairingsEnabled) => save.mutate({ pairingsEnabled })}
+      />
+    </div>
+  );
+}
+
+interface InstantChoiceProps {
+  icon: LucideIcon;
+  label: string;
+  hint: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+function InstantChoice({ icon: Icon, label, hint, checked, disabled, onChange }: InstantChoiceProps) {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-4">
+      <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-ink" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+      <span>
+        <span className="flex items-start gap-1.5 text-sm font-semibold text-ink">
+          <Icon className="mt-0.5 size-4 shrink-0 text-ink-2" aria-hidden />
+          {label}
+        </span>
+        <span className="mt-0.5 block text-sm text-ink-2">{hint}</span>
+      </span>
+    </label>
   );
 }

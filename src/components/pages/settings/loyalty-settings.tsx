@@ -1,9 +1,9 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Gift, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Button, Checkbox, FormError, Input, Select, Tabs } from '@/components/ui';
+import { Button, Checkbox, FormError, Input, Select, Spinner, Tabs } from '@/components/ui';
 import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { useCurrency } from '@/hooks/use-currency';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
@@ -13,6 +13,7 @@ import { toast } from '@/stores/toast.store';
 import { formatMoney, parseMoney, toMajorInput } from '@/utils/money';
 import { PrizeBasket } from './loyalty-prizes';
 import { programSentence } from './loyalty-prizes-logic';
+import { useUnsaved } from './unsaved';
 
 /**
  * Spec 043, P1 : nombre de tampons, montant minimum d'une visite, plat offert (mode Classique).
@@ -31,10 +32,13 @@ export function LoyaltySettings() {
   const [mode, setMode] = useState<'classic' | 'surprise' | null>(null);
   // Spec 046, R17 : la saisie en cours, pour la phrase qui résume le réglage.
   const [draft, setDraft] = useState<{ surpriseMin?: string; surpriseMax?: string; stampsRequired?: string; minOrder?: string }>({});
+  const [edited, setEdited] = useState(false);
+  useUnsaved(edited);
   const save = useMutation({
     mutationFn: (body: Parameters<typeof loyaltyApi.save>[1]) => loyaltyApi.save(establishmentId, body),
     onSuccess: (saved) => {
       queryClient.setQueryData(key, saved);
+      setEdited(false);
       toast.success('Carte de fidélité enregistrée');
     },
     onError: (failure) => setError(errorMessage(failure)),
@@ -42,19 +46,13 @@ export function LoyaltySettings() {
 
   if (!allowed) {
     return (
-      <section className="max-w-xl">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
-          <Gift className="size-4" aria-hidden />
-          Carte de fidélité
-        </h2>
-        <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-ink-3">
-          <Lock className="size-3.5" aria-hidden />
-          Comprise dans la formule {loyaltyPlan}.
-        </p>
-      </section>
+      <p className="inline-flex items-center gap-1.5 text-sm text-ink-2">
+        <Lock className="size-4" aria-hidden />
+        Comprise dans la formule {loyaltyPlan}.
+      </p>
     );
   }
-  if (program.isPending || menu.isPending) return null;
+  if (program.isPending || menu.isPending) return <Spinner />;
   const current = program.data;
   const dishes = (menu.data ?? []).flatMap((category) => category.items.filter((item) => !item.isBundle));
   const activeMode = mode ?? current?.mode ?? 'classic';
@@ -97,28 +95,24 @@ export function LoyaltySettings() {
       <form
         onSubmit={submit}
         onChange={(event) => {
+          setEdited(true);
           const field = event.target as unknown as HTMLInputElement;
           if (['surpriseMin', 'surpriseMax', 'stampsRequired', 'minOrder'].includes(field.name)) setDraft((previous) => ({ ...previous, [field.name]: field.value }));
         }}
         noValidate
         className="flex max-w-xl flex-col gap-4"
       >
-        <div>
-          <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
-            <Gift className="size-4" aria-hidden />
-            Carte de fidélité
-          </h2>
-          <p className="mt-1 text-[13px] text-ink-2">
-            {activeMode === 'surprise'
-              ? 'Un cadeau surprise, tiré au sort dans votre panier, après un nombre de visites réglées lui aussi tiré au sort. Le client le déballe sur son téléphone.'
-              : 'Un tampon par visite réglée ; la carte pleine offre un plat. Sans compte : la carte reste dans le téléphone du client.'}
-          </p>
-        </div>
+        <p className="text-sm text-ink-2">
+          {activeMode === 'surprise'
+            ? 'Un cadeau surprise, tiré au sort dans votre panier, après un nombre de visites réglées lui aussi tiré au sort. Le client le déballe sur son téléphone.'
+            : 'Un tampon par visite réglée ; la carte pleine offre un plat. Sans compte : la carte reste dans le téléphone du client.'}
+        </p>
         <Tabs
           label="Mode de la carte"
           value={activeMode}
           onChange={(value) => {
             setMode(value);
+            setEdited(true);
             setDraft({});
             setError(null);
           }}
@@ -150,7 +144,7 @@ export function LoyaltySettings() {
           </div>
         )}
         {sentence && (
-          <p className="rounded-xl bg-brand-soft px-3 py-2 text-[14px] font-medium text-brand-strong tabular-nums" aria-live="polite">
+          <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-brand-strong tabular-nums" aria-live="polite">
             {sentence}
           </p>
         )}
@@ -158,7 +152,7 @@ export function LoyaltySettings() {
         <FormError message={error} />
         <div>
           <Button type="submit" loading={save.isPending} disabled={activeMode === 'classic' && dishes.length === 0}>
-            Enregistrer la carte
+            Enregistrer
           </Button>
         </div>
       </form>

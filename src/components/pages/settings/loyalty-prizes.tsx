@@ -45,8 +45,8 @@ export function PrizeBasket({ menu }: { menu: MenuCategory[] }) {
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h3 className="text-[14px] font-semibold text-ink">Panier de cadeaux</h3>
-        <p className="mt-0.5 text-[13px] text-ink-2">Chaque cadeau débloqué est tiré au sort dans ce panier, selon les chances.</p>
+        <h3 className="text-sm font-semibold text-ink">Panier de cadeaux</h3>
+        <p className="mt-0.5 text-sm text-ink-2">Chaque cadeau débloqué est tiré au sort dans ce panier, selon les chances.</p>
       </div>
       {rows.length > 0 && (
         <ul className="flex flex-col divide-y divide-line rounded-2xl bg-surface ring-1 ring-line">
@@ -64,7 +64,7 @@ export function PrizeBasket({ menu }: { menu: MenuCategory[] }) {
         </ul>
       )}
       {rows.length > 0 && !unlimited && (
-        <p className="rounded-xl bg-late-soft px-3 py-2 text-[13px] text-late">Gardez au moins un cadeau sans limite de stock : chaque cadeau débloqué doit contenir quelque chose.</p>
+        <p className="rounded-xl bg-late-soft px-3 py-2 text-sm text-late">Gardez au moins un cadeau sans limite de stock : chaque cadeau débloqué doit contenir quelque chose.</p>
       )}
       <AddPrize menu={menu} disabled={rows.length >= 20} onAdded={refresh} />
     </section>
@@ -122,11 +122,11 @@ function PrizeRow({
             const name = event.target.value.trim();
             if (name && name !== prize.name) onChange({ name });
           }}
-          className="w-full truncate rounded-lg bg-transparent px-1 py-0.5 text-[14px] font-semibold text-ink outline-none focus:bg-sunken"
+          className="w-full truncate rounded-lg h-11 bg-transparent px-1 text-sm pointer-fine:h-8 font-semibold text-ink outline-none focus:bg-sunken"
         />
-        <p className="px-1 text-[12px] text-ink-3">{prize.kind === 'menu_item' ? 'Plat de la carte, offert' : 'Lot remis à la main'}</p>
+        <p className="px-1 text-xs text-ink-3">{prize.kind === 'menu_item' ? 'Plat de la carte, offert' : 'Lot remis à la main'}</p>
       </div>
-      <label className="flex items-center gap-1.5 text-[13px] text-ink-2">
+      <label className="flex items-center gap-1.5 text-sm text-ink-2">
         Chance
         <input
           type="number"
@@ -137,11 +137,11 @@ function PrizeRow({
             const weight = Number(event.target.value);
             if (Number.isInteger(weight) && weight >= 1 && weight <= 100 && weight !== prize.weight) onChange({ weight });
           }}
-          className="w-14 rounded-lg bg-sunken px-2 py-1 text-right tabular-nums text-ink outline-none"
+          className="w-14 h-11 rounded-lg bg-sunken px-2 text-right pointer-fine:h-9 tabular-nums text-ink outline-none"
         />
         <span className="w-10 text-right font-semibold tabular-nums text-brand-strong">{share} %</span>
       </label>
-      <label className="flex items-center gap-1.5 text-[13px] text-ink-2">
+      <label className="flex items-center gap-1.5 text-sm text-ink-2">
         Stock / mois
         <input
           type="number"
@@ -154,13 +154,13 @@ function PrizeRow({
             if (monthlyStock !== null && (!Number.isInteger(monthlyStock) || monthlyStock < 1)) return;
             if (monthlyStock !== prize.monthlyStock) onChange({ monthlyStock });
           }}
-          className="w-16 rounded-lg bg-sunken px-2 py-1 text-right tabular-nums text-ink outline-none"
+          className="w-16 h-11 rounded-lg bg-sunken px-2 text-right pointer-fine:h-9 tabular-nums text-ink outline-none"
         />
-        <span className="w-14 text-[12px] tabular-nums text-ink-3">
+        <span className="w-14 text-xs tabular-nums text-ink-3">
           {prize.monthlyStock === null ? <InfinityIcon className="size-4" aria-label="sans limite" /> : `${prize.drawnThisMonth} tirés`}
         </span>
       </label>
-      <button type="button" onClick={onRemove} className="rounded-lg p-2 text-ink-3 hover:bg-sunken hover:text-late" aria-label={`Retirer ${prize.name}`}>
+      <button type="button" onClick={onRemove} className="grid size-11 place-items-center rounded-lg text-ink-3 hover:bg-sunken hover:text-late" aria-label={`Retirer ${prize.name}`}>
         <Trash2 className="size-4" aria-hidden />
       </button>
     </li>
@@ -203,7 +203,7 @@ function AddPrize({ menu, disabled, onAdded }: { menu: MenuCategory[]; disabled:
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3 rounded-2xl bg-sunken/60 p-3">
-      <p className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+      <p className="flex items-center gap-2 text-sm font-semibold text-ink">
         <Gift className="size-4 text-brand" aria-hidden />
         Ajouter un cadeau
       </p>
@@ -233,7 +233,7 @@ function AddPrize({ menu, disabled, onAdded }: { menu: MenuCategory[]; disabled:
           Ajouter au panier
         </Button>
       </div>
-      <p className="text-[12px] text-ink-3">L’image se choisit ensuite en touchant la vignette du cadeau. Un plat prend sa photo de la carte.</p>
+      <p className="text-xs text-ink-3">L’image se choisit ensuite en touchant la vignette du cadeau. Un plat prend sa photo de la carte.</p>
     </form>
   );
 }

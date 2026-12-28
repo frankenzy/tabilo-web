@@ -1,166 +1,196 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Bell, ChevronLeft, ChevronRight, Gift, Palette, Plus, ShieldCheck, Siren, Store, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, type FormEvent, type MouseEvent, type ReactNode } from 'react';
 import { useRequestTypes } from '@/components/pages/requests/use-requests';
-import { Badge, Button, Card, Checkbox, ConfirmDialog, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
+import { Badge, Button, Card, Checkbox, ConfirmDialog, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, PageHeader, Select, Spinner } from '@/components/ui';
+import { brandOf } from '@/constants/branding';
 import { ICON_LABELS, REQUEST_ICONS, requestIcon } from '@/constants/requests';
-import { CURRENCIES, escalationRuleSchema, establishmentSchema, fieldErrors, requestTypeSchema, type EscalationRule, type RequestType } from '@/contracts';
+import { escalationRuleSchema, fieldErrors, requestTypeSchema, type EscalationRule, type RequestType } from '@/contracts';
+import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
-import { escalationApi, establishmentApi, requestTypesApi } from '@/services/api';
-import { restoreSession } from '@/services/auth/session';
+import { escalationApi, establishmentApi, loyaltyApi, requestTypesApi } from '@/services/api';
 import { errorMessage } from '@/services/http';
 import { useMembership } from '@/stores/auth.store';
 import { toast } from '@/stores/toast.store';
 import { formatDuration } from '@/utils/time';
-import { BrandingSettings } from './branding-settings';
-import { LoyaltySettings } from './loyalty-settings';
-import { ServiceModeSettings } from './service-mode';
+import { InformationSettings } from './information-settings';
+import { ServiceModeSettings, serviceModeTitle } from './service-mode';
 import { SessionSecuritySettings } from './session-security';
+import { UnsavedContext } from './unsaved';
 
-type Section = 'establishment' | 'types' | 'escalation';
-const SECTIONS: { value: Section; label: string; permission: string }[] = [
-  { value: 'establishment', label: 'Établissement', permission: 'establishment.update' },
-  { value: 'types', label: 'Types de demande', permission: 'request_types.manage' },
-  { value: 'escalation', label: 'Escalade', permission: 'escalation.manage' },
+const BrandingSettings = dynamic(() => import('./branding-settings').then((module) => module.BrandingSettings), { loading: () => <Spinner /> });
+const LoyaltySettings = dynamic(() => import('./loyalty-settings').then((module) => module.LoyaltySettings), { loading: () => <Spinner /> });
+
+type SectionId = 'informations' | 'service' | 'apparence' | 'fidelite' | 'limites' | 'types' | 'escalade';
+type SectionPermission = 'establishment.update' | 'request_types.manage' | 'escalation.manage';
+
+const SECTIONS: { id: SectionId; label: string; icon: LucideIcon; permission: SectionPermission }[] = [
+  { id: 'informations', label: 'Informations', icon: Store, permission: 'establishment.update' },
+  { id: 'service', label: 'Service', icon: UtensilsCrossed, permission: 'establishment.update' },
+  { id: 'apparence', label: 'Apparence', icon: Palette, permission: 'establishment.update' },
+  { id: 'fidelite', label: 'Fidélité', icon: Gift, permission: 'establishment.update' },
+  { id: 'limites', label: 'Limites et sécurité', icon: ShieldCheck, permission: 'establishment.update' },
+  { id: 'types', label: 'Types de demande', icon: Bell, permission: 'request_types.manage' },
+  { id: 'escalade', label: 'Escalade', icon: Siren, permission: 'escalation.manage' },
 ];
+const SETTINGS_PATH = '/app/parametres';
 
 export function SettingsPage() {
+  const router = useRouter();
+  const requested = useSearchParams().get('section');
   const permissions = useMembership()?.permissions ?? [];
   const sections = SECTIONS.filter((section) => permissions.includes(section.permission));
-  const [section, setSection] = useState<Section>(sections[0]?.value ?? 'establishment');
-  return (
-    <>
-      <PageHeader title="Paramètres" description="Réglages de l’établissement et du service." />
-      {sections.length > 1 && (
-        <div className="max-w-xl">
-          <Tabs label="Sections" value={section} onChange={setSection} tabs={sections} />
-        </div>
-      )}
-      <div className="mt-6">
-        {section === 'establishment' && <EstablishmentSettings />}
-        {section === 'types' && <RequestTypesSettings />}
-        {section === 'escalation' && <EscalationSettings />}
-      </div>
-    </>
-  );
-}
+  const opened = sections.find((section) => section.id === requested);
+  const shown = opened ?? sections[0];
+  const [unsaved, setUnsaved] = useState(false);
+  const [leavingTo, setLeavingTo] = useState<string | null>(null);
 
-function EstablishmentSettings() {
-  const establishmentId = useEstablishmentId();
-  const queryClient = useQueryClient();
-  const key = estKey(establishmentId, 'establishment');
-  const { data, isPending, isError, error, refetch } = useQuery({ queryKey: key, queryFn: () => establishmentApi.get(establishmentId) });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const save = useMutation({
-    mutationFn: (body: Parameters<typeof establishmentApi.update>[1]) => establishmentApi.update(establishmentId, body),
-    onSuccess: (updated) => {
-      queryClient.setQueryData(key, updated);
-      toast.success('Paramètres enregistrés');
-      void restoreSession(); // le nom et le fuseau affichés viennent du profil
-    },
-  });
-  if (isPending) return <Spinner />;
-  if (isError) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
-
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const guardLeaving = (event: MouseEvent<HTMLElement>) => {
+    const href = (event.target as HTMLElement).closest('a')?.getAttribute('href');
+    if (!unsaved || !href || href.endsWith(`=${shown.id}`)) return;
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const parsed = establishmentSchema.safeParse({ ...Object.fromEntries(form), separateKitchen: form.get('separateKitchen') === 'on', pairingsEnabled: form.get('pairingsEnabled') === 'on' });
-    if (!parsed.success) return setErrors(fieldErrors(parsed.error));
-    setErrors({});
-    const { address, phone, ...rest } = parsed.data;
-    save.mutate({ ...rest, address: address || undefined, phone: phone || undefined });
-  }
-  const timezones = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [data.timezone];
+    setLeavingTo(href);
+  };
 
   return (
     <>
-      {/* Spec 030 : la façon de servir, en tête — c'est le réglage qui change le plus le service. */}
-      <div className="mb-10">
-        <ServiceModeSettings data={data} />
+      <PageHeader compact title="Paramètres" description="Réglages de l’établissement et du service." className={cn(opened && 'max-lg:sr-only')} />
+      <div className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <nav aria-label="Sections" onClickCapture={guardLeaving} className={cn(opened && 'max-lg:hidden')}>
+          <Card>
+            <ul className="divide-y divide-line">
+              {sections.map(({ id, label, icon: Icon }) => (
+                <li key={id}>
+                  <Link
+                    href={`${SETTINGS_PATH}?section=${id}`}
+                    aria-current={shown.id === id ? 'page' : undefined}
+                    className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-sunken/60 lg:aria-[current]:bg-sunken"
+                  >
+                    <Icon className="size-5 shrink-0 text-ink-2" aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium text-ink">{label}</span>
+                      <SectionValue id={id} />
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-ink-3 lg:hidden" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </nav>
+        <section key={shown.id} aria-labelledby="section-title" className={cn(!opened && 'max-lg:hidden')}>
+          <Link href={SETTINGS_PATH} onClick={guardLeaving} className="-ml-1 mb-1 inline-flex h-11 items-center gap-1 text-sm font-medium text-ink-2 hover:text-ink lg:hidden">
+            <ChevronLeft className="size-4" aria-hidden />
+            Paramètres
+          </Link>
+          <h2 id="section-title" className="mb-4 text-2xl font-bold tracking-tight text-ink lg:text-xl">
+            {shown.label}
+          </h2>
+          <UnsavedContext.Provider value={setUnsaved}>
+            <SectionContent id={shown.id} />
+          </UnsavedContext.Provider>
+        </section>
       </div>
-      {/* Spec 031 : logo, couleur et mot d'accueil, avec l'aperçu du téléphone. */}
-      <div className="mb-10">
-        <BrandingSettings data={data} />
-      </div>
-      {/* Spec 043 : carte de fidélité. */}
-      <div className="mb-10">
-        <LoyaltySettings />
-      </div>
-      <form onSubmit={submit} noValidate className="flex max-w-xl flex-col gap-8">
-        <fieldset className="flex flex-col gap-4">
-          <legend className="mb-3 text-[15px] font-semibold text-ink">Informations</legend>
-          <Input label="Nom de l’établissement" name="name" defaultValue={data.name} error={errors.name} hint="Affiché à vos clients." />
-          <Select label="Fuseau horaire" name="timezone" defaultValue={data.timezone} hint="Sert à afficher les heures et à calculer « aujourd’hui ».">
-            {timezones.map((zone) => (
-              <option key={zone} value={zone}>
-                {zone}
-              </option>
-            ))}
-          </Select>
-          <Select label="Devise" name="currency" defaultValue={data.currency} error={errors.currency} hint="Devise des prix de la carte et des montants des commandes.">
-            {CURRENCIES.map((code) => (
-              <option key={code} value={code}>
-                {code} — {currencyName(code)}
-              </option>
-            ))}
-          </Select>
-          <Input label="Adresse" name="address" defaultValue={data.address ?? ''} error={errors.address} />
-          <Input label="Téléphone" name="phone" type="tel" defaultValue={data.phone ?? ''} error={errors.phone} />
-        </fieldset>
-        <fieldset className="flex flex-col gap-4">
-          <legend className="mb-1 text-[15px] font-semibold text-ink">Demandes des clients</legend>
-          <p className="-mt-1 text-[13px] text-ink-2">Ces limites protègent votre équipe d’un usage abusif d’un QR code.</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Input label="Durée d’une session (minutes)" name="sessionTtlMinutes" type="number" min={15} max={720} defaultValue={data.sessionTtlMinutes} error={errors.sessionTtlMinutes && 'Entre 15 et 720.'} />
-            <Input label="Demandes simultanées par table" name="maxActiveRequestsPerTable" type="number" min={1} max={20} defaultValue={data.maxActiveRequestsPerTable} error={errors.maxActiveRequestsPerTable && 'Entre 1 et 20.'} />
-            <Input label="Demandes par session" name="maxRequestsPerSession" type="number" min={1} max={200} defaultValue={data.maxRequestsPerSession} error={errors.maxRequestsPerSession && 'Entre 1 et 200.'} />
-            <Input label="Délai entre deux demandes (secondes)" name="requestCooldownSeconds" type="number" min={0} max={300} defaultValue={data.requestCooldownSeconds} error={errors.requestCooldownSeconds && 'Entre 0 et 300.'} />
-          </div>
-        </fieldset>
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-[15px] font-semibold text-ink">Commandes</legend>
-          <Checkbox
-            label="Cuisine séparée : signaler les commandes prêtes au serveur"
-            hint="Ajoute l’étape « Prête » sur l’écran Commandes. Laissez décoché si la même personne prépare et sert."
-            name="separateKitchen"
-            defaultChecked={data.separateKitchen}
-          />
-          <Checkbox
-            label="Afficher « Souvent pris avec » dans la fiche d’un plat"
-            hint="Propose au client, sous la quantité, les plats souvent commandés avec celui qu’il regarde."
-            name="pairingsEnabled"
-            defaultChecked={data.pairingsEnabled}
-          />
-        </fieldset>
-        <FormError message={save.isError ? errorMessage(save.error) : null} />
-        <div>
-          <Button type="submit" loading={save.isPending}>
-            Enregistrer
-          </Button>
-        </div>
-      </form>
-      {/* Spec 027, R12 : zone, rayon et délai d'alerte. */}
-      <SessionSecuritySettings data={data} />
+      {leavingTo && (
+        <ConfirmDialog
+          open
+          onOpenChange={(open) => !open && setLeavingTo(null)}
+          title="Quitter sans enregistrer ?"
+          description="Les changements de cette section seront perdus."
+          confirmLabel="Quitter"
+          onConfirm={() => {
+            setLeavingTo(null);
+            router.push(leavingTo);
+          }}
+        />
+      )}
     </>
   );
 }
 
-function currencyName(code: string): string {
-  try {
-    return new Intl.DisplayNames(['fr'], { type: 'currency' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
+function useEstablishmentSettings() {
+  const establishmentId = useEstablishmentId();
+  return useQuery({ queryKey: estKey(establishmentId, 'establishment'), queryFn: () => establishmentApi.get(establishmentId) });
+}
+
+function useEscalationRules() {
+  const establishmentId = useEstablishmentId();
+  return useQuery({ queryKey: estKey(establishmentId, 'escalation-rules'), queryFn: () => escalationApi.list(establishmentId) });
+}
+
+function SectionValue({ id }: { id: SectionId }) {
+  if (id === 'types') return <RequestTypesValue />;
+  if (id === 'escalade') return <EscalationValue />;
+  if (id === 'fidelite') return <LoyaltyValue />;
+  return <EstablishmentValue id={id} />;
+}
+
+function Value({ children }: { children?: ReactNode }) {
+  return <span className="flex min-h-5 items-center gap-1.5 text-sm text-ink-2">{children}</span>;
+}
+
+function EstablishmentValue({ id }: { id: 'informations' | 'service' | 'apparence' | 'limites' }) {
+  const { data } = useEstablishmentSettings();
+  if (!data) return <Value />;
+  if (id === 'informations') return <Value>{data.name}</Value>;
+  if (id === 'service') return <Value>{serviceModeTitle(data.serviceMode)}</Value>;
+  if (id === 'limites') return <Value>{data.zoneLatitude == null ? 'Position non enregistrée' : 'Position enregistrée'}</Value>;
+  const brand = brandOf(data.brandColor);
+  return (
+    <Value>
+      <span className="size-3 rounded-full" style={{ background: brand.brand }} aria-hidden />
+      {brand.label}
+    </Value>
+  );
+}
+
+function LoyaltyValue() {
+  const establishmentId = useEstablishmentId();
+  const allowed = useFeature('loyalty');
+  const plan = useFeaturePlan('loyalty');
+  const { data } = useQuery({ queryKey: estKey(establishmentId, 'loyalty'), queryFn: () => loyaltyApi.get(establishmentId), enabled: allowed });
+  if (!allowed) return <Value>Avec la formule {plan}</Value>;
+  return <Value>{data === undefined ? null : data?.isActive ? 'Activée' : 'Désactivée'}</Value>;
+}
+
+function RequestTypesValue() {
+  const { data } = useRequestTypes();
+  const active = data?.filter((type) => type.isActive).length;
+  return <Value>{active !== undefined && `${active} actif${active > 1 ? 's' : ''}`}</Value>;
+}
+
+function EscalationValue() {
+  const { data } = useEscalationRules();
+  return <Value>{data && (data.length === 0 ? 'Aucune règle' : `${data.length} règle${data.length > 1 ? 's' : ''}`)}</Value>;
+}
+
+function SectionContent({ id }: { id: SectionId }) {
+  if (id === 'types') return <RequestTypesSettings />;
+  if (id === 'escalade') return <EscalationSettings />;
+  if (id === 'fidelite') return <LoyaltySettings />;
+  return <EstablishmentSection id={id} />;
+}
+
+function EstablishmentSection({ id }: { id: 'informations' | 'service' | 'apparence' | 'limites' }) {
+  const { data, isPending, isLoadingError, error, refetch } = useEstablishmentSettings();
+  if (isPending) return <Spinner />;
+  if (isLoadingError) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
+  if (id === 'informations') return <InformationSettings data={data} />;
+  if (id === 'service') return <ServiceModeSettings data={data} />;
+  if (id === 'apparence') return <BrandingSettings data={data} />;
+  return <SessionSecuritySettings data={data} />;
 }
 
 function RequestTypesSettings() {
   const establishmentId = useEstablishmentId();
   const queryClient = useQueryClient();
-  const { data, isPending, isError, error, refetch } = useRequestTypes();
+  const { data, isPending, isLoadingError, error, refetch } = useRequestTypes();
   const [editing, setEditing] = useState<RequestType | 'new' | null>(null);
   const [removing, setRemoving] = useState<RequestType | null>(null);
   const invalidate = () => queryClient.invalidateQueries({ queryKey: estKey(establishmentId, 'request-types') });
@@ -174,7 +204,7 @@ function RequestTypesSettings() {
     onError: (e) => toast.error('Suppression impossible', errorMessage(e)),
   });
   if (isPending) return <Spinner />;
-  if (isError) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
+  if (isLoadingError) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
 
   return (
     <div className="max-w-2xl">
@@ -210,7 +240,7 @@ function RequestTypesSettings() {
                         {type.priority === 'high' && <Badge tone="brand">Prioritaire</Badge>}
                         {!type.isActive && <Badge tone="muted">Masqué</Badge>}
                       </p>
-                      <p className="text-[13px] text-ink-2">Prise en charge visée en {formatDuration(type.slaSeconds)}</p>
+                      <p className="text-sm text-ink-2">Prise en charge visée en {formatDuration(type.slaSeconds)}</p>
                     </div>
                   </div>
                   <div className="flex gap-2">
@@ -283,7 +313,7 @@ function RequestTypeDialog({ type, onClose, onSaved }: { type?: RequestType; onC
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <Input label="Libellé" name="label" defaultValue={type?.label} placeholder="Ex. : Une carafe d’eau" error={errors.label} autoFocus />
         <fieldset>
-          <legend className="mb-1.5 text-[13px] font-medium text-ink">Icône</legend>
+          <legend className="mb-1.5 text-sm font-medium text-ink">Icône</legend>
           <div className="grid grid-cols-7 gap-1.5">
             {Object.entries(REQUEST_ICONS).map(([key, Icon]) => (
               <button
@@ -307,7 +337,7 @@ function RequestTypeDialog({ type, onClose, onSaved }: { type?: RequestType; onC
             <option value="high">Prioritaire</option>
           </Select>
         </div>
-        <p className="-mt-2 text-[13px] text-ink-3">Passé le délai cible sans prise en charge, la demande est signalée « en retard ».</p>
+        <p className="-mt-2 text-sm text-ink-3">Passé le délai cible sans prise en charge, la demande est signalée « en retard ».</p>
         <Checkbox label="Le client peut ajouter une précision" name="allowNote" defaultChecked={type?.allowNote ?? true} />
         <Checkbox
           label={type?.kind === 'order' ? 'Commande en ligne ouverte' : 'Proposé aux clients'}
@@ -340,7 +370,7 @@ function EscalationSettings() {
   const establishmentId = useEstablishmentId();
   const queryClient = useQueryClient();
   const key = estKey(establishmentId, 'escalation-rules');
-  const { data, isPending, isError, error, refetch } = useQuery({ queryKey: key, queryFn: () => escalationApi.list(establishmentId) });
+  const { data, isPending, isLoadingError, error, refetch } = useEscalationRules();
   const types = useRequestTypes();
   const [editing, setEditing] = useState<EscalationRule | 'new' | null>(null);
   const [removing, setRemoving] = useState<EscalationRule | null>(null);
@@ -355,7 +385,7 @@ function EscalationSettings() {
     onError: (e) => toast.error('Suppression impossible', errorMessage(e)),
   });
   if (isPending) return <Spinner />;
-  if (isError) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
+  if (isLoadingError) return <ErrorState message={errorMessage(error)} onRetry={() => void refetch()} />;
   const typeName = (id: string | null) => (id ? (types.data?.find((t) => t.id === id)?.label ?? 'un type supprimé') : null);
 
   return (
@@ -379,7 +409,7 @@ function EscalationSettings() {
                     {rule.name}
                     {!rule.isActive && <Badge tone="muted">Désactivée</Badge>}
                   </p>
-                  <p className="text-[13px] text-ink-2">
+                  <p className="text-sm text-ink-2">
                     Si {typeName(rule.requestTypeId) ? `« ${typeName(rule.requestTypeId)} »` : 'une demande'} {TRIGGER_LABELS[rule.trigger]} après{' '}
                     {formatDuration(rule.afterSeconds)}
                   </p>
