@@ -58,7 +58,7 @@ export function UnpaidAlertsPanel({ currency }: { currency: string }) {
   if (list.length === 0) return null;
   return (
     <section aria-labelledby="unpaid-alerts-title" className="mb-4 rounded-(--radius-card) bg-late-soft p-4 ring-1 ring-late/25 sm:p-5">
-      <h2 id="unpaid-alerts-title" className="flex items-center gap-2 text-[15px] font-semibold text-late">
+      <h2 id="unpaid-alerts-title" className="flex items-center gap-2 text-base font-semibold text-late">
         <ShieldAlert className="size-5" aria-hidden />
         {list.length > 1 ? `${list.length} clients n’ont pas réglé` : 'Un client n’a pas réglé'}
       </h2>
@@ -75,10 +75,10 @@ export function UnpaidAlertsPanel({ currency }: { currency: string }) {
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <SessionMarker index={alert.marker} size="md" decorative />
                 <div className="min-w-0">
-                  <p className="truncate text-[14px] font-semibold text-ink">
+                  <p className="truncate text-sm font-semibold text-ink">
                     Table {alert.table.label} · <span className="font-medium">{name}</span>
                   </p>
-                  <p className="text-[13px] text-ink-2">
+                  <p className="text-sm text-ink-2">
                     <span className="tabular font-semibold text-late">{formatMoney(alert.amountMinor, currency)}</span> {REASON[alert.reason]} {sinceLabel(alert.lastActivityAt, now)}
                   </p>
                 </div>
@@ -105,7 +105,9 @@ export function UnpaidAlertsPanel({ currency }: { currency: string }) {
   );
 }
 
-/** Spec 027, R13 : liste des clients partis sans payer pendant la période (ouverte depuis la carte « Impayés »). */
+const PERIOD_LABEL: Record<SalesPeriod, string> = { day: 'Aujourd’hui', month: 'Ce mois-ci', year: 'Cette année' };
+
+/** Spec 027, R13 : liste des clients partis sans payer pendant la période (ouverte depuis « Impayés »). */
 export function WrittenOffDialog({ period, currency, open, onOpenChange }: { period: SalesPeriod; currency: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const establishmentId = useEstablishmentId();
   const list = useQuery({
@@ -114,7 +116,7 @@ export function WrittenOffDialog({ period, currency, open, onOpenChange }: { per
     enabled: open,
   });
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Impayés" description={period === 'month' ? 'Ce mois-ci' : 'Cette année'}>
+    <Dialog open={open} onOpenChange={onOpenChange} title="Impayés" description={PERIOD_LABEL[period]}>
       {list.isPending ? (
         <p className="py-6 text-center text-sm text-ink-3">Chargement…</p>
       ) : list.isError ? (
@@ -129,16 +131,16 @@ export function WrittenOffDialog({ period, currency, open, onOpenChange }: { per
             <li key={`${row.sessionId ?? row.writtenOffAt}-${row.table.id}`} className="flex items-center gap-3 border-b border-line py-3 last:border-0">
               {row.marker !== null ? <SessionMarker index={row.marker} size="md" /> : <span className="size-8" aria-hidden />}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-semibold text-ink">
+                <p className="truncate text-sm font-semibold text-ink">
                   Table {row.table.label}
                   {row.marker !== null && <span className="font-medium text-ink-2"> · {markerInfo(row.marker).name}</span>}
                 </p>
-                <p className="text-[12px] text-ink-3">
+                <p className="text-xs text-ink-3">
                   {new Date(row.writtenOffAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} à {formatTime(row.writtenOffAt)}
                   {row.writtenOffBy && ` · ${row.writtenOffBy}`}
                 </p>
               </div>
-              <span className="tabular shrink-0 text-[15px] font-semibold text-late">{formatMoney(row.amountMinor, currency)}</span>
+              <span className="tabular shrink-0 text-base font-semibold text-late">{formatMoney(row.amountMinor, currency)}</span>
             </li>
           ))}
         </ul>

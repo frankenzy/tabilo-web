@@ -511,22 +511,12 @@ export interface AppNotification {
   readAt: string | null;
 }
 
-/** Spec 008 : blocs du tableau de bord pour aujourd'hui. */
-export interface TodayHour {
-  hour: string;
-  waiting: number;
-  progress: number;
-  ready: number;
-  resolved: number;
-  cancelled: number;
-}
-
-export interface TodayTopItem {
+export interface TopItem {
   menuItemId: string;
   name: string;
   quantity: number;
   rank: number;
-  /** Rang hier à la même heure ; null si pas commandé. */
+  /** Rang sur la même durée de la période précédente ; null si pas commandé. */
   previousRank: number | null;
 }
 
@@ -573,7 +563,7 @@ export interface TimelineQuery {
 }
 
 /** Spec 009 : ventes du mois ou de l'année en cours. */
-export type SalesPeriod = 'month' | 'year';
+export type SalesPeriod = 'day' | 'month' | 'year';
 
 export interface SalesFigures {
   totalMinor: number;
@@ -731,11 +721,11 @@ export interface SalesOverview {
   previous: SalesFigures;
   /** Spec 026, R7 : servi et non réglé, toutes dates. */
   outstanding: { amountMinor: number; orders: number; tables: number };
-}
-
-export interface TodayOverview {
-  hours: TodayHour[];
-  topItems: TodayTopItem[];
+  /** Spec 063, R13 : encaissé d'hier, journée entière ; null hors « jour ». */
+  previousDayPaidMinor: number | null;
+  /** Spec 063, R16 : encaissé par heure, jour ou mois, en heure locale de l'établissement. */
+  series: { period: string; paidMinor: number }[];
+  topItems: TopItem[];
 }
 
 export interface LiveOverview {

@@ -8,13 +8,7 @@ import { useState } from "react";
 import {
   BarChart3,
   ChevronDown,
-  Minus,
-  ShoppingBag,
-  TrendingDown,
-  TrendingUp,
 } from "lucide-react";
-import { CategoryImage } from "@/components/pages/menu/category-image";
-import { dishImages } from "@/components/pages/orders/orders-logic";
 import {
   Card,
   ErrorState,
@@ -26,7 +20,6 @@ import type {
   TimelinePoint,
   TimelineQuery,
   TimelineSummary,
-  TodayTopItem,
 } from "@/contracts";
 import {
   estKey,
@@ -35,7 +28,7 @@ import {
   useTimezone,
 } from "@/hooks/use-establishment";
 import { cn } from "@/lib/utils";
-import { analyticsApi, menuApi } from "@/services/api";
+import { analyticsApi } from "@/services/api";
 import { errorMessage } from "@/services/http";
 import { formatDuration } from "@/utils/time";
 import {
@@ -47,27 +40,14 @@ import {
   lateShare,
   MONTH_NAMES,
   periodLabel,
-  RANK_COLORS,
   summaryTitle,
   todayIn,
-  trendHint,
-  trendOf,
-  type Trend,
-} from "./today-logic";
+} from "@/components/pages/dashboard/today-logic";
 
-/**
- * Spec 008 : sous les indicateurs du tableau de bord, deux tiers « Demandes par heure »,
- * un tiers « Top 3 du jour ». Mis à jour par le temps réel (invalidation de la clé « today »).
- */
-export function TodaySection() {
+/** Spec 063, R3 : graphique et indicateurs de la spec 008 (R2, R7 et R8), avec leurs propres filtres de date. */
+export function RequestsByState() {
   const establishmentId = useEstablishmentId();
   const refetchInterval = useLiveRefetchInterval();
-  const today = useQuery({
-    queryKey: estKey(establishmentId, "today"),
-    queryFn: () => analyticsApi.today(establishmentId),
-    refetchInterval: Math.min(refetchInterval, 30_000),
-  });
-
   // Spec 008, R7 : découpage et filtres de date, sur la date du jour par défaut (fuseau de l'établissement).
   const timeZone = useTimezone();
   const [query, setQuery] = useState<TimelineQuery>(() => ({
@@ -100,14 +80,11 @@ export function TodaySection() {
 
   return (
     <>
-      <section
-        aria-label="Aujourd’hui"
-        className="mt-6 grid gap-4 lg:grid-cols-3"
-      >
-        <Card className="p-4 sm:p-5 lg:col-span-2">
+      <section aria-labelledby="states-title" className="mt-10">
+        <Card className="p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-ink">
-              {current.title}
+            <h2 id="states-title" className="text-base font-semibold text-ink">
+              État des demandes
             </h2>
             {/* Spec 008, R7 : découpage puis filtres de date, en haut à droite ; spec 011 : type de graphique. */}
             <div className="flex flex-wrap items-center gap-2">
@@ -162,7 +139,7 @@ export function TodaySection() {
           </div>
           {timeline.isPending ? (
             <Spinner />
-          ) : timeline.isError ? (
+          ) : timeline.isLoadingError ? (
             <ErrorState
               message={errorMessage(timeline.error)}
               onRetry={() => void timeline.refetch()}
@@ -182,19 +159,6 @@ export function TodaySection() {
                 kind={chartKind}
               />
             </div>
-          )}
-        </Card>
-        <Card className="p-4 sm:p-5">
-          <h2 className="text-[15px] font-semibold text-ink">Top 3 du jour</h2>
-          {today.isPending ? (
-            <Spinner />
-          ) : today.isError ? (
-            <ErrorState
-              message={errorMessage(today.error)}
-              onRetry={() => void today.refetch()}
-            />
-          ) : (
-            <TopItems items={today.data.topItems} />
           )}
         </Card>
       </section>
@@ -251,7 +215,7 @@ function PeriodSummary({
   ];
   return (
     <section aria-label={title} className="mt-6">
-      <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+      <h2 className="text-base font-semibold text-ink">{title}</h2>
       <dl
         className={cn(
           "mt-3 grid grid-cols-2 gap-3 transition-opacity duration-(--duree-micro) ease-apple lg:grid-cols-4",
@@ -263,7 +227,7 @@ function PeriodSummary({
             key={card.label}
             className="flex flex-col justify-between gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line sm:p-5"
           >
-            <dt className="text-[15px] font-medium text-ink">{card.label}</dt>
+            <dt className="text-base font-medium text-ink">{card.label}</dt>
             <div>
               <dd
                 className={cn(
@@ -342,107 +306,6 @@ function TimelineChart({
   );
 }
 
-const ROW = 76; // hauteur d'une ligne du top 3, en px : sert au glissement d'un rang à l'autre.
-
-const TREND: Record<
-  Trend,
-  { icon: typeof TrendingUp; className: string; label: string }
-> = {
-  up: { icon: TrendingUp, className: "text-done", label: "En hausse" },
-  new: { icon: TrendingUp, className: "text-done", label: "Nouveau" },
-  down: { icon: TrendingDown, className: "text-late", label: "En baisse" },
-  same: { icon: Minus, className: "text-ink-3", label: "Stable" },
-};
-
-function TopItems({ items }: { items: TodayTopItem[] }) {
-  const establishmentId = useEstablishmentId();
-  const menu = useQuery({
-    queryKey: estKey(establishmentId, "menu"),
-    queryFn: () => menuApi.overview(establishmentId),
-  });
-  const images = dishImages(menu.data);
-  if (items.length === 0) {
-    return (
-      <p className="mt-6 flex flex-col items-center gap-2 py-10 text-center text-sm text-ink-3">
-        <ShoppingBag className="size-6" aria-hidden />
-        Aucune commande aujourd’hui
-      </p>
-    );
-  }
-  return (
-    // Spec 008, R6 : chaque ligne est placée à « rang × hauteur » ; quand le rang change, elle glisse.
-    <ol
-      className="relative mt-3"
-      style={{ height: items.length * ROW }}
-      aria-label="Produits les plus commandés aujourd’hui"
-    >
-      {items.map((item) => {
-        const color = RANK_COLORS[item.rank];
-        const trend = trendOf(item.rank, item.previousRank);
-        const Trend = TREND[trend];
-        const image = images.get(item.menuItemId);
-        return (
-          <li
-            key={item.menuItemId}
-            className="absolute inset-x-0 top-0 transition-transform duration-(--duree-micro) ease-spring motion-reduce:transition-none"
-            style={{
-              transform: `translateY(${(item.rank - 1) * ROW}px)`,
-              height: ROW - 8,
-            }}
-            data-testid={`top-${item.rank}`}
-          >
-            <div className="relative flex h-full items-center gap-2.5 overflow-hidden rounded-xl bg-sunken/60 pr-3 pl-4">
-              <span
-                className={cn("absolute inset-y-0 left-0 w-1.5", color.edge)}
-                aria-hidden
-              />
-              <span
-                className={cn(
-                  "tabular grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold",
-                  color.badge,
-                )}
-                aria-label={`${item.rank}${item.rank === 1 ? "er" : "e"} (${color.name})`}
-              >
-                {item.rank}
-              </span>
-              <CategoryImage
-                icon={image?.icon ?? "utensils"}
-                imageId={image?.imageId ?? null}
-                name=""
-                className="size-11 shrink-0 rounded-lg"
-              />
-              <span className="line-clamp-2 min-w-0 flex-1 text-[14px] leading-tight font-medium text-ink sm:text-[15px]">
-                {item.name}
-              </span>
-              <span className="tabular shrink-0 overflow-hidden text-lg font-bold text-ink">
-                <span
-                  key={item.quantity}
-                  className="inline-block animate-number-in"
-                >
-                  ×{item.quantity}
-                </span>
-              </span>
-              <span
-                className={cn(
-                  "flex shrink-0 items-center gap-1 text-[11px] font-semibold",
-                  Trend.className,
-                )}
-                title={trendHint(item.previousRank)}
-              >
-                <Trend.icon className="size-5" aria-hidden />
-                {trend === "new" && <span>Nouveau</span>}
-                <span className="sr-only">
-                  {Trend.label}, {trendHint(item.previousRank)}
-                </span>
-              </span>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 function DateSelect({
   label,
   value,
@@ -460,7 +323,7 @@ function DateSelect({
       <select
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-9 appearance-none rounded-lg bg-surface pr-8 pl-3 text-[13px] font-medium text-ink ring-1 ring-line-strong outline-none focus:ring-2 focus:ring-brand"
+        className="h-11 appearance-none pointer-fine:h-9 rounded-lg bg-surface pr-8 pl-3 text-sm font-medium text-ink ring-1 ring-line-strong outline-none focus:ring-2 focus:ring-brand"
       >
         {children}
       </select>

@@ -1,5 +1,6 @@
 'use client';
 
+import { RequestsByState } from './requests-by-state';
 import { ExportPanel } from './export-panel';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { BarChart3 } from 'lucide-react';
@@ -110,6 +111,7 @@ export function AnalyticsPage() {
           <ReportView report={data} />
         )}
       </div>
+      <RequestsByState />
       {/* Spec 040 et spec 038, R8 bis : export des ventes, ventes par option. */}
       <ExportPanel />
     </>

@@ -206,11 +206,11 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
   await guest.getByRole('button', { name: 'De l\'eau' }).click();
   await guest.getByRole('button', { name: 'Envoyer la demande' }).click();
   await owner.getByRole('link', { name: 'Tableau de bord' }).click();
-  await expect(owner.getByRole('heading', { name: 'Plan de salle' })).toBeVisible();
-  await expect(owner.getByText('Aucune demande en retard ni escaladée.')).toBeVisible();
-  await expect(owner.getByText(/Koffi Yao/).first()).toBeVisible();
+  // Spec 063 : le propriétaire a sa composition ; il entre dans la salle par la dernière ligne.
+  await expect(owner.getByText('Rien à signaler')).toBeVisible();
+  await owner.getByRole('link', { name: /1 demande en attente/ }).click();
 
-  await owner.getByRole('button', { name: /^Table 12, .*1 demande en cours/ }).click();
+  await owner.getByRole('button', { name: /^Table 12,/ }).click();
   const card = owner.getByRole('article', { name: /Table 12, De l'eau/ });
   await card.getByRole('button', { name: 'J’y vais' }).click();
   await expect(owner.getByRole('article', { name: /De l'eau, En cours/ })).toBeVisible();
@@ -237,7 +237,7 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
   await owner.keyboard.press('Escape');
 
   await owner.getByRole('link', { name: 'Rapport' }).click();
-  await expect(owner.getByText('Prise en charge médiane')).toBeVisible();
+  await expect(owner.getByText('Prise en charge médiane').first()).toBeVisible();
   await expect(owner.getByRole('rowheader', { name: /De l'eau/ })).toBeVisible();
   await expect(owner.getByRole('rowheader', { name: /Koffi Yao/ })).toBeVisible();
 
@@ -297,7 +297,7 @@ test('l’espace de service reste utilisable sur tablette, et la déconnexion fe
   await expectNoHorizontalScroll(waiter);
   await owner.setViewportSize(MOBILE);
   await owner.goto('/app/dashboard');
-  await expect(owner.getByRole('heading', { name: 'Plan de salle' })).toBeVisible();
+  await expect(owner.getByRole('heading', { name: 'Ce qui cloche' })).toBeVisible();
   await expectNoHorizontalScroll(owner);
 
   await waiter.getByRole('button', { name: 'Mon compte' }).click();

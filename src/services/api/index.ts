@@ -1,5 +1,5 @@
 import type {
-  AppNotification, Area, AuditEntry, LoyaltyPrize, LoyaltyProgram, LoyaltyRedemption, EscalationRule, Establishment, LiveOverview, Me, MenuCategory, MenuItem, Page, QrCode, SalesOverview, SalesPeriod, TableOccupation, TablesOverview, Timeline, TimelineQuery, TodayOverview,
+  AppNotification, Area, AuditEntry, LoyaltyPrize, LoyaltyProgram, LoyaltyRedemption, EscalationRule, Establishment, LiveOverview, Me, MenuCategory, MenuItem, Page, QrCode, SalesOverview, SalesPeriod, TableOccupation, TablesOverview, Timeline, TimelineQuery,
   OptionSale, OrderReceipt, Receipt, ReceiptLink, ReferralCodeCheck, Report, RequestType, SalesSummary, Role, ServiceRequest, ServiceRequestDetail, StaffMember, SubscriptionOverview, Table, UnpaidAlert, UnpaidAlertResolution, WrittenOff,
 } from '@/contracts';
 import { API_BASE, http, httpAuth, httpGuest } from '@/services/http';
@@ -211,7 +211,6 @@ export const menuImageUrl = (imageId: string) => `${API_BASE}/guest/menu-images/
 
 export const analyticsApi = {
   live: (e: string) => data(http.get<LiveOverview>(`${est(e)}/analytics/live`)),
-  today: (e: string) => data(http.get<TodayOverview>(`${est(e)}/analytics/today`)),
   sales: (e: string, period: SalesPeriod) => data(http.get<SalesOverview>(`${est(e)}/analytics/sales`, { params: { period } })),
   /** Spec 027, R13 : clients partis sans payer pendant la période en cours. */
   unpaid: (e: string, period: SalesPeriod) => data(http.get<WrittenOff[]>(`${est(e)}/analytics/unpaid`, { params: { period } })),

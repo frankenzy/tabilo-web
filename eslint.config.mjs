@@ -7,7 +7,7 @@ const config = [
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
     // Spec 061, R13 : chaque lot de refonte ajoute ses écrans à `files`. La glissière du client attend le lot 7.
-    files: ['src/components/ui/**/*.tsx', 'src/components/pages/orders/**/*.tsx', 'src/components/pages/requests/**/*.tsx'],
+    files: ['src/components/ui/**/*.tsx', 'src/components/pages/dashboard/**/*.tsx', 'src/components/pages/orders/**/*.tsx', 'src/components/pages/requests/**/*.tsx'],
     ignores: ['src/components/ui/slide-to-confirm.tsx'],
     rules: {
       'no-restricted-syntax': [

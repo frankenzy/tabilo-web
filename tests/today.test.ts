@@ -1,5 +1,37 @@
 import { describe, expect, it } from 'vitest';
-import { BUCKETS, clampDay, formatPercent, lateShare, salesTrend, summaryTitle, daysInMonth, hourTotal, periodLabel, RANK_COLORS, todayIn, trendHint, trendOf } from '@/components/pages/dashboard/today-logic';
+import { overdue, toHandle } from '@/components/pages/dashboard/to-handle';
+import type { ServiceRequest } from '@/contracts';
+import { BUCKETS, HOUR_SERIES, clampDay, formatPercent, lateShare, salesTrend, summaryTitle, daysInMonth, hourTotal, periodLabel, RANK_COLORS, todayIn, trendHint, trendOf } from '@/components/pages/dashboard/today-logic';
+
+const NOW = Date.parse('2026-12-28T21:00:00Z');
+const minutesAgo = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
+const demand = (id: string, age: number, extra: Partial<ServiceRequest> = {}) => ({
+  id, status: 'pending' as const, createdAt: minutesAgo(age), dueAt: minutesAgo(age - 5), escalationStatus: 'none' as const, assignee: null, ...extra,
+});
+const koffi = { id: 'koffi', firstName: 'Koffi', lastName: 'Yao' };
+
+describe('Spec 063 — tableaux de bord', () => {
+  it('CA-063-02 — escaladée, puis retards, puis nouvelles, la plus ancienne d’abord', () => {
+    const requests = [demand('nouvelle', 1), demand('retard-court', 7), demand('escaladée', 6, { escalationStatus: 'escalated' }), demand('attente', 4), demand('retard-long', 12)];
+    expect(toHandle(requests, NOW).map((request) => request.id)).toEqual(['escaladée', 'retard-long', 'retard-court', 'attente', 'nouvelle']);
+  });
+
+  it('CA-063-03 — ce qui est pris et dans les temps n’est plus à traiter', () => {
+    expect(toHandle([demand('nouvelle', 1)], NOW)).toHaveLength(1);
+    expect(toHandle([demand('prise', 1, { status: 'in_progress', assignee: koffi })], NOW)).toEqual([]);
+    expect(toHandle([demand('confiée en retard', 9, { status: 'assigned', assignee: koffi })], NOW)).toHaveLength(1);
+  });
+
+  it('CA-063-09 — une demande escaladée est comptée avec les retards', () => {
+    const { list, escalated } = overdue([demand('nouvelle', 1), demand('retard', 7), demand('escaladée', 2, { escalationStatus: 'escalated' })], NOW);
+    expect(list.map((request) => request.id)).toEqual(['escaladée', 'retard']);
+    expect(escalated).toBe(1);
+  });
+
+  it('CA-063-13 — « Prête » est violette dans le graphique', () => {
+    expect(HOUR_SERIES.find((series) => series.key === 'ready')?.color).toBe('var(--color-ready)');
+  });
+});
 
 describe('Spec 008 — tableau de bord du jour', () => {
   it('CA-008-03 — la flèche compare au rang d’hier à la même heure', () => {
@@ -7,9 +39,10 @@ describe('Spec 008 — tableau de bord du jour', () => {
     expect(trendOf(2, 1)).toBe('down');
     expect(trendOf(2, 2)).toBe('same');
     expect(trendOf(3, null)).toBe('new');
-    expect(trendHint(3)).toBe('3e hier à la même heure');
-    expect(trendHint(1)).toBe('1er hier à la même heure');
-    expect(trendHint(null)).toBe('Pas commandé hier à cette heure');
+    expect(trendHint(3, 'day')).toBe('3e hier à la même heure');
+    expect(trendHint(1, 'day')).toBe('1er hier à la même heure');
+    expect(trendHint(null, 'day')).toBe('Pas commandé hier à la même heure');
+    expect(trendHint(2, 'month')).toBe('2e le mois dernier à la même date');
   });
 
   it('R4 — rangs or, argent, bronze', () => {

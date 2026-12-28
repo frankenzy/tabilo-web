@@ -1,26 +1,40 @@
 'use client';
 
-import { Lock } from 'lucide-react';
-import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Clock, HandCoins, Minus, RotateCw, TrendingDown, TrendingUp, UserX, Wallet, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Lock, Minus, TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Tabs } from '@/components/ui';
-import type { SalesPeriod } from '@/contracts';
+import { Card, ErrorState, Tabs } from '@/components/ui';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { SalesOverview, SalesPeriod } from '@/contracts';
+import { useFeature, useFeaturePlan } from '@/hooks/use-account';
 import { estKey, useEstablishmentId, useLiveRefetchInterval } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
 import { analyticsApi } from '@/services/api';
 import { errorMessage } from '@/services/http';
 import { formatMoney } from '@/utils/money';
-import { formatPercent, salesTrend, type SalesTrend } from './today-logic';
+import { formatPercent, PREVIOUS_PERIOD, salesTrend, type SalesTrend } from './today-logic';
 import { WrittenOffDialog } from './unpaid-alerts';
 
-const PERIODS: { value: SalesPeriod; label: string; previous: string }[] = [
-  { value: 'month', label: 'Mensuel', previous: 'au mois dernier' },
-  { value: 'year', label: 'Annuel', previous: 'à l’année dernière' },
+const PERIODS: { value: SalesPeriod; label: string }[] = [
+  { value: 'day', label: 'Aujourd’hui' },
+  { value: 'month', label: 'Mois' },
+  { value: 'year', label: 'Année' },
 ];
 
-/** Spec 024, R3 et spec 026, R7 : filtre Mensuel · Annuel de la rangée « Caisse », en haut à droite de la page. */
+export const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
+
+export function useSales(period: SalesPeriod) {
+  const establishmentId = useEstablishmentId();
+  const refetchInterval = useLiveRefetchInterval();
+  return useQuery({
+    // Clé sous « today » : invalidée par le temps réel avec le reste du tableau de bord (spec 009, R6).
+    queryKey: estKey(establishmentId, 'today', 'sales', period),
+    queryFn: () => analyticsApi.sales(establishmentId, period),
+    refetchInterval: Math.min(refetchInterval, 30_000),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function SalesPeriodFilter({ period, onChange }: { period: SalesPeriod; onChange: (period: SalesPeriod) => void }) {
   // Spec 034, R4 et R7 : les ventes de l'année, avec un cadenas hors des formules qui les comprennent.
   const yearly = useFeature('yearly_stats');
@@ -54,158 +68,108 @@ const TREND_STYLE: Record<Exclude<SalesTrend['kind'], 'none'>, { icon: LucideIco
   same: { icon: Minus, className: 'text-ink-3' },
 };
 
-/**
- * Spec 026, R7 : rangée « Caisse » — Total servi (règles de la spec 009), Total encaissé (daté du règlement)
- * et Reste à encaisser (toutes dates). Les deux premiers suivent le filtre Mensuel · Annuel.
- * Spec 027, R13 : quatrième carte « Impayés » (période), qui ouvre la liste des clients partis sans payer.
- */
-export function CashCards({ period }: { period: SalesPeriod }) {
-  const establishmentId = useEstablishmentId();
-  const refetchInterval = useLiveRefetchInterval();
-  // Clé sous « today » : invalidée par le temps réel avec le reste du tableau de bord (spec 009, R6).
-  const sales = useQuery({
-    queryKey: estKey(establishmentId, 'today', 'sales', period),
-    queryFn: () => analyticsApi.sales(establishmentId, period),
-    refetchInterval: Math.min(refetchInterval, 30_000),
-    placeholderData: keepPreviousData,
-  });
-  const previousLabel = PERIODS.find((option) => option.value === period)!.previous;
-  const data = sales.data;
-  const money = (minor: number) => (data ? formatMoney(minor, data.currency) : '');
-  const failed = sales.isError && !data;
-  const common = { faded: sales.isPlaceholderData, failed, onRetry: () => void sales.refetch(), error: failed ? errorMessage(sales.error) : undefined };
-  const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
-  const outstanding = data?.outstanding;
-  const [listOpen, setListOpen] = useState(false);
-  const writtenOff = data?.current.writtenOffMinor ?? 0;
-  const customers = data?.current.writtenOffCustomers ?? 0;
-
+export function Trend({ trend, period }: { trend: SalesTrend; period: SalesPeriod }) {
+  if (trend.kind === 'none') return <span>Rien {PREVIOUS_PERIOD[period]}</span>;
+  const { icon: Icon, className } = TREND_STYLE[trend.kind];
   return (
-    <>
-      <MoneyCard
-        {...common}
-        icon={Wallet}
-        label="Total servi"
-        amount={data ? money(data.current.totalMinor) : null}
-        detail={
-          data
-            ? [
-                `${plural(data.current.orders, 'commande')} servie${data.current.orders > 1 ? 's' : ''}`,
-                // Spec 033, R7 : offert et remises de promotion, à part du total.
-                (data.current.offeredMinor ?? 0) > 0 ? `${money(data.current.offeredMinor ?? 0)} offerts` : null,
-                (data.current.discountMinor ?? 0) > 0 ? `${money(data.current.discountMinor ?? 0)} de remises` : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            : ''
-        }
-        trend={data ? salesTrend(data.current.totalMinor, data.previous.totalMinor) : { kind: 'none' }}
-        previousLabel={previousLabel}
-      />
-      <MoneyCard
-        {...common}
-        icon={HandCoins}
-        label="Total encaissé"
-        amount={data ? money(data.current.paidMinor) : null}
-        detail={data ? `${plural(data.current.paidOrders, 'commande')} réglée${data.current.paidOrders > 1 ? 's' : ''}` : ''}
-        trend={data ? salesTrend(data.current.paidMinor, data.previous.paidMinor) : { kind: 'none' }}
-        previousLabel={previousLabel}
-      />
-      <MoneyCard
-        {...common}
-        icon={Clock}
-        label="Reste à encaisser"
-        amount={outstanding ? money(outstanding.amountMinor) : null}
-        alert={(outstanding?.amountMinor ?? 0) > 0}
-        detail={outstanding ? (outstanding.orders === 0 ? 'Tout est réglé' : `${plural(outstanding.orders, 'commande')} · ${plural(outstanding.tables, 'table')}`) : ''}
-        trend={{ kind: 'none' }}
-      />
-      <MoneyCard
-        {...common}
-        icon={UserX}
-        label="Impayés"
-        amount={data ? money(writtenOff) : null}
-        alert={writtenOff > 0}
-        detail={data ? (customers === 0 ? 'Aucun départ sans payer' : plural(customers, 'client')) : ''}
-        trend={data ? salesTrend(writtenOff, data.previous.writtenOffMinor ?? 0) : { kind: 'none' }}
-        previousLabel={previousLabel}
-        onOpen={() => setListOpen(true)}
-        openLabel="Voir les impayés"
-      />
-      <WrittenOffDialog period={period} currency={data?.currency ?? 'XOF'} open={listOpen} onOpenChange={setListOpen} />
-    </>
+    <span className="inline-flex flex-wrap items-center gap-x-1">
+      <span className={cn('inline-flex items-center gap-1 font-semibold', className)}>
+        <Icon className="size-4" aria-hidden />
+        {formatPercent(trend.percent)}
+      </span>
+      contre {PREVIOUS_PERIOD[period]}
+    </span>
   );
 }
 
-function MoneyCard({
-  icon: Icon, label, amount, detail, trend, previousLabel, alert = false, faded, failed, error, onRetry, onOpen, openLabel,
-}: {
-  icon: LucideIcon;
-  label: string;
-  amount: string | null;
-  detail: string;
-  trend: SalesTrend;
-  /** Absent : pas de comparaison (Reste à encaisser). */
-  previousLabel?: string;
-  alert?: boolean;
-  faded: boolean;
-  failed: boolean;
-  error?: string;
-  onRetry: () => void;
-  /** Carte ouvrable (spec 027, R13 : liste des impayés). */
-  onOpen?: () => void;
-  openLabel?: string;
-}) {
-  const style = trend.kind === 'none' ? null : TREND_STYLE[trend.kind];
-  const shown = failed ? '—' : amount;
+/** Spec 033, R7 : offert et remises de promotion, à part du total. */
+export function servedDetail({ current, currency }: SalesOverview): string {
+  const offered = current.offeredMinor ?? 0;
+  const discounts = current.discountMinor ?? 0;
+  return [
+    `${plural(current.orders, 'commande')} servie${current.orders > 1 ? 's' : ''}`,
+    offered > 0 && `${formatMoney(offered, currency)} offerts`,
+    discounts > 0 && `${formatMoney(discounts, currency)} de remises`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+export function outstandingDetail({ outstanding }: SalesOverview): string {
+  return outstanding.orders === 0 ? 'Tout est réglé' : `${plural(outstanding.orders, 'commande')} · ${plural(outstanding.tables, 'table')}`;
+}
+
+/** Spec 063, R10. */
+export function CashCard() {
+  const [period, setPeriod] = useState<SalesPeriod>('day');
+  const [listOpen, setListOpen] = useState(false);
+  const sales = useSales(period);
   return (
-    <div
-      className={cn(
-        'relative flex min-w-0 flex-col justify-between gap-3 rounded-(--radius-card) bg-surface p-4 ring-1 ring-line transition-opacity duration-(--duree-micro) ease-apple sm:p-5',
-        faded && 'opacity-60',
-        onOpen && 'transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-lg',
-      )}
-    >
-      {onOpen && <button type="button" onClick={onOpen} aria-label={openLabel ?? label} className="absolute inset-0 z-10 rounded-(--radius-card)" />}
-      <div className="flex items-start justify-between gap-2">
-        <dt className="text-[15px] font-medium text-ink">{label}</dt>
-        <Icon className={cn('size-5 shrink-0', alert ? 'text-late' : 'text-ink-3')} aria-hidden />
+    <Card className="p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold text-ink">Caisse</h2>
+        <SalesPeriodFilter period={period} onChange={setPeriod} />
       </div>
-      <div className="min-w-0">
-        <dd className={cn('tabular text-lg leading-tight font-semibold tracking-tight sm:text-3xl', alert ? 'text-late' : 'text-ink')}>
-          {shown === null ? (
-            <span className="inline-block h-8 w-28 animate-pulse rounded-md bg-sunken align-middle" aria-label="Chargement" />
-          ) : (
-            <span key={shown} className="inline-block animate-number-in">
-              {shown}
-            </span>
-          )}
-        </dd>
-        <dd className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-3">
-          {failed ? (
-            <button type="button" onClick={onRetry} className="inline-flex items-center gap-1 text-late" title={error}>
-              <RotateCw className="size-3.5" aria-hidden />
-              Réessayer
-            </button>
-          ) : (
-            amount !== null && (
-              <>
-                <span>{detail}</span>
-                {previousLabel &&
-                  (style && trend.kind !== 'none' ? (
-                    <span className={cn('inline-flex items-center gap-0.5 font-semibold', style.className)}>
-                      <style.icon className="size-3.5" aria-hidden />
-                      {formatPercent(trend.percent)}
-                      <span className="font-normal text-ink-3"> vs {previousLabel.replace(/^(au|à l’)/, '').trim()}</span>
-                    </span>
-                  ) : (
-                    <span>Rien {previousLabel}</span>
-                  ))}
-              </>
-            )
-          )}
-        </dd>
-      </div>
+      {sales.isPending ? (
+        <Skeleton className="mt-3 h-64" />
+      ) : sales.isLoadingError ? (
+        <ErrorState message={errorMessage(sales.error)} onRetry={() => void sales.refetch()} />
+      ) : sales.data ? (
+        <>
+          <CashLines sales={sales.data} faded={sales.isPlaceholderData} onOpenUnpaid={() => setListOpen(true)} />
+          <WrittenOffDialog period={period} currency={sales.data.currency} open={listOpen} onOpenChange={setListOpen} />
+        </>
+      ) : null}
+    </Card>
+  );
+}
+
+function CashLines({ sales, faded, onOpenUnpaid }: { sales: SalesOverview; faded: boolean; onOpenUnpaid: () => void }) {
+  const { current, previous, outstanding, period, currency } = sales;
+  const unpaidMinor = current.writtenOffMinor ?? 0;
+  const customers = current.writtenOffCustomers ?? 0;
+  return (
+    <dl className={cn('mt-2 divide-y divide-line transition-opacity duration-(--duree-micro) ease-apple', faded && 'opacity-60')}>
+      <CashLine label="Total encaissé" amount={formatMoney(current.paidMinor, currency)} detail={`${plural(current.paidOrders, 'commande')} réglée${current.paidOrders > 1 ? 's' : ''}`}>
+        <Trend trend={salesTrend(current.paidMinor, previous.paidMinor)} period={period} />
+      </CashLine>
+      <CashLine label="Total servi" amount={formatMoney(current.totalMinor, currency)} detail={servedDetail(sales)}>
+        <Trend trend={salesTrend(current.totalMinor, previous.totalMinor)} period={period} />
+      </CashLine>
+      <CashLine label="Reste à encaisser" amount={formatMoney(outstanding.amountMinor, currency)} detail={outstandingDetail(sales)} alert={outstanding.amountMinor > 0} />
+      <CashLine
+        label="Impayés"
+        amount={formatMoney(unpaidMinor, currency)}
+        detail={customers === 0 ? 'Aucun départ sans payer' : plural(customers, 'client')}
+        alert={unpaidMinor > 0}
+        onOpen={onOpenUnpaid}
+      />
+    </dl>
+  );
+}
+
+function CashLine({ label, amount, detail, alert = false, onOpen, children }: {
+  label: string;
+  amount: string;
+  detail: string;
+  alert?: boolean;
+  onOpen?: () => void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 py-3">
+      <dt className="flex items-center gap-1 text-sm font-medium text-ink">
+        {label}
+        {onOpen && <ChevronRight className="size-4 text-ink-3" aria-hidden />}
+      </dt>
+      <dd key={amount} className={cn('tabular animate-number-in text-right text-lg font-semibold', alert ? 'text-late' : 'text-ink')}>
+        {amount}
+      </dd>
+      <dd className="col-span-2 text-xs text-ink-2">
+        {detail}
+        {children && <span className="block">{children}</span>}
+      </dd>
+      {onOpen && <button type="button" onClick={onOpen} aria-label={`Voir les ${label.toLowerCase()}`} className="absolute inset-0 rounded-lg" />}
     </div>
   );
 }

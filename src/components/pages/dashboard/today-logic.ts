@@ -1,6 +1,13 @@
-import type { TimelineBucket, TimelinePoint } from '@/contracts';
+import type { SalesPeriod, TimelineBucket, TimelinePoint } from '@/contracts';
 
-/** Spec 008, R5 : tendance d'un produit par rapport à son rang hier à la même heure. */
+/** Spec 063, R13 : période de comparaison, à la même durée. */
+export const PREVIOUS_PERIOD: Record<SalesPeriod, string> = {
+  day: 'hier à la même heure',
+  month: 'le mois dernier à la même date',
+  year: 'l’an dernier à la même date',
+};
+
+/** Spec 008, R5 : tendance d'un produit par rapport à son rang sur la période précédente. */
 export type Trend = 'up' | 'down' | 'same' | 'new';
 
 export function trendOf(rank: number, previousRank: number | null): Trend {
@@ -10,22 +17,22 @@ export function trendOf(rank: number, previousRank: number | null): Trend {
   return 'same';
 }
 
-export function trendHint(previousRank: number | null): string {
-  if (previousRank === null) return 'Pas commandé hier à cette heure';
-  return `${previousRank === 1 ? '1er' : `${previousRank}e`} hier à la même heure`;
+export function trendHint(previousRank: number | null, period: SalesPeriod): string {
+  if (previousRank === null) return `Pas commandé ${PREVIOUS_PERIOD[period]}`;
+  return `${previousRank === 1 ? '1er' : `${previousRank}e`} ${PREVIOUS_PERIOD[period]}`;
 }
 
 /** Spec 008, R4 : rang 1 or, rang 2 argent, rang 3 bronze. */
 export const RANK_COLORS: Record<number, { name: string; badge: string; edge: string }> = {
-  1: { name: 'Or', badge: 'bg-[#d4a017] text-white', edge: 'bg-[#d4a017]' },
-  2: { name: 'Argent', badge: 'bg-[#9aa0a6] text-white', edge: 'bg-[#9aa0a6]' },
-  3: { name: 'Bronze', badge: 'bg-[#b06f3c] text-white', edge: 'bg-[#b06f3c]' },
+  1: { name: 'Or', badge: 'bg-[#d4a017] text-ink', edge: 'bg-[#d4a017]' },
+  2: { name: 'Argent', badge: 'bg-[#9aa0a6] text-ink', edge: 'bg-[#9aa0a6]' },
+  3: { name: 'Bronze', badge: 'bg-[#b06f3c] text-ink', edge: 'bg-[#b06f3c]' },
 };
 
 /** Spec 008, R2 : états du graphique par heure, dans l'ordre d'empilement (du bas vers le haut). */
 export const HOUR_SERIES: { key: keyof Omit<TimelinePoint, 'period'>; label: string; color: string }[] = [
   { key: 'resolved', label: 'Terminée', color: 'var(--color-ink-3)' },
-  { key: 'ready', label: 'Prête', color: 'var(--color-done)' },
+  { key: 'ready', label: 'Prête', color: 'var(--color-ready)' },
   { key: 'progress', label: 'Prise en charge', color: 'var(--color-progress)' },
   { key: 'waiting', label: 'En attente', color: 'var(--color-wait)' },
   { key: 'cancelled', label: 'Annulée', color: 'var(--color-late)' },
