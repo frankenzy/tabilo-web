@@ -188,15 +188,13 @@ test('CA-060-01, 02, 06 — le serveur reçoit la demande d’eau sur « Command
   await expect(card.getByText('× 2')).toBeVisible();
   await expect(card.getByText('Personne ne s’en occupe encore')).toBeVisible();
 
-  await card.getByRole('button', { name: 'Accepter' }).click();
-  await expect(guest.getByText('Koffi s’en occupe')).toBeVisible();
-
-  await card.getByRole('button', { name: 'Commencer' }).click();
+  // CA-062-08 : deux touchers, « J'y vais » puis « Fait ».
+  await card.getByRole('button', { name: 'J’y vais' }).click();
   // CA-015-02 : en cours, la demande reste « Prise en charge » (trois étapes, spec 015).
   await expect(guest.getByRole('list', { name: 'Avancement' }).locator('[aria-current="step"]')).toContainText('Prise en charge');
   await expect(guest.getByText('Koffi s’en occupe')).toBeVisible();
 
-  await card.getByRole('button', { name: 'Terminer' }).click();
+  await card.getByRole('button', { name: 'Fait' }).click();
   await expect(card).toHaveCount(0);
   await expect(waiter.getByText('Aucune commande en cours')).toBeVisible();
   // Spec 018, R1 : la demande servie reste un instant dans le suivi, sur « Terminée ».
@@ -214,8 +212,7 @@ test('le gérant supervise : tableau de bord, réaffectation, historique, statis
 
   await owner.getByRole('button', { name: /^Table 12, .*1 demande en cours/ }).click();
   const card = owner.getByRole('article', { name: /Table 12, De l'eau/ });
-  await card.getByRole('button', { name: 'Accepter' }).click();
-  await card.getByRole('button', { name: 'Commencer' }).click();
+  await card.getByRole('button', { name: 'J’y vais' }).click();
   await expect(owner.getByRole('article', { name: /De l'eau, En cours/ })).toBeVisible();
   await owner.getByRole('article', { name: /Table 12, De l'eau/ }).getByRole('button', { name: 'Autres actions' }).click();
   await owner.getByRole('menuitem', { name: 'Réaffecter…' }).click();

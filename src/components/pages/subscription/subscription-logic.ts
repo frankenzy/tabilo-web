@@ -45,7 +45,7 @@ export type Banner = { tone: 'info' | 'warn' | 'danger'; title: string; detail: 
 export function accountBanner(account: AccountInfo | undefined, owner: boolean, now: number): Banner {
   if (!account) return null;
   const date = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(new Date(iso));
-  const generic = 'Abonnement à renouveler : prévenez le responsable.';
+  const generic = 'Abonnement à renouveler : voir le responsable.';
   if (account.state === 'suspended') {
     return { tone: 'danger', title: owner ? 'TABILO est suspendu' : 'TABILO est suspendu', detail: owner ? `Réglez votre abonnement pour tout rouvrir. WhatsApp : ${account.contact}` : generic };
   }

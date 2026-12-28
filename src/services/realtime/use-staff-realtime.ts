@@ -10,7 +10,7 @@ import { REALTIME_URL } from '@/services/http';
 import { useAuthStore } from '@/stores/auth.store';
 import { useRealtimeStore } from '@/stores/realtime.store';
 import { toast } from '@/stores/toast.store';
-import { chime } from './chime';
+import { chime, signalOf } from './chime';
 
 const SEEN_LIMIT = 500;
 
@@ -69,14 +69,14 @@ export function useStaffRealtime(establishmentId: string): void {
       const byMe = event.actorId === me?.id;
       if (event.type === 'request.created' && !byMe) {
         toast.info('Nouvelle demande', subject);
-        chime('new');
+        chime(signalOf(event.request.type.kind));
       } else if ((event.type === 'request.assigned' || event.type === 'request.transferred') && event.request.assignee?.id === me?.id && !byMe) {
         toast.info(event.type === 'request.transferred' ? 'Demande transférée pour vous' : 'Demande affectée pour vous', subject);
-        chime('new');
+        chime(signalOf(event.request.type.kind));
       } else if (event.type === 'request.ready' && !byMe && permissions.includes('requests.handle')) {
         // Spec 007, R7 : la cuisine prévient toute l'équipe de salle.
         toast.info('Commande prête', `Table ${event.request.table.label} · Commande prête`);
-        chime('new');
+        chime('ready');
       } else if (event.type === 'request.escalated' && permissions.includes('requests.supervise')) {
         toast.alert('Demande escaladée', subject);
         chime('alert');

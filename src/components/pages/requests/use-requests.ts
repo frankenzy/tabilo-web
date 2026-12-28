@@ -1,6 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { countToTake, isUnpaid } from '@/components/pages/orders/orders-logic';
+import type { ServiceRequest } from '@/contracts';
 import { estKey, useEstablishmentId, useLiveRefetchInterval } from '@/hooks/use-establishment';
 import { establishmentApi, floorApi, requestsApi, requestTypesApi, staffApi, type RequestAction } from '@/services/api';
 import { errorMessage } from '@/services/http';
@@ -16,6 +18,11 @@ export function useActiveRequests() {
     queryFn: () => requestsApi.list(establishmentId, { scope: 'active', pageSize: 100 }),
     refetchInterval,
   });
+}
+
+/** Spec 062, R12 : ce que personne n'a pris, pour la navigation. */
+export function useCountToTake(): number {
+  return countToTake(useActiveRequests().data?.items ?? []);
 }
 
 /** Spec 026 : commandes servies et non réglées, la plus ancienne en premier. Invalidées avec les autres demandes. */
@@ -52,19 +59,16 @@ export function useStaff(enabled = true) {
   return useQuery({ queryKey: estKey(establishmentId, 'staff'), queryFn: () => staffApi.list(establishmentId), enabled });
 }
 
-const SUCCESS: Partial<Record<RequestAction, string>> = {
-  accept: 'Demande acceptée',
-  prepare: 'Commande en préparation',
-  ready: 'Commande prête : le serveur est prévenu',
-  resolve: 'Demande résolue',
-  assign: 'Demande affectée',
-  transfer: 'Demande transférée',
-  release: 'Demande remise en attente',
-  cancel: 'Demande annulée',
-  'acknowledge-escalation': 'Escalade acquittée',
-  settle: 'Commande réglée',
-  'settle-bill': 'Client réglé',
-};
+/** Spec 062, R13 : un message seulement quand la carte quitte l'écran ; sinon le changement se voit. */
+export function leavingMessage(request: ServiceRequest, action: RequestAction): string | null {
+  const table = `Table ${request.table.label}`;
+  if (action === 'settle') return `${table} réglée`;
+  if (action === 'settle-bill') return `${table} · client réglé`;
+  if (action === 'cancel') return `${table} · ${request.type.label} : annulée`;
+  if (action !== 'resolve') return null;
+  if (request.type.kind !== 'order') return `${table} · ${request.type.label} : fait`;
+  return isUnpaid(request) ? null : `${table} servie`;
+}
 
 /**
  * L'interface n'anticipe jamais le résultat : la liste n'est mise à jour
@@ -86,14 +90,14 @@ export function useRequestAction() {
     mutationFn: ({ id, action, body }: { id: string; action: RequestAction; body?: object }) =>
       requestsApi.act(establishmentId, id, action, body),
     onSuccess: (result, { action }) => {
-      const message = SUCCESS[action];
+      const message = leavingMessage(result, action);
       if (message) toast.success(message);
       // Spec 049, R6 : le reçu du règlement s'ouvre aussitôt.
       showReceipts(result.receipts);
       return refresh();
     },
     onError: (error) => {
-      toast.error('Action impossible', errorMessage(error));
+      toast.error('Action impossible', errorMessage(error), true);
       return refresh();
     },
   });

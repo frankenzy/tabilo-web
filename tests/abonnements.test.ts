@@ -24,7 +24,7 @@ describe('Specs 034 et 035 — abonnement', () => {
     expect(owner).toMatchObject({ tone: 'warn' });
     expect(owner?.title).toContain('8 décembre');
     expect(owner?.detail).toContain('+225 05 84 77 73 67');
-    expect(accountBanner(account(), false, now)?.title).toBe('Abonnement à renouveler : prévenez le responsable.');
+    expect(accountBanner(account(), false, now)?.title).toBe('Abonnement à renouveler : voir le responsable.');
     expect(accountBanner(account({ state: 'active', paidUntil: '2027-01-08T10:00:00Z' }), true, now)).toBeNull();
   });
 

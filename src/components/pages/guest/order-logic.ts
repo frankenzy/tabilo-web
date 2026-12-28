@@ -126,6 +126,7 @@ export interface ParsedNote {
   free: string | null;
   takeaway: boolean;
   spicy: boolean;
+  withoutSpice: boolean;
 }
 
 /**
@@ -143,14 +144,19 @@ export function parseNote(note: string | null | undefined): ParsedNote | null {
     if (match && !precisions.includes(match)) precisions.push(match);
     else if (!match) rest.push(part);
   }
-  const tones = precisions.map((precision) => precisionTone(precision.key));
-  return { precisions, free: rest.length > 0 ? rest.join(' · ') : null, takeaway: tones.includes('takeaway'), spicy: tones.includes('spicy') };
+  const has = (key: string) => precisions.some((precision) => precision.key === key);
+  return { precisions, free: rest.length > 0 ? rest.join(' · ') : null, takeaway: has('a-emporter'), spicy: has('peu-pimente'), withoutSpice: has('sans-piment') };
 }
 
 /** Spec 022, R4 et R5 : ce que l'on signale sur une commande ou une table (plusieurs notes réunies). */
-export function noteFlags(notes: (string | null | undefined)[]): { any: boolean; takeaway: boolean; spicy: boolean } {
+export function noteFlags(notes: (string | null | undefined)[]): { any: boolean; takeaway: boolean; spicy: boolean; withoutSpice: boolean } {
   const parsed = notes.map(parseNote).filter((value): value is ParsedNote => value !== null);
-  return { any: parsed.length > 0, takeaway: parsed.some((value) => value.takeaway), spicy: parsed.some((value) => value.spicy) };
+  return {
+    any: parsed.length > 0,
+    takeaway: parsed.some((value) => value.takeaway),
+    spicy: parsed.some((value) => value.spicy),
+    withoutSpice: parsed.some((value) => value.withoutSpice),
+  };
 }
 
 /** Spec 028 : ce que le téléphone propose pour l'addition. */

@@ -32,6 +32,7 @@ const SIZE = {
   lg: { track: 'h-16', knob: 56, label: 'text-[16px]', icon: 'size-6' },
   md: { track: 'h-12', knob: 40, label: 'text-[14px]', icon: 'size-5' },
   bar: { track: 'h-14', knob: 48, label: 'text-[16px]', icon: 'size-6' },
+  card: { track: 'h-14', knob: 48, label: 'text-base leading-tight whitespace-normal text-center', icon: 'size-6' },
 } as const;
 
 /**

@@ -323,7 +323,7 @@ test('CA-001-22, 23 — le service reçoit la commande avec son contenu et la tr
   await expect(card.getByText('Garba')).toBeVisible();
   // CA-022-01, 02 : la précision du client en pastille, en tête de la carte, et repérable dans son nom.
   await expect(card.getByRole('region', { name: 'Précisions du client' }).getByText('Sans piment')).toBeVisible();
-  await expect(card).toHaveAccessibleName(/avec précisions, piment/);
+  await expect(card).toHaveAccessibleName(/avec précisions, sans piment/);
   await shot(owner, '05-commandes');
   await card.getByRole('button', { name: 'Détail de la commande' }).click();
   await expect(owner.getByRole('dialog').getByText(money('3 500 F CFA')).first()).toBeVisible();
@@ -537,6 +537,6 @@ test('CA-060-03, 07 — l’addition arrive sous les commandes et se règle depu
   await owner.getByRole('button', { name: /^\d+ demandes?$/ }).click();
   await expect(bill).toBeInViewport();
   await bill.getByRole('button', { name: /^Glisser pour régler/ }).press('Enter');
-  await expect(owner.getByText('Client réglé')).toBeVisible();
+  await expect(owner.getByText('Table 7 · client réglé')).toBeVisible();
   await expect(bill).toHaveCount(0);
 });

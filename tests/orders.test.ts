@@ -1,7 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { visibleNav } from '@/components/layouts/navigation';
 import { capabilitiesOf } from '@/components/pages/requests/capabilities';
-import { columnsFor, dishImages, filterOrders, groupOrders, hasFilters, isUnpaid, liveGrid, nextStep, NO_FILTERS, serviceDemands } from '@/components/pages/orders/orders-logic';
+import { COLUMN_STYLE, columnsFor, countFilters, countToTake, dishImages, filterOrders, groupOrders, hasFilters, isUnpaid, liveGrid, nextStep, NO_FILTERS, serviceDemands } from '@/components/pages/orders/orders-logic';
+import { leavingMessage } from '@/components/pages/requests/use-requests';
+import { toast, useToastStore } from '@/stores/toast.store';
+import { SIGNALS, signalOf } from '@/services/realtime/chime';
 import { tableLook } from '@/components/pages/tables/tables-logic';
 import type { MenuCategory, ServiceRequest } from '@/contracts';
 import { URGENCY_LABEL, URGENCY_TILE, urgencyOf } from '@/utils/urgency';
@@ -48,6 +51,50 @@ describe('Spec 060 — demandes du serveur', () => {
   });
 });
 
+describe('Spec 062 — écran du serveur', () => {
+  it('CA-062-04 — aucune étape n’est rouge : le rouge est réservé au retard', () => {
+    expect(Object.values(COLUMN_STYLE).filter((style) => style.includes('late'))).toEqual([]);
+    expect(URGENCY_TILE.late).toContain('bg-late');
+  });
+
+  it('CA-062-02 — le bouton « Filtrer » compte les filtres actifs', () => {
+    expect(countFilters(NO_FILTERS)).toBe(0);
+    expect(countFilters({ ...NO_FILTERS, query: ' ', areaId: 'terrasse', who: 'mine' })).toBe(2);
+  });
+
+  it('CA-062-13 — le nombre à prendre : commandes et demandes sans personne, ni appel ni message', () => {
+    const koffi = { id: 'koffi', firstName: 'Koffi', lastName: 'Yao' };
+    const kind = (value: ServiceRequest['type']['kind']) => request('pending', { type: { id: value, label: value, icon: 'bell', kind: value } });
+    expect(countToTake([request('pending'), kind('service'), kind('bill'), kind('call'), kind('message')])).toBe(3);
+    expect(countToTake([request('in_progress', { assignee: koffi })])).toBe(0);
+  });
+
+  it('CA-062-14 — un message seulement quand la carte quitte l’écran', () => {
+    const water = request('resolved', { type: { id: 'eau', label: 'De l’eau', icon: 'droplet', kind: 'service' }, totalMinor: null });
+    expect(leavingMessage(request('in_progress'), 'prepare')).toBeNull();
+    expect(leavingMessage(request('resolved', { paidAt: null }), 'resolve')).toBeNull();
+    expect(leavingMessage(request('resolved', { paidAt: new Date(T0).toISOString() }), 'resolve')).toBe('Table 3 servie');
+    expect(leavingMessage(request('resolved'), 'settle')).toBe('Table 3 réglée');
+    expect(leavingMessage(water, 'resolve')).toBe('Table 3 · De l’eau : fait');
+  });
+
+  it('CA-062-14 — une erreur d’action reste affichée, un succès s’efface', () => {
+    vi.useFakeTimers();
+    toast.error('Action impossible', 'Déjà prise par Koffi.', true);
+    toast.success('Table 3 servie');
+    vi.advanceTimersByTime(60_000);
+    vi.useRealTimers();
+    expect(useToastStore.getState().toasts.map((shown) => shown.title)).toEqual(['Action impossible']);
+  });
+
+  it('CA-062-11 — chaque type a son propre son et sa propre vibration', () => {
+    const patterns = Object.values(SIGNALS);
+    expect(new Set(patterns.map((pattern) => pattern.notes.join())).size).toBe(patterns.length);
+    expect(new Set(patterns.map((pattern) => pattern.vibration.join())).size).toBe(patterns.length);
+    expect(signalOf('message')).toBe('call');
+  });
+});
+
 describe('Spec 007 — écran Commandes', () => {
   it('CA-007-01 — l’entrée « Commandes » apparaît pour le serveur, le gérant et le propriétaire', () => {
     expect(visibleNav(WAITER).map((item) => item.label)).toContain('Commandes');
@@ -81,9 +128,9 @@ describe('Spec 007 — écran Commandes', () => {
     expect(isUnpaid(water)).toBe(false);
   });
 
-  it('CA-025-01 / CA-007-04 — maquis : Accepter (rouge, accepte et démarre), puis glisser pour servir', () => {
+  it('CA-025-01 / CA-007-04 / CA-062-04 — maquis : Accepter (noir, accepte et démarre), puis glisser pour servir', () => {
     const me = viewer('koffi');
-    expect(nextStep(request('pending'), false, me)).toEqual({ action: 'prepare', label: 'Accepter', tone: 'red', gesture: 'tap' });
+    expect(nextStep(request('pending'), false, me)).toEqual({ action: 'prepare', label: 'Accepter', tone: 'ink', gesture: 'tap' });
     const mine = request('in_progress', { assignee: { id: 'koffi', firstName: 'Koffi', lastName: 'Yao' } });
     expect(nextStep(mine, false, me)).toEqual({ action: 'resolve', label: 'Glisser pour servir', tone: 'green', gesture: 'slide' });
   });

@@ -48,7 +48,7 @@ function IncomingCallsInner() {
             <CallToast key={request.id} request={request} now={now} onOpen={() => setTableId(request.table.id)} />
           ))}
           {hidden > 0 && (
-            <span className="pointer-events-auto self-center rounded-full bg-ink/80 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur">+{hidden}</span>
+            <span className="pointer-events-auto self-center rounded-full bg-ink/80 px-3 py-1 text-xs font-semibold text-white backdrop-blur">+{hidden}</span>
           )}
         </div>
       )}
@@ -71,8 +71,8 @@ function CallToast({ request, now, onOpen }: { request: ServiceRequest; now: num
       className={cn(
         'pointer-events-auto flex w-full animate-toast-in items-center gap-3 text-left transition-transform duration-(--duree-micro) ease-spring active:scale-[0.98]',
         call
-          ? 'rounded-[28px] bg-ink py-3 pr-4 pl-3 text-white shadow-[0_22px_44px_-16px_rgb(27_25_23/0.8)]'
-          : 'rounded-3xl bg-surface py-2.5 pr-4 pl-2.5 text-ink shadow-[0_16px_36px_-14px_rgb(0_0_0/0.35)] ring-1 ring-line',
+          ? 'rounded-[28px] bg-ink py-3 pr-4 pl-3 text-white shadow-pop'
+          : 'rounded-3xl bg-surface py-2.5 pr-4 pl-2.5 text-ink shadow-pop ring-1 ring-line',
       )}
     >
       <span className={cn('relative grid shrink-0 place-items-center', call ? 'size-14' : 'size-12')} aria-hidden>
@@ -89,8 +89,8 @@ function CallToast({ request, now, onOpen }: { request: ServiceRequest; now: num
       <span className="min-w-0 flex-1">
         {call ? (
           <>
-            <span className="block truncate text-[18px] leading-tight font-semibold tracking-tight">Table {request.table.label} appelle</span>
-            <span className="mt-1 flex items-center gap-1.5 text-[13px] text-white/70">
+            <span className="block truncate text-lg leading-tight font-semibold tracking-tight">Table {request.table.label} appelle</span>
+            <span className="mt-1 flex items-center gap-1.5 text-sm text-white/70">
               {marker !== null && <SessionMarker index={marker} size="xs" decorative />}
               <span className="truncate capitalize">{where}</span>
               <span className="tabular shrink-0 font-mono">· {waited}</span>
@@ -98,12 +98,12 @@ function CallToast({ request, now, onOpen }: { request: ServiceRequest; now: num
           </>
         ) : (
           <>
-            <span className="flex items-center gap-1.5 text-[14px] font-semibold">
+            <span className="flex items-center gap-1.5 text-sm font-semibold">
               Table {request.table.label}
               {marker !== null && <SessionMarker index={marker} size="xs" decorative />}
               <span className="tabular font-mono font-medium text-ink-3">{waited}</span>
             </span>
-            <span className="mt-0.5 block truncate text-[14px] text-ink-2">« {request.note} »</span>
+            <span className="mt-0.5 block truncate text-sm text-ink-2">« {request.note} »</span>
           </>
         )}
       </span>

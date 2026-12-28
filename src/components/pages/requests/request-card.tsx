@@ -86,7 +86,7 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog, in
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+            <h3 className="flex items-center gap-1.5 text-base font-semibold text-ink">
               {!(inTableWindow && !hasMarker) && <Icon className="size-4 shrink-0" aria-hidden />}
               <span className="truncate">
                 {title}
@@ -96,9 +96,9 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog, in
               <PrecisionFlags notes={[request.note]} />
             </h3>
             {inTableWindow ? (
-              request.priority === 'high' && <p className="mt-0.5 text-[13px] font-medium text-brand-strong">Prioritaire</p>
+              request.priority === 'high' && <p className="mt-0.5 text-sm font-medium text-brand-strong">Prioritaire</p>
             ) : (
-              <p className="mt-0.5 truncate text-[13px] text-ink-2">
+              <p className="mt-0.5 truncate text-sm text-ink-2">
                 {request.area.name}
                 {urgency === 'late' && <span className="font-medium text-late"> · En retard</span>}
                 {request.priority === 'high' && <span className="font-medium text-brand-strong"> · Prioritaire</span>}
@@ -108,7 +108,7 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog, in
           <button
             type="button"
             onClick={() => onDialog({ kind: 'detail', request })}
-            className="-mt-1 shrink-0 rounded-lg px-2 py-1 text-[13px] text-ink-3 hover:bg-sunken hover:text-ink"
+            className="-m-2 min-h-11 shrink-0 rounded-lg px-3 text-sm text-ink-2 hover:bg-sunken hover:text-ink"
           >
             Détail
           </button>
@@ -119,17 +119,17 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog, in
         {request.type.kind === 'order' && <OrderLines items={request.items} totalMinor={request.totalMinor} compact />}
         {bill && (
           <div className="mt-2 flex items-baseline justify-between gap-2 rounded-xl bg-pay-soft px-3 py-2">
-            <span className="text-[13px] font-medium text-pay">À régler</span>
-            <span className="tabular text-[20px] font-bold tracking-tight text-pay">{formatMoney(bill.dueMinor, currency)}</span>
+            <span className="text-sm font-medium text-pay">À régler</span>
+            <span className="tabular text-xl font-bold tracking-tight text-pay">{formatMoney(bill.dueMinor, currency)}</span>
           </div>
         )}
         {bill && bill.pendingOrders > 0 && (
-          <p className="mt-1 text-[12px] text-ink-3">
+          <p className="mt-1 text-xs text-ink-3">
             {bill.pendingOrders} commande{bill.pendingOrders > 1 ? 's' : ''} en cours, pas encore comptée{bill.pendingOrders > 1 ? 's' : ''}
           </p>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
           {/* Spec 027, R8 : commande hors de l'établissement, à vérifier. */}
           <ZoneFlag zone={request.zone} />
           {escalated && (
@@ -154,7 +154,7 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog, in
               // Spec 025, R3 à R6 : prête ou servie se glisse, un toucher ne suffit pas.
               <SlideToConfirm
                 className="min-w-0 flex-1 sm:max-w-xs"
-                size="md"
+                size="card"
                 tone={caps.primary.tone === 'ink' ? 'ink' : slideTone(caps.primary.action)}
                 label={bill ? `${caps.primary.label} · ${formatMoney(bill.dueMinor, currency)}` : caps.primary.label}
                 ariaLabel={`${caps.primary.label}${bill ? `, ${formatMoney(bill.dueMinor, currency)}` : ''}, table ${request.table.label}`}
@@ -163,7 +163,7 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog, in
               />
             ) : (
               caps.primary && (
-                <Button className="flex-1 sm:flex-none sm:min-w-36" variant="primary" loading={busy} onClick={() => onAction(caps.primary!.action)}>
+                <Button size="lg" className="flex-1 sm:flex-none sm:min-w-36" loading={busy} onClick={() => onAction(caps.primary!.action)}>
                   {caps.primary.label}
                 </Button>
               )
@@ -171,7 +171,7 @@ export function RequestCard({ request, now, viewer, busy, onAction, onDialog, in
             {hasMenu && (
               <Menu.Root>
                 <Menu.Trigger asChild>
-                  <Button variant="secondary" className={cn('px-3', !caps.primary && 'flex-1 sm:flex-none')} aria-label="Autres actions">
+                  <Button variant="secondary" size="lg" className={cn('px-4', !caps.primary && 'flex-1 sm:flex-none')} aria-label="Autres actions">
                     <MoreHorizontal className="size-4" aria-hidden />
                     {!caps.primary && 'Actions'}
                   </Button>
@@ -205,7 +205,7 @@ function Item({ children, onSelect, danger }: { children: React.ReactNode; onSel
     <Menu.Item
       onSelect={onSelect}
       className={cn(
-        'cursor-pointer rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-sunken',
+        'flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none data-[highlighted]:bg-sunken pointer-fine:min-h-9',
         danger ? 'text-late' : 'text-ink',
       )}
     >

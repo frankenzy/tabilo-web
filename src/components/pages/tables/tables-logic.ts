@@ -184,11 +184,12 @@ export function orderSummary(items: { menuItemId: string; quantity: number }[]):
 }
 
 /** Spec 020, R4 : état d'une commande, en mots courts. */
-export function orderStateLabel(status: string): { label: string; tone: 'done' | 'progress' | 'waiting' | 'cancelled' } {
+export function orderStateLabel(status: string): { label: string; tone: 'done' | 'progress' | 'ready' | 'waiting' | 'cancelled' } {
   if (status === 'resolved') return { label: 'Servie', tone: 'done' };
   if (status === 'cancelled') return { label: 'Annulée', tone: 'cancelled' };
   // Spec 030, R7 : à encaisser avant la préparation.
   if (status === 'awaiting_payment') return { label: 'À encaisser', tone: 'waiting' };
-  if (status === 'accepted' || status === 'in_progress' || status === 'ready') return { label: status === 'ready' ? 'Prête' : 'En préparation', tone: 'progress' };
+  if (status === 'ready') return { label: 'Prête', tone: 'ready' };
+  if (status === 'accepted' || status === 'in_progress') return { label: 'En préparation', tone: 'progress' };
   return { label: 'Envoyée', tone: 'waiting' };
 }

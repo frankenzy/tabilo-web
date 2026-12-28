@@ -197,7 +197,7 @@ function RequestDetail({ request, onClose }: { request: ServiceRequest; onClose:
         ))}
       </dl>
 
-      <h3 className="mt-7 text-[13px] font-medium text-ink-3">Historique</h3>
+      <h3 className="mt-7 text-sm font-medium text-ink-3">Historique</h3>
       {detail.isPending ? (
         <Spinner />
       ) : detail.isError ? (
@@ -213,10 +213,10 @@ function RequestDetail({ request, onClose }: { request: ServiceRequest; onClose:
               <li key={event.id} className="relative pb-4 last:pb-0">
                 <span className="absolute top-1.5 -left-[21px] size-2.5 rounded-full bg-ink ring-4 ring-surface" aria-hidden />
                 <p className="text-sm font-medium text-ink">{EVENT_LABELS[event.type] ?? event.type}</p>
-                <p className="text-[13px] text-ink-2">
+                <p className="text-sm text-ink-2">
                   {actor} · <time dateTime={event.createdAt}>{formatDateTime(event.createdAt, timezone)}</time>
                 </p>
-                {reason && <p className="mt-0.5 text-[13px] text-ink-2">Motif : {reason}</p>}
+                {reason && <p className="mt-0.5 text-sm text-ink-2">Motif : {reason}</p>}
               </li>
             );
           })}

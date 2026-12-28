@@ -202,23 +202,23 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                 <span className="max-w-14 truncate">{table.label}</span>
               </div>
               <div className="min-w-0 flex-1">
-                <DialogPrimitive.Title className="truncate text-[22px] leading-tight font-semibold tracking-tight text-ink">Table {table.label}</DialogPrimitive.Title>
-                <p className="mt-1 truncate text-[13px] text-ink-2">{details}</p>
+                <DialogPrimitive.Title className="truncate text-2xl leading-tight font-semibold tracking-tight text-ink">Table {table.label}</DialogPrimitive.Title>
+                <p className="mt-1 truncate text-sm text-ink-2">{details}</p>
               </div>
             </div>
             <div className="mt-4 flex items-center gap-2">
               <span
                 className={cn(
-                  'inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-semibold transition-colors duration-(--duree-micro)',
+                  'inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold transition-colors duration-(--duree-micro)',
                   TONE_BADGE[look.tone],
                   (look.tone === 'late' || look.escalated) && 'animate-attention',
                 )}
               >
                 <span className="size-1.5 rounded-full bg-current" aria-hidden />
                 {look.label}
-                {look.oldestCreatedAt && <span className="tabular font-mono text-[12px] font-medium opacity-80">{formatClock(secondsSince(look.oldestCreatedAt, now))}</span>}
+                {look.oldestCreatedAt && <span className="tabular font-mono text-xs font-medium opacity-80">{formatClock(secondsSince(look.oldestCreatedAt, now))}</span>}
               </span>
-              {look.escalated && <span className="text-[12px] font-medium text-late">Escaladée</span>}
+              {look.escalated && <span className="text-xs font-medium text-late">Escaladée</span>}
             </div>
           </header>
 
@@ -299,8 +299,8 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                     <Coffee className="size-5" />
                   </span>
                   <div>
-                    <p className="text-[15px] font-semibold">Libre</p>
-                    <p className="text-[12px] opacity-80">
+                    <p className="text-base font-semibold">Libre</p>
+                    <p className="text-xs opacity-80">
                       {data?.lastOccupiedAt ? `Dernière occupation terminée à ${formatTime(data.lastOccupiedAt)}` : 'Prête à accueillir des clients'}
                     </p>
                   </div>
@@ -320,8 +320,8 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                     <span className="grid size-11 place-items-center rounded-full bg-sunken text-ink-3" aria-hidden>
                       <Coffee className="size-5" />
                     </span>
-                    <p className="text-[14px] font-medium text-ink">Tout est calme à cette table</p>
-                    <p className="text-[12px] text-ink-3">Les demandes et commandes apparaîtront ici en direct.</p>
+                    <p className="text-sm font-medium text-ink">Tout est calme à cette table</p>
+                    <p className="text-xs text-ink-3">Les demandes et commandes apparaîtront ici en direct.</p>
                   </div>
                 ) : (
                   <ul className="mt-3 flex flex-col gap-3">
@@ -344,7 +344,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                   <SectionTitle id="table-orders-title" count={data.orders.length}>
                     Commandes de la table
                   </SectionTitle>
-                  {data.amountMinor !== null && <span className="tabular text-[15px] font-semibold text-brand">{formatMoney(data.amountMinor, currency)}</span>}
+                  {data.amountMinor !== null && <span className="tabular text-base font-semibold text-brand">{formatMoney(data.amountMinor, currency)}</span>}
                 </div>
                 <ul className="mt-2 flex flex-col">
                   {data.orders.map((order) => (
@@ -393,8 +393,8 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                     <HandCoins className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-ink">Régler la table</p>
-                    <p className="mt-0.5 text-[13px] text-ink-2">Toutes les commandes servies et non réglées, de tous les clients.</p>
+                    <p className="text-base font-semibold text-ink">Régler la table</p>
+                    <p className="mt-0.5 text-sm text-ink-2">Toutes les commandes servies et non réglées, de tous les clients.</p>
                   </div>
                 </div>
                 <SlideToConfirm
@@ -418,8 +418,8 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                     <Power className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-ink">Plus rien à régler</p>
-                    <p className="mt-0.5 text-[13px] text-ink-2">Les clients sont partis ? Leurs téléphones ne pourront plus envoyer de demande.</p>
+                    <p className="text-base font-semibold text-ink">Plus rien à régler</p>
+                    <p className="mt-0.5 text-sm text-ink-2">Les clients sont partis ? Leurs téléphones ne pourront plus envoyer de demande.</p>
                   </div>
                 </div>
                 <SlideToConfirm
@@ -440,8 +440,8 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                   <Power className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[15px] font-semibold text-ink">Les clients sont partis ?</p>
-                  <p className="mt-0.5 text-[13px] text-ink-2">Libérez la table : leurs téléphones ne pourront plus envoyer de demande, et la table redevient libre.</p>
+                  <p className="text-base font-semibold text-ink">Les clients sont partis ?</p>
+                  <p className="mt-0.5 text-sm text-ink-2">Libérez la table : leurs téléphones ne pourront plus envoyer de demande, et la table redevient libre.</p>
                   <Button variant="secondary" size="sm" className="mt-3" loading={close.isPending && !confirmFree} onClick={free}>
                     Libérer la table
                   </Button>
@@ -467,7 +467,7 @@ export function TableRequestsDialog({ table, areaName, status, requests, canClos
                 </Button>
               )}
               {onDelete && (
-                <button type="button" onClick={onDelete} className="ml-auto rounded-lg px-2 py-1.5 text-[13px] font-medium text-late transition-colors hover:bg-late-soft">
+                <button type="button" onClick={onDelete} className="ml-auto rounded-lg px-2 py-1.5 text-sm font-medium text-late transition-colors hover:bg-late-soft">
                   Supprimer…
                 </button>
               )}
@@ -498,7 +498,7 @@ interface Settled {
 
 function Chip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <li className="tabular inline-flex h-8 items-center gap-1.5 rounded-full bg-sunken px-3 text-[13px] text-ink-2">
+    <li className="tabular inline-flex h-8 items-center gap-1.5 rounded-full bg-sunken px-3 text-sm text-ink-2">
       {icon}
       {children}
     </li>
@@ -517,27 +517,27 @@ function BillCard({
   return (
     <section
       aria-label={`Addition demandée${name ? ` par ${name}` : ''}, ${amount}`}
-      className={cn('rounded-3xl bg-pay-soft p-5 shadow-[0_14px_32px_-20px_rgb(14_116_144/0.6)] ring-1 ring-pay/15', arrival)}
+      className={cn('rounded-3xl bg-pay-soft p-5 shadow-raised ring-1 ring-pay/15', arrival)}
     >
       <div className="flex items-center gap-3">
         <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-pay text-white" aria-hidden>
           <Receipt className="relative size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[16px] leading-tight font-semibold text-ink">Addition demandée</p>
-          <p className="tabular mt-0.5 text-[13px] text-pay">
+          <p className="text-base leading-tight font-semibold text-ink">Addition demandée</p>
+          <p className="tabular mt-0.5 text-sm text-pay">
             {formatTime(request.createdAt)} · <span className="font-mono">{formatClock(secondsSince(request.createdAt, now))}</span>
           </p>
         </div>
         {marker !== null && (
           <span className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface pr-3 pl-1.5 shadow-sm">
             <SessionMarker index={marker} size="sm" decorative />
-            <span className="max-w-24 truncate text-[13px] font-semibold text-ink capitalize">{name}</span>
+            <span className="max-w-24 truncate text-sm font-semibold text-ink capitalize">{name}</span>
           </span>
         )}
       </div>
-      <p className="tabular mt-5 text-[38px] leading-none font-bold tracking-tight text-ink">{amount}</p>
-      <p className="mt-2.5 flex items-center gap-1.5 text-[14px] text-ink-2">
+      <p className="tabular mt-5 text-4xl leading-none font-bold tracking-tight text-ink">{amount}</p>
+      <p className="mt-2.5 flex items-center gap-1.5 text-sm text-ink-2">
         {bill.pendingOrders > 0 ? (
           <>
             <Clock className="size-4 text-progress" aria-hidden />
@@ -584,7 +584,7 @@ function ServerCard({
       className={cn(
         'rounded-3xl p-5 ring-1',
         arrival,
-        call ? 'bg-call-soft shadow-[0_14px_32px_-20px_rgb(194_65_12/0.6)] ring-call/25' : 'bg-message-soft shadow-[0_14px_32px_-20px_rgb(59_63_184/0.6)] ring-message/15',
+        call ? 'bg-call-soft shadow-raised ring-call/25' : 'bg-message-soft shadow-raised ring-message/15',
       )}
     >
       <div className="flex items-center gap-3">
@@ -595,15 +595,15 @@ function ServerCard({
           </span>
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[16px] leading-tight font-semibold text-ink">{title}</p>
-          <p className={cn('tabular mt-0.5 text-[13px]', call ? 'text-call-ink' : 'text-message')}>
+          <p className="text-base leading-tight font-semibold text-ink">{title}</p>
+          <p className={cn('tabular mt-0.5 text-sm', call ? 'text-call-ink' : 'text-message')}>
             {formatTime(first.createdAt)} · <span className="font-mono">{formatClock(secondsSince(first.createdAt, now))}</span>
           </p>
         </div>
         {group.marker !== null && (
           <span className="flex h-9 shrink-0 items-center gap-2 rounded-full bg-surface pr-3 pl-1.5 shadow-sm">
             <SessionMarker index={group.marker} size="sm" decorative />
-            <span className="max-w-24 truncate text-[13px] font-semibold text-ink capitalize">{name}</span>
+            <span className="max-w-24 truncate text-sm font-semibold text-ink capitalize">{name}</span>
           </span>
         )}
       </div>
@@ -612,7 +612,7 @@ function ServerCard({
           {notes.map((note, index) => (
             <li
               key={`${index}-${note}`}
-              className={cn('rounded-[22px] rounded-tl-md bg-surface px-4 py-3 leading-snug text-ink', index === 0 ? 'text-[19px] font-semibold tracking-tight' : 'text-[15px] font-medium')}
+              className={cn('rounded-[22px] rounded-tl-md bg-surface px-4 py-3 leading-snug text-ink', index === 0 ? 'text-xl font-semibold tracking-tight' : 'text-base font-medium')}
             >
               {note}
             </li>
@@ -620,7 +620,7 @@ function ServerCard({
         </ul>
       )}
       {!group.waiting && taker && (
-        <p className="mt-4 flex items-center gap-2 text-[14px] font-medium text-ink-2">
+        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-ink-2">
           <Footprints className="size-4 text-done" aria-hidden />
           {taker.id === meId ? 'Vous y allez' : `${taker.firstName} y va`}
         </p>
@@ -648,9 +648,9 @@ function SettledCard({ settled, currency }: { settled: Settled; currency: string
       <span className="grid size-14 place-items-center rounded-full bg-done text-white" aria-hidden>
         <Check className="size-7" strokeWidth={2.6} />
       </span>
-      <p className="text-[17px] font-semibold text-done">Réglé</p>
-      <p className="tabular text-[30px] leading-none font-bold tracking-tight text-ink">{formatMoney(settled.amountMinor, currency)}</p>
-      <p className="flex items-center gap-1.5 text-[13px] text-ink-2">
+      <p className="text-lg font-semibold text-done">Réglé</p>
+      <p className="tabular text-3xl leading-none font-bold tracking-tight text-ink">{formatMoney(settled.amountMinor, currency)}</p>
+      <p className="flex items-center gap-1.5 text-sm text-ink-2">
         {settled.marker !== null && <SessionMarker index={settled.marker} size="xs" decorative />}
         {settled.marker !== null && <span className="capitalize">{markerInfo(settled.marker).name} ·</span>}
         <span className="tabular">{formatTime(settled.at)}</span>
@@ -661,10 +661,10 @@ function SettledCard({ settled, currency }: { settled: Settled; currency: string
 
 function SectionTitle({ id, count, children }: { id: string; count: number; children: ReactNode }) {
   return (
-    <h3 id={id} className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+    <h3 id={id} className="flex items-center gap-2 text-base font-semibold text-ink">
       {children}
       {count > 0 && (
-        <span key={count} className="tabular grid h-5 min-w-5 animate-pop-in place-items-center rounded-full bg-ink px-1.5 text-[11px] font-bold text-white">
+        <span key={count} className="tabular grid h-5 min-w-5 animate-pop-in place-items-center rounded-full bg-ink px-1.5 text-xs font-bold text-white">
           {count}
         </span>
       )}
@@ -683,12 +683,12 @@ function Tile({
         {icon}
       </span>
       <div className="min-w-0">
-        <dd className={cn('tabular truncate text-[17px] leading-tight font-semibold tracking-tight sm:text-[19px]', accent ? 'text-brand-strong' : alert ? 'text-late' : 'text-ink')}>
+        <dd className={cn('tabular truncate text-lg leading-tight font-semibold tracking-tight sm:text-xl', accent ? 'text-brand-strong' : alert ? 'text-late' : 'text-ink')}>
           <span key={shown} className="animate-number-in">
             {shown}
           </span>
         </dd>
-        <dt className="mt-0.5 line-clamp-2 text-[12px] leading-tight text-ink-3">{label}</dt>
+        <dt className="mt-0.5 line-clamp-2 text-xs leading-tight text-ink-3">{label}</dt>
       </div>
     </div>
   );
@@ -719,18 +719,18 @@ function ClientRow({
       <div className="flex items-center gap-3">
         <SessionMarker index={session.marker} size="md" decorative />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-semibold text-ink capitalize">{name}</span>
-          <span className="flex items-center gap-1.5 text-[12px] text-ink-3">
+          <span className="block truncate text-sm font-semibold text-ink capitalize">{name}</span>
+          <span className="flex items-center gap-1.5 text-xs text-ink-3">
             {owes ? 'À régler' : session.status === 'settled' ? 'Réglé' : 'Rien à régler'}
             {billAsked && owes && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-pay px-1.5 py-px text-[11px] font-semibold text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-pay px-1.5 py-px text-xs font-semibold text-white">
                 <Receipt className="size-3" aria-hidden />
                 Addition demandée
               </span>
             )}
           </span>
         </span>
-        <span className={cn('tabular shrink-0 text-[15px] font-semibold', owes ? 'text-pay' : 'text-ink-3')}>{formatMoney(session.unpaidMinor, currency)}</span>
+        <span className={cn('tabular shrink-0 text-base font-semibold', owes ? 'text-pay' : 'text-ink-3')}>{formatMoney(session.unpaidMinor, currency)}</span>
       </div>
       {slide && (
         <SlideToConfirm
@@ -791,7 +791,7 @@ function LoyaltyRewards({ tableId, onValidated }: { tableId: string; onValidated
                 </span>
               )}
             </span>
-            <span className="min-w-0 flex-1 text-[14px]">
+            <span className="min-w-0 flex-1 text-sm">
               <span className="block font-semibold text-ink">{gift ? 'Cadeau surprise' : 'Carte de fidélité pleine'}</span>
               <span className="block truncate text-ink-2">
                 {reward.reward?.name ?? 'Récompense'}
@@ -847,7 +847,7 @@ function OrderRow({ order, currency, marker, onChanged }: { order: OccupationOrd
           ))}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5 text-[14px] font-medium text-ink">
+          <span className="flex items-center gap-1.5 text-sm font-medium text-ink">
             <span className="truncate">
               {dishes} plat{dishes > 1 ? 's' : ''} <span className="font-normal text-ink-3">· ×{articles}</span>
             </span>
@@ -857,15 +857,15 @@ function OrderRow({ order, currency, marker, onChanged }: { order: OccupationOrd
           <span className="mt-0.5 flex items-center gap-2">
             {/* Spec 027, R3 : le client qui a commandé. */}
             {marker !== undefined && <SessionMarker index={marker} size="xs" />}
-            <span className="tabular text-[12px] text-ink-3">{formatTime(order.createdAt)}</span>
+            <span className="tabular text-xs text-ink-3">{formatTime(order.createdAt)}</span>
             <StatePill state={state} />
             {/* Spec 026, R4 : une commande servie est réglée ou à régler ; spec 027, R9 : ou partie sans payer. */}
             {/* Spec 030 : réglée avant d'être servie (« Régler quand on veut », « Caisse d'abord »). */}
-            {order.status !== 'resolved' && order.paidAt && <span className="rounded-full bg-done-soft px-1.5 py-px text-[11px] font-semibold text-done">Réglée</span>}
+            {order.status !== 'resolved' && order.paidAt && <span className="rounded-full bg-done-soft px-1.5 py-px text-xs font-semibold text-done">Réglée</span>}
             {order.status === 'resolved' && (
               <span
                 className={cn(
-                  'rounded-full px-1.5 py-px text-[11px] font-semibold',
+                  'rounded-full px-1.5 py-px text-xs font-semibold',
                   order.writtenOffAt ? 'bg-late-soft text-late' : order.paidAt ? 'bg-done-soft text-done' : 'bg-pay text-white',
                 )}
               >
@@ -874,7 +874,7 @@ function OrderRow({ order, currency, marker, onChanged }: { order: OccupationOrd
             )}
           </span>
         </span>
-        <span className={cn('tabular shrink-0 text-right text-[14px] font-semibold', cancelled ? 'text-ink-3 line-through' : 'text-ink')}>
+        <span className={cn('tabular shrink-0 text-right text-sm font-semibold', cancelled ? 'text-ink-3 line-through' : 'text-ink')}>
           {formatMoney(order.totalMinor, currency)}
         </span>
         <ChevronDown className={cn('size-4 shrink-0 text-ink-3 transition-transform duration-(--duree-micro) ease-apple', open && 'rotate-180')} aria-hidden />
@@ -887,14 +887,14 @@ function OrderRow({ order, currency, marker, onChanged }: { order: OccupationOrd
               <li key={`${item.menuItemId}-${index}`} className="flex min-h-11 items-center gap-3 border-b border-line py-1 last:border-0">
                 <Thumb imageId={item.imageId} name={item.name} size="sm" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13px] text-ink">{item.name}</span>
+                  <span className="block truncate text-sm text-ink">{item.name}</span>
                   {/* Spec 032 : les choix de la formule. */}
                   {((item.choices?.length ?? 0) > 0 || (item.options?.length ?? 0) > 0) && (
-                    <span className="block truncate text-[12px] text-ink-2">{[...(item.choices ?? []), ...(item.options ?? [])].map((part) => part.name).join(' · ')}</span>
+                    <span className="block truncate text-xs text-ink-2">{[...(item.choices ?? []), ...(item.options ?? [])].map((part) => part.name).join(' · ')}</span>
                   )}
                 </span>
                 {item.offeredAt ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[13px]">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-sm">
                     <s className="tabular text-ink-3">{formatMoney(item.unitPriceMinor * item.quantity, currency)}</s>
                     <span className="inline-flex items-center gap-1 rounded-full bg-done-soft px-2 py-0.5 font-semibold text-done">
                       <Gift className="size-3.5" aria-hidden />
@@ -902,7 +902,7 @@ function OrderRow({ order, currency, marker, onChanged }: { order: OccupationOrd
                     </span>
                   </span>
                 ) : (
-                  <span className="tabular shrink-0 text-[13px]">
+                  <span className="tabular shrink-0 text-sm">
                     <span className="font-semibold text-ink">{item.quantity}</span>
                     <span className="px-1 text-ink-3">×</span>
                     <span className="text-ink-2">{formatMoney(item.unitPriceMinor, currency)}</span>
@@ -936,9 +936,10 @@ function StatePill({ state }: { state: ReturnType<typeof orderStateLabel> }) {
   return (
     <span
       className={cn(
-        'rounded-full px-1.5 py-px text-[11px] font-semibold',
+        'rounded-full px-1.5 py-px text-xs font-semibold',
         state.tone === 'done' && 'bg-done-soft text-done',
         state.tone === 'progress' && 'bg-progress-soft text-progress',
+        state.tone === 'ready' && 'bg-ready-soft text-ready',
         state.tone === 'waiting' && 'bg-wait text-wait-ink',
         state.tone === 'cancelled' && 'bg-sunken text-ink-3',
       )}
@@ -954,5 +955,5 @@ function Thumb({ imageId, name, size = 'md' }: { imageId: string | null; name: s
     // eslint-disable-next-line @next/next/no-img-element -- photo servie par l'API, déjà réduite
     return <img src={menuImageUrl(imageId)} alt="" loading="lazy" className={cn('bg-sunken object-cover', box)} />;
   }
-  return <span className={cn('grid place-items-center bg-sunken text-[11px] font-semibold text-ink-3', box)}>{name.charAt(0).toUpperCase()}</span>;
+  return <span className={cn('grid place-items-center bg-sunken text-xs font-semibold text-ink-3', box)}>{name.charAt(0).toUpperCase()}</span>;
 }

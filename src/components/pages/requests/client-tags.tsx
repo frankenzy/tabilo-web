@@ -18,7 +18,7 @@ export function ZoneFlag({ zone, className }: { zone: ZoneSignal | null | undefi
   if (!label || !zone || zone.status === 'inside') return null;
   const { className: look, Icon } = ZONE_STYLE[zone.status];
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] leading-tight font-semibold whitespace-nowrap', look, className)}>
+    <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs leading-tight font-semibold whitespace-nowrap', look, className)}>
       <Icon className="size-3.5 shrink-0" aria-hidden />
       {label}
     </span>

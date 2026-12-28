@@ -64,12 +64,11 @@ export function capabilitiesOf(request: ServiceRequest, viewer: Viewer, separate
     // Spec 025 : même circuit que l'écran « Commandes » — Accepter, puis glisser pour servir.
     const step = nextStep(request, separateKitchen, viewer);
     primary = step && { action: step.action, label: step.label, gesture: step.gesture, tone: step.tone };
-  } else if (request.status === 'pending' && handle) primary = { action: 'accept', label: 'Accepter', gesture: 'tap' };
-  else if (request.status === 'assigned' && handle && mine) primary = { action: 'accept', label: 'Accepter', gesture: 'tap' };
-  else if (request.status === 'accepted' && own) primary = { action: 'start', label: 'Commencer', gesture: 'tap' };
-  else if (request.status === 'in_progress' && own) primary = { action: 'resolve', label: 'Terminer', gesture: 'tap' };
-  // Spec 007 : une commande prête est servie par n'importe quel membre qui traite les demandes.
-  else if (request.status === 'ready' && handle) primary = { action: 'resolve', label: 'Servie', gesture: 'tap' };
+  } else if (handle && (request.status === 'pending' || (request.status === 'assigned' && mine))) {
+    // Spec 062, R8 : l'eau en deux touchers.
+    primary = { action: 'prepare', label: 'J’y vais', gesture: 'tap' };
+  } else if (request.status === 'accepted' && own) primary = { action: 'start', label: 'J’y vais', gesture: 'tap' };
+  else if (request.status === 'in_progress' && own) primary = { action: 'resolve', label: 'Fait', gesture: 'tap' };
   return {
     primary,
     assign: supervise && ['pending', 'assigned', 'in_progress'].includes(request.status),

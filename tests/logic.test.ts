@@ -52,20 +52,20 @@ describe('actions proposées sur une demande', () => {
   const colleague = { id: 'w2', firstName: 'Fatou', lastName: 'B' };
 
   it('propose au serveur l’étape suivante de ses propres demandes seulement', () => {
-    expect(capabilitiesOf(request({}), waiter).primary?.action).toBe('accept');
+    expect(capabilitiesOf(request({}), waiter).primary?.action).toBe('prepare');
     expect(capabilitiesOf(request({ status: 'accepted', assignee: { ...colleague, id: 'w1' } }), waiter).primary?.action).toBe('start');
     expect(capabilitiesOf(request({ status: 'in_progress', assignee: { ...colleague, id: 'w1' } }), waiter).primary?.action).toBe('resolve');
     expect(capabilitiesOf(request({ status: 'accepted', assignee: colleague }), waiter).primary).toBeNull();
     expect(capabilitiesOf(request({ status: 'assigned', assignee: colleague }), waiter).primary).toBeNull();
   });
 
-  it('CA-025-06 — une commande acceptée se démarre par « Préparation » ; une autre demande garde Commencer puis Terminer', () => {
+  it('CA-062-08 — une commande acceptée se démarre par « Préparation » ; une demande se prend par « J’y vais », puis « Fait »', () => {
     const me = { ...colleague, id: 'w1' };
     const type = (kind: 'order' | 'service') => ({ id: 't', label: 'x', icon: 'x', kind });
     expect(capabilitiesOf(request({ status: 'accepted', assignee: me, type: type('order') }), waiter).primary).toMatchObject({ action: 'start', label: 'Préparation', gesture: 'tap' });
-    expect(capabilitiesOf(request({ status: 'pending', type: type('service') }), waiter).primary).toEqual({ action: 'accept', label: 'Accepter', gesture: 'tap' });
-    expect(capabilitiesOf(request({ status: 'accepted', assignee: me, type: type('service') }), waiter).primary).toEqual({ action: 'start', label: 'Commencer', gesture: 'tap' });
-    expect(capabilitiesOf(request({ status: 'in_progress', assignee: me, type: type('service') }), waiter).primary).toEqual({ action: 'resolve', label: 'Terminer', gesture: 'tap' });
+    expect(capabilitiesOf(request({ status: 'pending', type: type('service') }), waiter).primary).toEqual({ action: 'prepare', label: 'J’y vais', gesture: 'tap' });
+    expect(capabilitiesOf(request({ status: 'accepted', assignee: me, type: type('service') }), waiter).primary).toEqual({ action: 'start', label: 'J’y vais', gesture: 'tap' });
+    expect(capabilitiesOf(request({ status: 'in_progress', assignee: me, type: type('service') }), waiter).primary).toEqual({ action: 'resolve', label: 'Fait', gesture: 'tap' });
   });
 
   it('réserve affectation, annulation et acquittement à la supervision', () => {

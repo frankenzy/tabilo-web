@@ -22,6 +22,7 @@ describe('Spec 020 — fiche d’une table', () => {
     expect(orderSummary([{ menuItemId: 'garba', quantity: 2 }, { menuItemId: 'bissap', quantity: 1 }])).toEqual({ dishes: 2, articles: 3 });
     expect(orderStateLabel('resolved').label).toBe('Servie');
     expect(orderStateLabel('in_progress').label).toBe('En préparation');
+    expect(orderStateLabel('ready')).toEqual({ label: 'Prête', tone: 'ready' });
     expect(orderStateLabel('pending').label).toBe('Envoyée');
     expect(orderStateLabel('cancelled').tone).toBe('cancelled');
   });

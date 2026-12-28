@@ -34,7 +34,8 @@ export function AccountBanner() {
     <div
       role="status"
       className={cn(
-        'no-print mx-3 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[18px] px-4 py-2.5 text-[13px] lg:mx-8',
+        'no-print mx-3 mt-3 flex items-center gap-x-2 gap-y-1 rounded-2xl px-3 py-2 text-xs sm:px-4 sm:text-sm lg:mx-8',
+        owner && 'flex-wrap',
         banner.tone === 'danger' ? 'bg-late text-white' : 'bg-wait text-wait-ink',
       )}
     >

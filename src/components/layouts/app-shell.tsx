@@ -14,10 +14,12 @@ import { useStaffRealtime } from '@/services/realtime/use-staff-realtime';
 import { useAuthStore, useMembership } from '@/stores/auth.store';
 import { useRealtimeStore } from '@/stores/realtime.store';
 import { formatDateTime } from '@/utils/time';
+import { useCountToTake } from '@/components/pages/requests/use-requests';
 import { IncomingCalls } from '@/components/pages/requests/incoming-calls';
 import { ReceiptSheet } from '@/components/pages/receipts/receipt-sheet';
 import { EstablishmentLogo } from '@/components/ui/establishment-logo';
 import { AccountBanner } from './account-banner';
+import { OfflineBanner } from './offline-banner';
 import { TermsGate } from './terms-gate';
 import { Brand } from './brand';
 import { visibleNav, type NavItem } from './navigation';
@@ -37,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isActive = (item: NavItem) => pathname === item.href || pathname.startsWith(`${item.href}/`);
 
   return (
-    <div data-espace="gestion" className="min-h-dvh lg:pl-[16.5rem]">
+    <div data-espace="gestion" className="min-h-dvh [--sous-la-barre:4rem] has-data-offline:[--sous-la-barre:7.5rem] lg:pl-[16.5rem]">
       <aside className="glass no-print fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[26px] px-3 py-4 lg:flex">
         <Link href="/app" className="px-2.5 pt-1">
           <Brand />
@@ -60,6 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             >
               <item.icon className={cn('size-[18px]', isActive(item) ? 'text-brand' : 'text-ink-3')} aria-hidden />
               {item.label}
+              {item.href === '/app/commandes' && <ToTakeBadge className="ml-auto" />}
             </Link>
           ))}
         </nav>
@@ -81,10 +84,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       {/* Spec 035 : échéance de l'abonnement ; spec 041 : nouvelle version des conditions. */}
+      <OfflineBanner />
       <AccountBanner />
       <TermsGate />
 
-      <div key={pathname} className="w-full animate-page-in px-4 pt-5 pb-32 lg:px-8 lg:pb-12">
+      <div key={pathname} className="w-full animate-page-in px-4 pt-4 pb-32 sm:pt-5 lg:px-8 lg:pb-12">
         {children}
       </div>
 
@@ -95,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Navigation principale"
-        className="glass no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-30 flex rounded-full p-1 lg:hidden"
+        className="no-print fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-30 flex rounded-full bg-surface p-1 shadow-pop ring-1 ring-line lg:hidden"
       >
         {primary.map((item) => (
           <Link
@@ -107,8 +111,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               isActive(item) ? 'bg-ink/[0.07] text-brand' : 'text-ink-2',
             )}
           >
-            <item.icon className="size-5" aria-hidden />
-            <span className="max-w-full truncate px-1">{item.short ?? item.label}</span>
+            <span className="relative">
+              <item.icon className="size-5" aria-hidden />
+              {item.href === '/app/commandes' && <ToTakeBadge className="absolute -top-2 left-3" />}
+            </span>
+            <span className="max-w-full truncate">{item.short ?? item.label}</span>
           </Link>
         ))}
         {overflow.length > 0 && (
@@ -138,6 +145,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
       </nav>
     </div>
+  );
+}
+
+function ToTakeBadge({ className }: { className: string }) {
+  const count = useCountToTake();
+  if (count === 0) return null;
+  return (
+    <span key={count} className={cn('tabular grid h-5 min-w-5 animate-pop-in place-items-center rounded-full bg-brand-fill px-1 text-xs font-semibold text-white', className)}>
+      {count > 99 ? '99+' : count}
+      <span className="sr-only"> à prendre</span>
+    </span>
   );
 }
 
@@ -191,7 +209,7 @@ function ConnectionStatus() {
   return (
     <span role="status" className="mr-1 flex items-center gap-1.5 text-xs text-ink-2" title={label}>
       <span className={cn('size-2 rounded-full', status === 'live' ? 'bg-done' : status === 'connecting' ? 'bg-wait-ink' : 'bg-late')} aria-hidden />
-      <span className={cn(status === 'live' && 'hidden sm:inline')}>{status === 'offline' ? 'Hors ligne' : label}</span>
+      <span className="max-sm:sr-only">{status === 'offline' ? 'Hors ligne' : label}</span>
     </span>
   );
 }

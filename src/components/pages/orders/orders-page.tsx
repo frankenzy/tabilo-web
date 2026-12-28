@@ -2,56 +2,40 @@
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, Check, CheckCheck, ClipboardList, CookingPot, Info, MoreHorizontal, Search, X, type LucideIcon } from 'lucide-react';
+import { ArrowDown, Check, CheckCheck, ClipboardList, CookingPot, Info, MoreHorizontal, Search, SlidersHorizontal, X, type LucideIcon } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { CategoryImage } from '@/components/pages/menu/category-image';
 import { capabilitiesOf, type Viewer } from '@/components/pages/requests/capabilities';
 import { RequestCard } from '@/components/pages/requests/request-card';
 import { RequestDialogs, type RequestDialog } from '@/components/pages/requests/request-dialogs';
 import { useActiveRequests, useFloor, useRequestAction, useRequestTypes, useUnpaidOrders } from '@/components/pages/requests/use-requests';
-import { Button, EmptyState, ErrorState, FilterSelect, moveChoiceWithKeys, Spinner } from '@/components/ui';
+import { Button, Dialog, EmptyState, ErrorState, FilterSelect, moveChoiceWithKeys, Spinner } from '@/components/ui';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
 import type { ServiceRequest } from '@/contracts';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
+import { useCurrency } from '@/hooks/use-currency';
 import { useNow } from '@/hooks/use-now';
+import { requestIcon } from '@/constants/requests';
 import { cn } from '@/lib/utils';
 import { establishmentApi, menuApi, requestsApi } from '@/services/api';
 import { errorMessage } from '@/services/http';
 import { useAuthStore, useMembership } from '@/stores/auth.store';
+import { formatMoney } from '@/utils/money';
 import { formatClock, secondsSince } from '@/utils/time';
 import { URGENCY_LABEL, URGENCY_TILE, urgencyOf } from '@/utils/urgency';
 import { PrecisionBanner, PrecisionFlags, precisionLabel } from '@/components/pages/requests/precisions';
 import {
-  COLUMN_LABELS, COLUMN_TONE, columnOf, columnsFor, dishImages, filterOrders, groupOrders, hasFilters, liveGrid, nextStep, NO_FILTERS, serviceDemands, slideTone, startOfToday, STATUS_PILL,
-  type DishImage, type OrderFilters, type WhoFilter, type OrderColumn, type OrderStep, type StepTone,
+  COLUMN_LABELS, COLUMN_STYLE, columnOf, columnsFor, countFilters, dishImages, filterOrders, groupOrders, hasFilters, liveGrid, nextStep, NO_FILTERS, serviceDemands, slideTone, startOfToday, STATUS_PILL,
+  type DishImage, type OrderFilters, type WhoFilter, type OrderColumn, type OrderStep,
 } from './orders-logic';
 import { RequestMarker, ZoneFlag, zoneLabel } from '@/components/pages/requests/client-tags';
+import { useTouchGuard } from './use-touch-guard';
 import { ArrivalItem, ArrivalScope } from '@/components/ui/arrival';
 import { Skeleton, SkeletonScreen } from '@/components/ui/skeleton';
 
 /** Spec 007 : écran « Commandes », pensé pour une tablette en cuisine ou au comptoir. */
 
 type View = 'live' | 'served';
-
-const STEP_STYLE: Record<StepTone, string> = {
-  red: 'bg-late text-white hover:brightness-95',
-  orange: 'bg-brand-fill text-white hover:brightness-90',
-  violet: 'bg-ready text-white hover:brightness-95',
-  green: 'bg-done text-white hover:brightness-95',
-  ink: 'bg-ink text-white hover:brightness-110',
-};
-
-const PILL_STYLE: Record<StepTone, string> = {
-  red: 'bg-late-soft text-late',
-  orange: 'bg-brand-soft text-brand-strong',
-  violet: 'bg-ready-soft text-ready',
-  green: 'bg-done-soft text-done',
-  ink: 'bg-ink text-white',
-};
-
-const DOT_STYLE: Record<StepTone, string> = { red: 'bg-late', orange: 'bg-brand', violet: 'bg-ready', green: 'bg-done', ink: 'bg-white' };
-
-const STATUS_PILL_SHORT: Record<OrderColumn, string> = { collect: 'À encaisser', todo: 'À préparer', preparing: 'En cours', ready: 'Prête', unpaid: 'À régler' };
 
 /** Boutons à toucher (spec 025) : « prête » et « servie » se glissent et n'ont pas d'icône. */
 const STEP_ICON: Partial<Record<OrderStep['label'], LucideIcon>> = {
@@ -92,13 +76,20 @@ export function OrdersPage() {
   const demands = useMemo(() => serviceDemands(filterOrders(active.data?.items ?? [], filters, viewer.id)), [active.data, filters, viewer.id]);
   const demandsSection = useRef<HTMLElement>(null);
   const images = useMemo(() => dishImages(menu.data), [menu.data]);
+  const everything = useMemo(() => {
+    const all = groupOrders([...(active.data?.items ?? []), ...(unpaid.data?.items ?? [])], separateKitchen);
+    return liveGrid(all, 'all').length + serviceDemands(active.data?.items ?? []).length;
+  }, [active.data, unpaid.data, separateKitchen]);
+  const hidden = everything - grid.length - demands.length;
+  const guard = useTouchGuard([...grid, ...demands].map((request) => request.id).join());
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   if (active.isPending || establishment.isPending) {
     return (
       <SkeletonScreen>
-        <Skeleton className="h-16 w-3/5 max-sm:h-20.5" />
-        <Skeleton className="mt-4 h-37 md:h-25 xl:h-11" />
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
+        <Skeleton className="h-12 sm:h-16 sm:w-3/5" />
+        <Skeleton className="mt-4 hidden h-25 sm:block xl:h-11" />
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:mt-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-72" />
           ))}
@@ -106,7 +97,7 @@ export function OrdersPage() {
       </SkeletonScreen>
     );
   }
-  if (active.isError || establishment.isError) {
+  if (active.isLoadingError || establishment.isLoadingError) {
     return (
       <ErrorState
         message={errorMessage(active.error ?? establishment.error)}
@@ -133,46 +124,65 @@ export function OrdersPage() {
     />
   );
   const demandsLabel = `${demands.length} demande${demands.length > 1 ? 's' : ''}`;
+  const demandIcons = [...new Set(demands.map((request) => request.type.icon))].map((icon) => ({ icon, Icon: requestIcon(icon) }));
+  const statuses = view === 'live' ? columns.map((column) => ({ value: column, label: COLUMN_LABELS[column], count: groups[column].length })) : null;
+  const activeFilters = countFilters(filters);
 
   return (
     <ArrivalScope>
-      <header className="mb-2 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-ink sm:text-[32px]">Commandes</h1>
-          <p className="mt-1.5 text-[15px] text-ink-2">
+      <header className="flex items-center justify-between gap-2 sm:mb-2 sm:items-start sm:gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl leading-[1.1] font-bold tracking-tight text-ink sm:text-3xl">Commandes</h1>
+          <p className="mt-1.5 hidden text-base text-ink-2 sm:block">
             {view === 'served' ? 'Commandes servies aujourd’hui.' : separateKitchen ? 'Accepter, signaler prête, servir, régler.' : 'Accepter, servir, puis régler.'}
           </p>
         </div>
-        <div role="tablist" aria-label="Affichage" onKeyDown={moveChoiceWithKeys} className="relative mr-6 flex shrink-0 items-center gap-5 rounded-full bg-sunken/80 p-2 sm:mr-12 lg:mr-20">
+        <div role="tablist" aria-label="Affichage" onKeyDown={moveChoiceWithKeys} className="relative flex shrink-0 items-center gap-1 rounded-full bg-sunken/80 p-0.5 sm:mr-12 sm:gap-5 sm:p-2 lg:mr-20">
           {/*
-            Fond blanc de l'icône active, qui glisse d'une icône à l'autre.
-            Décalage = icône (44 px) + écart (20 px) + barre (1 px) + écart (20 px) = 85 px.
+            Décalage du fond blanc : icône (44 px) + écart (4 px) sur téléphone ;
+            icône + écart (20 px) + barre (1 px) + écart (20 px) au-delà.
           */}
           <span
             aria-hidden
             className={cn(
-              'pointer-events-none absolute top-2 left-2 size-11 rounded-full bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06),0_3px_10px_-2px_rgb(0_0_0/0.12)] transition-transform duration-(--duree-micro) ease-spring motion-reduce:transition-none',
-              view === 'served' && 'translate-x-[85px]',
+              'pointer-events-none absolute top-0.5 left-0.5 size-11 rounded-full bg-surface shadow-raised transition-transform duration-(--duree-micro) ease-spring motion-reduce:transition-none sm:top-2 sm:left-2',
+              view === 'served' && 'translate-x-12 sm:translate-x-[85px]',
             )}
           />
-          <ViewIcon active={view === 'live'} onClick={() => setView('live')} label="En cours" icon={CookingPot} count={grid.length + demands.length} />
-          <span className="relative z-10 w-px self-stretch bg-line" aria-hidden />
+          <ViewIcon active={view === 'live'} onClick={() => setView('live')} label="En cours" icon={CookingPot} />
+          <span className="relative z-10 hidden w-px self-stretch bg-line sm:block" aria-hidden />
           <ViewIcon active={view === 'served'} onClick={() => setView('served')} label="Servies aujourd’hui" icon={CheckCheck} />
         </div>
+        <button
+          type="button"
+          onClick={() => setFiltersOpen(true)}
+          aria-label={activeFilters > 0 ? `Filtrer, ${activeFilters} filtre${activeFilters > 1 ? 's actifs' : ' actif'}` : 'Filtrer'}
+          className="relative grid size-11 shrink-0 place-items-center rounded-full bg-surface text-ink ring-1 ring-line-strong sm:hidden"
+        >
+          <SlidersHorizontal className="size-5" aria-hidden />
+          {activeFilters > 0 && (
+            <span className="tabular absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-ink text-xs font-semibold text-white" aria-hidden>
+              {activeFilters}
+            </span>
+          )}
+        </button>
       </header>
 
-      <OrderToolbar
-        filters={filters}
-        onChange={setFilters}
-        areas={areas}
-        statuses={view === 'live' ? columns.map((column) => ({ value: column, label: COLUMN_LABELS[column], count: groups[column].length })) : null}
-      />
+      <OrderToolbar filters={filters} onChange={setFilters} areas={areas} statuses={statuses} className="mt-4 max-sm:hidden" />
+      <Dialog open={filtersOpen} onOpenChange={setFiltersOpen} title="Filtrer" variant="sheet">
+        <OrderToolbar filters={filters} onChange={setFilters} areas={areas} statuses={statuses} />
+      </Dialog>
+      {view === 'live' && hidden > 0 && (
+        <button type="button" onClick={() => setFilters(NO_FILTERS)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm text-ink-2">
+          {hidden} masquée{hidden > 1 ? 's' : ''} ·<span className="font-semibold text-ink underline underline-offset-4">Tout voir</span>
+        </button>
+      )}
 
       {view === 'served' ? (
         <ServedToday now={now} images={images} filters={filters} viewerId={viewer.id} onClear={() => setFilters(NO_FILTERS)} />
       ) : grid.length === 0 && demands.length === 0 ? (
         hasFilters(filters) ? (
-          <NoMatch onClear={() => setFilters(NO_FILTERS)} />
+          <NoMatch />
         ) : (
           <div className="mt-5">
             <EmptyState icon={<CookingPot className="size-6" aria-hidden />} title="Aucune commande en cours" description="Les commandes des clients apparaissent ici dès qu’elles sont passées." />
@@ -184,15 +194,18 @@ export function OrdersPage() {
             <button
               type="button"
               onClick={() => demandsSection.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-wait px-4 text-[14px] font-semibold text-wait-ink"
+              className="sticky top-(--sous-la-barre) z-20 mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-wait px-4 text-sm font-semibold text-wait-ink shadow-raised sm:mt-4"
             >
+              {demandIcons.map(({ icon, Icon }) => (
+                <Icon key={icon} className="size-4" aria-hidden />
+              ))}
               {demandsLabel}
               <ArrowDown className="size-4" aria-hidden />
             </button>
           )}
-          {/* Spec 007, R3 : une seule grille, la couleur dit l'étape. 2 cartes sur téléphone, 3 sur tablette, 4 sur ordinateur. */}
+          {/* Spec 062, R5 : une commande par ligne sur téléphone. */}
           {grid.length > 0 && (
-            <ul className="mt-5 grid grid-cols-2 items-start gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
+            <ul className="mt-3 grid grid-cols-1 items-start gap-3 sm:mt-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4" {...guard}>
               {grid.map((request) => (
                 <ArrivalItem key={request.id} id={request.id} className="min-w-0">
                   {card(request)}
@@ -202,8 +215,8 @@ export function OrdersPage() {
           )}
           {demands.length > 0 && (
             <section ref={demandsSection} aria-labelledby="demands-title" className="mt-7 scroll-mt-20">
-              <h2 id="demands-title" className="text-[17px] font-semibold text-ink">Demandes</h2>
-              <ul className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <h2 id="demands-title" className="text-lg font-semibold text-ink">Demandes</h2>
+              <ul className="mt-3 grid items-start gap-3 md:grid-cols-2 xl:grid-cols-3" {...guard}>
                 {demands.map((request) => (
                   <ArrivalItem key={request.id} id={request.id} className="min-w-0">
                     <RequestCard
@@ -245,7 +258,8 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
   const escalated = request.escalationStatus === 'escalated';
   const mine = request.assignee?.id === viewer.id;
   const column = columnOf(request) ?? 'todo';
-  const tone = COLUMN_TONE[column];
+  const toPay = column === 'collect' || column === 'unpaid';
+  const currency = useCurrency();
   const StepIcon = step ? STEP_ICON[step.label] : null;
   const hasMenu = caps.cancel || caps.assign || caps.transfer || caps.release || caps.acknowledge;
 
@@ -257,9 +271,9 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
       data-column={column}
     >
       {/* En-tête clair (R4) : table colorée par l'urgence, pastille d'état, heure, menu. */}
-      <header className="flex items-start gap-2 bg-sunken/70 p-2 sm:gap-3 sm:p-3">
+      <header className="flex items-start gap-2 bg-sunken/70 p-3">
         <span
-          className={cn('relative grid size-10 shrink-0 place-items-center rounded-xl sm:size-12', URGENCY_TILE[urgency], escalated && 'animate-attention')}
+          className={cn('relative grid size-12 shrink-0 place-items-center rounded-xl', URGENCY_TILE[urgency], escalated && 'animate-attention')}
           title={URGENCY_LABEL[urgency]}
         >
           <span className="tabular max-w-full truncate px-1 font-mono text-xl leading-none font-bold">{request.table.label}</span>
@@ -267,23 +281,19 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
           <RequestMarker request={request} className="absolute -right-1.5 -bottom-1.5 ring-2 ring-surface" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn('inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] leading-tight font-semibold whitespace-nowrap sm:gap-1.5 sm:px-2.5 sm:text-[12px]', PILL_STYLE[tone])}>
-            <span className={cn('size-1.5 shrink-0 rounded-full', DOT_STYLE[tone])} aria-hidden />
-            <span className="sm:hidden">{STATUS_PILL_SHORT[column]}</span>
-            <span className="hidden sm:inline">{STATUS_PILL[column]}</span>
-          </span>
+          <span className={cn('inline-flex max-w-full items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap', COLUMN_STYLE[column])}>{STATUS_PILL[column]}</span>
           {/* Spec 022, R4 : précision, à emporter, piment — visibles avant d'ouvrir. */}
           <PrecisionFlags notes={[request.note]} className="ml-1.5 align-middle" />
           {/* Spec 027, R8 : signalement de zone, à vérifier avant d'accepter. */}
           <ZoneFlag zone={request.zone} className="mt-1 flex w-fit" />
-          <span className="mt-1 flex items-center gap-1 truncate text-[11px] text-ink-3 sm:text-[12px]">
+          <span className="mt-1 flex items-center gap-1 truncate text-xs text-ink-3">
             <span className="font-medium text-ink-2">{new Date(request.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
             <span aria-hidden>·</span>
             <span className={cn('tabular font-mono', urgency === 'late' && 'font-semibold text-late')} aria-label="Ancienneté">
               {formatClock(secondsSince(request.createdAt, now))}
             </span>
             {request.assignee && (
-              <span className="hidden truncate sm:inline">
+              <span className="truncate">
                 <span aria-hidden> · </span>
                 {mine ? 'Vous' : request.assignee.firstName}
               </span>
@@ -292,7 +302,7 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
         </span>
         {hasMenu && (
           <Menu.Root>
-            <Menu.Trigger className="-mr-1 -mt-1 rounded-lg p-1 text-ink-3 hover:bg-surface hover:text-ink sm:p-1.5" aria-label="Autres actions">
+            <Menu.Trigger className="-m-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-3 hover:bg-surface hover:text-ink" aria-label="Autres actions">
               <MoreHorizontal className="size-5" aria-hidden />
             </Menu.Trigger>
             <Menu.Portal>
@@ -313,46 +323,49 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
       </header>
 
       {/* Spec 022, R2 : les précisions en tête, avant les plats. */}
-      <PrecisionBanner note={request.note} className="mx-2 mt-2 sm:mx-3" />
+      <PrecisionBanner note={request.note} className="mx-3 mt-2" />
 
       {/* Une ligne par plat (R4) : image, nom, quantité à droite. */}
-      <ul className="flex flex-1 flex-col px-2 py-1 sm:px-3">
+      <ul className="flex flex-1 flex-col px-3 py-1">
         {request.items.map((line, index) => {
           const image = line.menuItemId ? images.get(line.menuItemId) : undefined;
           return (
-            <li key={`${line.menuItemId ?? ''}-${index}`} className="flex items-center gap-2 py-1.5 sm:gap-3 sm:py-2">
-              <CategoryImage icon={image?.icon ?? 'utensils'} imageId={image?.imageId ?? null} name="" className="size-9 shrink-0 rounded-lg sm:size-11" />
+            <li key={`${line.menuItemId ?? ''}-${index}`} className="flex items-center gap-3 py-2">
+              <CategoryImage icon={image?.icon ?? 'utensils'} imageId={image?.imageId ?? null} name="" className="size-11 shrink-0 rounded-lg" />
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-[13px] leading-tight font-medium text-ink sm:text-[15px]">{line.name}</span>
+                <span className="line-clamp-2 text-base leading-tight font-medium text-ink">{line.name}</span>
                 {/* Spec 032, CA-032-06 : les choix de la formule, sous son nom. */}
                 {((line.choices?.length ?? 0) > 0 || (line.options?.length ?? 0) > 0) && (
-                  <span className="mt-0.5 block text-[12px] leading-tight font-semibold text-brand-strong sm:text-[13px]">
+                  <span className="mt-0.5 block text-sm leading-tight font-semibold text-brand-strong">
                     {[...(line.choices ?? []), ...(line.options ?? [])].map((part) => part.name).join(' · ')}
                   </span>
                 )}
               </span>
-              <span className="tabular shrink-0 rounded-md bg-surface px-1.5 py-0.5 text-[13px] font-bold text-ink ring-1 ring-line sm:px-2 sm:py-1 sm:text-[15px]">×{line.quantity}</span>
+              <span className="tabular shrink-0 rounded-md bg-surface px-2 py-1 text-base font-bold text-ink ring-1 ring-line">×{line.quantity}</span>
             </li>
           );
         })}
       </ul>
 
-      {/* Deux boutons côte à côte (R4) : Détail, puis l'étape suivante colorée selon l'état (R5). */}
-      <div className="flex gap-1.5 border-t border-line p-2 sm:gap-2 sm:p-3">
+      {toPay && request.totalMinor !== null && (
+        <p className="tabular px-3 pb-2 text-right text-2xl font-bold tracking-tight text-pay">{formatMoney(request.totalMinor, currency)}</p>
+      )}
+
+      <div className="flex gap-2 border-t border-line p-3">
         <button
           type="button"
           onClick={() => onDialog({ kind: 'detail', request })}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sunken text-[15px] font-medium text-ink-2 hover:bg-line/60 sm:h-12 sm:w-auto sm:flex-1"
+          className="grid size-14 shrink-0 place-items-center rounded-full bg-sunken text-ink-2 hover:bg-line/60"
           aria-label="Détail de la commande"
+          title="Détail"
         >
-          <Info className="size-4" aria-hidden />
-          <span className="hidden sm:inline">Détail</span>
+          <Info className="size-5" aria-hidden />
         </button>
         {step?.gesture === 'slide' ? (
           // Spec 025, R3 à R6 : « prête » et « servie » se glissent.
           <SlideToConfirm
-            className="min-w-0 flex-1 sm:flex-[1.4]"
-            size="md"
+            className="min-w-0 flex-1"
+            size="card"
             tone={slideTone(step.action)}
             label={step.label}
             ariaLabel={`${step.label}, table ${request.table.label}`}
@@ -360,20 +373,12 @@ function OrderCard({ request, now, viewer, images, step, busy, onStep, onAcknowl
             onConfirm={() => onStep(step)}
           />
         ) : step && StepIcon ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onStep(step)}
-            className={cn(
-              'inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl text-[15px] font-semibold transition active:scale-[0.98] disabled:opacity-60 sm:h-12 sm:flex-[1.4] sm:text-[16px]',
-              STEP_STYLE[step.tone],
-            )}
-          >
-            <StepIcon className="hidden size-5 shrink-0 sm:block" aria-hidden />
+          <Button size="lg" loading={busy} onClick={() => onStep(step)} className="min-w-0 flex-1">
+            <StepIcon className="size-5" aria-hidden />
             {step.label}
-          </button>
+          </Button>
         ) : (
-          <span className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-xl px-1 text-center text-[12px] leading-tight text-ink-3 ring-1 ring-line ring-inset sm:h-12 sm:flex-[1.4] sm:text-[13px]">
+          <span className="inline-flex h-14 min-w-0 flex-1 items-center justify-center rounded-full px-3 text-center text-sm leading-tight text-ink-2 ring-1 ring-line ring-inset">
             {request.assignee ? `${request.assignee.firstName} s’en occupe` : 'En attente'}
           </span>
         )}
@@ -386,7 +391,7 @@ function Item({ children, onSelect, danger }: { children: React.ReactNode; onSel
   return (
     <Menu.Item
       onSelect={onSelect}
-      className={cn('cursor-pointer rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-sunken', danger ? 'text-late' : 'text-ink')}
+      className={cn('flex min-h-11 cursor-pointer items-center rounded-lg px-3 text-sm outline-none pointer-fine:min-h-9 data-[highlighted]:bg-sunken', danger ? 'text-late' : 'text-ink')}
     >
       {children}
     </Menu.Item>
@@ -407,7 +412,7 @@ function ServedToday({
     enabled: Boolean(orderTypeId),
   });
   if (types.isPending || served.isPending) return <Spinner />;
-  if (served.isError) return <ErrorState message={errorMessage(served.error)} onRetry={() => void served.refetch()} />;
+  if (served.isLoadingError) return <ErrorState message={errorMessage(served.error)} onRetry={() => void served.refetch()} />;
   const items = filterOrders(served.data.items, filters, viewerId).sort((a, b) => (b.resolvedAt ?? '').localeCompare(a.resolvedAt ?? ''));
   if (items.length === 0 && hasFilters(filters)) return <NoMatch onClear={onClear} />;
   if (items.length === 0) {
@@ -426,13 +431,13 @@ function ServedToday({
               <span className="tabular font-mono text-2xl font-bold text-ink">{request.table.label}</span>
               <RequestMarker request={request} size="sm" />
             </span>
-            <span className="text-[13px] text-ink-3">
+            <span className="text-sm text-ink-3">
               Servie à {request.resolvedAt ? new Date(request.resolvedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—'}
               {request.assignee && ` · ${request.assignee.firstName}`}
             </span>
           </div>
           {/* Spec 026, R2 : réglée ou encore à régler. */}
-          <span className={cn('mt-1 inline-flex rounded-full px-2 py-0.5 text-[12px] font-semibold', request.paidAt ? 'bg-done-soft text-done' : 'bg-ink text-white')}>
+          <span className={cn('mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold', request.paidAt ? 'bg-done-soft text-done' : 'bg-ink text-white')}>
             {request.paidAt ? 'Réglée' : 'À régler'}
           </span>
           <ul className="mt-2 flex flex-col gap-1.5">
@@ -462,20 +467,22 @@ const WHO_LABELS: Record<WhoFilter, string> = { all: 'Tout le monde', mine: 'Mes
 
 /** Spec 007, R11 : recherche (table, plats, note) et filtres zone / qui. */
 function OrderToolbar({
-  filters, onChange, areas, statuses,
+  filters, onChange, areas, statuses, className,
 }: {
   filters: OrderFilters;
   onChange: (filters: OrderFilters) => void;
   areas: { id: string; name: string }[];
   /** Étapes proposées avec leur nombre ; null dans « Servies », où le filtre n'a pas de sens. */
   statuses: { value: OrderColumn; label: string; count: number }[] | null;
+  className?: string;
 }) {
   return (
     <section
       aria-label="Recherche et filtres"
       className={cn(
-        'mt-4 grid grid-cols-2 gap-2 sm:gap-3',
+        'grid grid-cols-2 gap-3',
         statuses ? 'md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_12rem_12rem_12rem]' : 'md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_12rem_12rem]',
+        className,
       )}
     >
       <label className={cn('relative col-span-2 xl:col-span-1', statuses && 'md:col-span-3')}>
@@ -528,30 +535,32 @@ function OrderToolbar({
   );
 }
 
-function NoMatch({ onClear }: { onClear: () => void }) {
+function NoMatch({ onClear }: { onClear?: () => void }) {
   return (
     <div className="mt-5">
       <EmptyState
         icon={<Search className="size-6" aria-hidden />}
         title="Aucune commande trouvée"
         action={
-          <Button variant="secondary" onClick={onClear}>
-            Effacer les filtres
-          </Button>
+          onClear && (
+            <Button variant="secondary" onClick={onClear}>
+              Effacer les filtres
+            </Button>
+          )
         }
       />
     </div>
   );
 }
 
-function ViewIcon({ active, onClick, label, icon: Icon, count }: { active: boolean; onClick: () => void; label: string; icon: LucideIcon; count?: number }) {
+function ViewIcon({ active, onClick, label, icon: Icon }: { active: boolean; onClick: () => void; label: string; icon: LucideIcon }) {
   return (
     <button
       type="button"
       role="tab"
       aria-selected={active}
       tabIndex={active ? 0 : -1}
-      aria-label={count !== undefined ? `${label} (${count})` : label}
+      aria-label={label}
       title={label}
       onClick={onClick}
       className={cn(
@@ -560,11 +569,6 @@ function ViewIcon({ active, onClick, label, icon: Icon, count }: { active: boole
       )}
     >
       <Icon className="size-5" aria-hidden />
-      {count !== undefined && count > 0 && (
-        <span key={count} className="tabular absolute -top-1 -right-1 grid min-w-5 animate-pop-in place-items-center rounded-full bg-brand-fill px-1 text-[11px] leading-5 font-semibold text-white">
-          {count}
-        </span>
-      )}
     </button>
   );
 }

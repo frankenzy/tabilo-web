@@ -18,7 +18,7 @@ export function OrderLines({ items, totalMinor, compact = false }: { items: Orde
               <span className="tabular font-semibold">{line.quantity} ×</span> {line.name}
               {/* Spec 032 : les choix de la formule. */}
               {((line.choices?.length ?? 0) > 0 || (line.options?.length ?? 0) > 0) && (
-                <span className="block pl-5 text-[13px] text-ink-2">{[...(line.choices ?? []), ...(line.options ?? [])].map((part) => part.name).join(' · ')}</span>
+                <span className="block pl-5 text-sm text-ink-2">{[...(line.choices ?? []), ...(line.options ?? [])].map((part) => part.name).join(' · ')}</span>
               )}
             </span>
             {!compact && <span className="tabular shrink-0 text-ink-2">{formatMoney(line.unitPriceMinor * line.quantity, currency)}</span>}
@@ -26,7 +26,7 @@ export function OrderLines({ items, totalMinor, compact = false }: { items: Orde
         ))}
       </ul>
       {totalMinor !== null && (
-        <p className="mt-1 flex justify-between border-t border-line pt-1 text-[13px] text-ink-2">
+        <p className="mt-1 flex justify-between border-t border-line pt-1 text-sm text-ink-2">
           <span>Total</span>
           <span className="tabular font-semibold text-ink">{formatMoney(totalMinor, currency)}</span>
         </p>
