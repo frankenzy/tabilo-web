@@ -15,19 +15,50 @@ import { ReferralCodeField } from '@/components/pages/auth/referral-code-field';
 import { forgetLink, type ReferralEntry } from '@/utils/referral';
 
 const establishmentStepSchema = registerSchema.pick({ organizationName: true, establishmentName: true });
-const STEPS = [
-  { number: 1, title: 'Établissement' },
-  { number: 2, title: 'Responsable' },
-] as const;
+
+type SignupKind = 'restaurant' | 'evenement';
+
+const KINDS: Record<SignupKind, { choice: string; title: string; subtitle: string; firstStep: string; organizationLabel: string; nameLabel: string; home: string }> = {
+  restaurant: {
+    choice: 'Mon restaurant',
+    title: 'Créer mon établissement',
+    subtitle: 'Quelques informations, puis vous ajoutez vos tables.',
+    firstStep: 'Établissement',
+    organizationLabel: 'Entreprise',
+    nameLabel: 'Nom de l’établissement',
+    // Spec 006, R12 : le nouveau propriétaire crée sa salle depuis « Tables ».
+    home: '/app/tables',
+  },
+  evenement: {
+    choice: 'Un événement',
+    title: 'Préparer mon événement',
+    subtitle: 'Quelques informations, puis vous choisissez votre pass.',
+    firstStep: 'Événement',
+    organizationLabel: 'Organisateur',
+    nameLabel: 'Nom de l’événement',
+    home: '/app/evenement',
+  },
+};
 
 export default function RegisterPage() {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState<1 | 2>(1);
+  const [kind, setKind] = useState<SignupKind>('restaurant');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [referral, setReferral] = useState<ReferralEntry | null>(null);
+
+  const texts = KINDS[kind];
+  const steps = [
+    { number: 1, title: texts.firstStep },
+    { number: 2, title: 'Responsable' },
+  ];
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('type') === 'evenement') setKind('evenement');
+  }, []);
 
   useEffect(() => {
     const firstField = step === 1 ? 'organizationName' : 'firstName';
@@ -60,8 +91,7 @@ export default function RegisterPage() {
       await authApi.register({ ...parsed.data, timezone, acceptTerms: true, ...(referral ?? {}) });
       forgetLink();
       if (!(await restoreSession())) throw new Error('session');
-      // Spec 006, R12 : le nouveau propriétaire crée sa salle depuis « Tables ».
-      router.replace('/app/tables');
+      router.replace(texts.home);
     } catch (error) {
       setFormError(errorMessage(error));
       setSubmitting(false);
@@ -70,8 +100,8 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Créer mon établissement"
-      subtitle="Quelques informations, puis vous ajoutez vos tables."
+      title={texts.title}
+      subtitle={texts.subtitle}
       footer={
         <>
           Déjà inscrit ?{' '}
@@ -83,7 +113,7 @@ export default function RegisterPage() {
     >
       <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <ol aria-label="Progression" className="mb-2 flex items-center gap-3">
-          {STEPS.map(({ number, title }) => {
+          {steps.map(({ number, title }) => {
             const reached = step >= number;
             return (
               <li key={number} aria-current={step === number ? 'step' : undefined} className="flex flex-1 items-center gap-3 last:flex-none">
@@ -95,16 +125,30 @@ export default function RegisterPage() {
                   </span>
                   {title}
                 </span>
-                {number < STEPS.length && <span aria-hidden className={`h-0.5 flex-1 rounded-full ${step > number ? 'bg-ink' : 'bg-line'}`} />}
+                {number < steps.length && <span aria-hidden className={`h-0.5 flex-1 rounded-full ${step > number ? 'bg-ink' : 'bg-line'}`} />}
               </li>
             );
           })}
         </ol>
 
         <div className={step === 1 ? 'flex flex-col gap-4' : 'hidden'}>
-          <Input label="Entreprise" name="organizationName" autoComplete="organization" error={errors.organizationName} />
-          <Input label="Nom de l’établissement" name="establishmentName" error={errors.establishmentName} hint="Affiché à vos clients après le scan." />
-          <ReferralCodeField onChange={setReferral} />
+          <fieldset className="grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1">
+            <legend className="sr-only">Pour quoi créez-vous un compte ?</legend>
+            {(Object.keys(KINDS) as SignupKind[]).map((option) => (
+              <label
+                key={option}
+                className="relative flex h-12 cursor-pointer items-center justify-center rounded-lg px-2 text-sm font-medium text-ink-2 has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand"
+              >
+                <input type="radio" name="kind" value={option} checked={kind === option} onChange={() => setKind(option)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+                {KINDS[option].choice}
+              </label>
+            ))}
+          </fieldset>
+          <Input label={texts.organizationLabel} name="organizationName" autoComplete="organization" error={errors.organizationName} />
+          <Input label={texts.nameLabel} name="establishmentName" error={errors.establishmentName} hint="Affiché à vos clients après le scan." />
+          <div className={kind === 'evenement' ? 'hidden' : undefined}>
+            <ReferralCodeField onChange={setReferral} />
+          </div>
           <Button type="submit" size="lg" className="mt-1">
             Suivant
           </Button>

@@ -91,3 +91,30 @@ test('CA-069-20 — les deux pass sur la page « Abonnement »', async ({ page }
   await expect(page.getByText('Paiement unique, sans abonnement')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Événement 100' })).toBeVisible();
 });
+
+test('CA-069-21 et CA-069-22 — de l’accueil aux pass', async ({ page }) => {
+  // L'accueil est gardé une minute : la première lecture peut dater du build, sans API.
+  await expect(async () => {
+    await page.goto('/');
+    await expect(page.getByText(/Un seul événement \? Dès 5.000.F.CFA, sans abonnement\./)).toBeVisible({ timeout: 2_000 });
+  }).toPass();
+  await page.getByRole('link', { name: /Un seul événement/ }).click();
+  await expect(page.getByRole('heading', { name: 'Préparer mon événement' })).toBeVisible();
+  await expect(page.getByLabel('Code de parrainage (facultatif)')).toBeHidden();
+  await page.getByText('Mon restaurant', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Créer mon établissement' })).toBeVisible();
+  await page.getByText('Un événement', { exact: true }).click();
+
+  await page.getByLabel('Organisateur').fill('Comité des fêtes');
+  await page.getByLabel('Nom de l’événement').fill('Kermesse');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  await page.getByLabel('Prénom').fill('Awa');
+  await page.getByLabel('Nom', { exact: true }).fill('Koné');
+  await page.getByLabel('Téléphone').fill(`05${String(stamp).slice(-8)}`);
+  await page.getByLabel('Adresse e-mail').fill(`kermesse-${stamp}@example.test`);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(PASSWORD);
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await expect(page).toHaveURL(/\/app\/evenement$/);
+  await expect(page.getByRole('button', { name: 'Prendre le pass Événement 25' })).toBeVisible();
+});

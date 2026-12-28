@@ -163,7 +163,7 @@ test('CA-066-14 — la page reste courte sur un téléphone', async ({ page }) =
     words: document.querySelector('main')!.innerText.split(/\s+/).length,
   }));
   expect(height).toBeLessThanOrEqual(3_600);
-  expect(words).toBeLessThanOrEqual(180);
+  expect(words).toBeLessThanOrEqual(200);
 });
 
 for (const width of [1024, 1440, 1920]) {

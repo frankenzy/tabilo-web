@@ -6,6 +6,7 @@ import { Brand } from '@/components/layouts/brand';
 import { whatsappLink } from '@/components/pages/subscription/subscription-logic';
 import { ButtonLink } from '@/components/ui/button-link';
 import { LEGAL_CONTACT } from '@/constants/legal';
+import type { EventOffer } from '@/contracts';
 import { cn } from '@/lib/utils';
 import { formatMoney } from '@/utils/money';
 import { geistSerif } from './marketing-fonts';
@@ -117,7 +118,22 @@ function Plan({ plan, previous }: { plan: PublicPlan; previous: PublicPlan | und
   );
 }
 
-function Plans({ plans }: { plans: PublicPlan[] }) {
+function EventLine({ offers }: { offers: EventOffer[] }) {
+  if (offers.length === 0) return null;
+  const lowestPrice = Math.min(...offers.map((offer) => offer.priceMinor));
+  return (
+    <Link href="/inscription?type=evenement" className="mt-3 flex min-h-11 items-center text-ink underline underline-offset-4">
+      Un seul événement ? Dès {formatMoney(lowestPrice, 'XOF')}, sans abonnement.
+    </Link>
+  );
+}
+
+interface MarketingPageProps {
+  plans: PublicPlan[];
+  eventOffers: EventOffer[];
+}
+
+function Plans({ plans, eventOffers }: MarketingPageProps) {
   return (
     <section id="prix" aria-labelledby="prix-titre" className={`${PAGE_WIDTH} scroll-mt-20 py-12 lg:py-20`}>
       <h2 id="prix-titre" className={SECTION_TITLE}>
@@ -135,9 +151,10 @@ function Plans({ plans }: { plans: PublicPlan[] }) {
               <Plan key={plan.name} plan={plan} previous={plans[index - 1]} />
             ))}
           </ul>
+          <EventLine offers={eventOffers} />
         </>
       )}
-      <div className="mt-8">
+      <div className="mt-6 lg:mt-8">
         <Actions />
       </div>
     </section>
@@ -188,7 +205,7 @@ function Footer() {
   );
 }
 
-export function MarketingPage({ plans }: { plans: PublicPlan[] }) {
+export function MarketingPage({ plans, eventOffers }: MarketingPageProps) {
   return (
     <div data-espace="gestion" className="overflow-x-clip">
       <header className="sticky top-0 z-10 border-b border-line bg-paper">
@@ -202,7 +219,7 @@ export function MarketingPage({ plans }: { plans: PublicPlan[] }) {
       <main>
         <Hero />
         <TableFour />
-        <Plans plans={plans} />
+        <Plans plans={plans} eventOffers={eventOffers} />
         <Questions />
       </main>
       <Footer />
