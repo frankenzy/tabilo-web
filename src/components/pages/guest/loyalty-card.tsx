@@ -167,44 +167,36 @@ export function SettledGift({ token, context }: { token: string; context: GuestC
   const wrapped = data?.mode === 'surprise' ? (data.surprise?.gifts.filter((gift) => gift.state === 'wrapped').length ?? 0) : 0;
   // Spec 046, R16 : la visite n'a pas fait avancer la carte, on le dit en image et en chiffres.
   const noStamp = data && !data.visitStamped && data.minOrderMinor > 0 ? <NoStamp minOrder={formatMoney(data.minOrderMinor, context.establishment.currency)} /> : null;
-  // Spec 047, R1 : la fenêtre reste ouverte après le déballage du dernier cadeau (elle ne dépend pas du bouton).
-  const dialog = data ? (
-    <Dialog open={open} onOpenChange={setOpen} title="Mes cadeaux">
-      <LoyaltySheetBody loyalty={loyalty} context={context} canUse={false} />
-    </Dialog>
-  ) : null;
-  if (!data || wrapped === 0) {
-    return (
-      <>
-        {fireworks}
-        {noStamp}
-        {dialog}
-      </>
-    );
-  }
   return (
     <>
       {fireworks}
       {noStamp}
-      <button
-        type="button"
-        onClick={() => {
-          haptic(10);
-          setOpen(true);
-        }}
-        aria-label={wrapped > 1 ? `${wrapped} cadeaux à déballer` : 'Un cadeau à déballer'}
-        className="group relative mt-2 flex animate-pop-in flex-col items-center gap-2 rounded-3xl bg-gradient-to-b from-brand-soft to-surface px-8 pt-5 pb-4 ring-1 ring-line active:scale-[0.97]"
-      >
-        <span className="relative grid size-20 place-items-center rounded-[26px] bg-gradient-to-b from-brand to-brand-strong text-white shadow-[0_14px_30px_-10px_var(--color-brand)]">
-          <Gift className="size-10 animate-gift-wiggle" strokeWidth={1.8} aria-hidden />
-          <span className="absolute -top-1 -right-1 flex size-6" aria-hidden>
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-late opacity-60" />
-            <span className="relative grid size-6 place-items-center rounded-full bg-late text-[12px] font-bold text-white ring-2 ring-surface">{wrapped}</span>
+      {wrapped > 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            haptic(10);
+            setOpen(true);
+          }}
+          aria-label={wrapped > 1 ? `${wrapped} cadeaux à déballer` : 'Un cadeau à déballer'}
+          className="group relative mt-2 flex animate-pop-in flex-col items-center gap-2 rounded-3xl bg-gradient-to-b from-brand-soft to-surface px-8 pt-5 pb-4 ring-1 ring-line active:scale-[0.97]"
+        >
+          <span className="relative grid size-20 place-items-center rounded-[26px] bg-gradient-to-b from-brand to-brand-strong text-white shadow-[0_14px_30px_-10px_var(--color-brand)]">
+            <Gift className="size-10 animate-gift-wiggle" strokeWidth={1.8} aria-hidden />
+            <span className="absolute -top-1 -right-1 flex size-6" aria-hidden>
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-late opacity-60" />
+              <span className="relative grid size-6 place-items-center rounded-full bg-late text-[12px] font-bold text-white ring-2 ring-surface">{wrapped}</span>
+            </span>
           </span>
-        </span>
-        <span className="text-[15px] font-semibold text-ink">Voir mon cadeau</span>
-      </button>
-      {dialog}
+          <span className="text-[15px] font-semibold text-ink">Voir mon cadeau</span>
+        </button>
+      )}
+      {/* Spec 047, R1 : la fenêtre garde sa place dans l'arbre quand le dernier cadeau est déballé, sinon « Youpi ! » se perd. */}
+      {data && (
+        <Dialog open={open} onOpenChange={setOpen} title="Mes cadeaux">
+          <LoyaltySheetBody loyalty={loyalty} context={context} canUse={false} />
+        </Dialog>
+      )}
     </>
   );
 }
