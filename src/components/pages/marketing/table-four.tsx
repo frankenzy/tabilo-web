@@ -8,6 +8,7 @@ import allocoPoulet from '@/assets/marketing/alloco-poulet.webp';
 import garba from '@/assets/marketing/garba.webp';
 import { cn } from '@/lib/utils';
 import { formatMoney } from '@/utils/money';
+import { PAGE_WIDTH, SECTION_TITLE } from './marketing-styles';
 
 const DISHES = [
   { name: 'Garba', priceMinor: 1500, photo: garba },
@@ -29,22 +30,12 @@ function useEnteredView(ref: RefObject<HTMLElement | null>): boolean {
   return entered;
 }
 
-function Step({ id, who, title, text, children }: { id: string; who: string; title: string; text: string; children: ReactNode }) {
+function Step({ who, children }: { who: string; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-titre`} className="grid scroll-mt-20 grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <span aria-hidden className="mb-4 flex w-3 flex-col items-center">
-          <span className="h-12 w-px bg-line-strong" />
-          <span className="size-3 rounded-full bg-brand" />
-        </span>
-        <p className="font-medium text-brand-strong">{who}</p>
-        <h2 id={`${id}-titre`} className="mt-1 text-3xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-4xl">
-          {title}
-        </h2>
-        <p className="mt-3 max-w-md text-lg text-ink-2">{text}</p>
-      </div>
-      <div className="mx-auto w-full max-w-sm">{children}</div>
-    </section>
+    <li>
+      <h3 className="mb-2 text-lg font-semibold text-ink">{who}</h3>
+      {children}
+    </li>
   );
 }
 
@@ -142,7 +133,7 @@ function ManagerCash({ sent }: { sent: boolean }) {
         ))}
       </dl>
       <p role="status" className="border-t border-line py-3 text-sm text-ink-2">
-        {paid ? 'La table 4 a payé.' : 'La table 4 a mangé, elle n’a pas encore payé.'}
+        {paid ? 'La table 4 a payé.' : 'La table 4 n’a pas encore payé.'}
       </p>
     </div>
   );
@@ -152,16 +143,24 @@ function ManagerCash({ sent }: { sent: boolean }) {
 export function TableFour() {
   const [sent, setSent] = useState(false);
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-16 px-5 py-16 lg:gap-24 lg:py-24">
-      <Step id="table" who="Le client" title="Même sans lire, on commande." text="Il scanne le QR de sa table et choisit avec les photos. Essayez à sa place : glissez pour commander.">
-        <GuestOrder sent={sent} onSend={() => setSent(true)} />
-      </Step>
-      <Step id="serveur" who="Le serveur" title="Table 4. Garba, alloco poulet. C’est parti." text="La commande arrive aussitôt sur son téléphone, avec la table et les plats.">
-        <WaiterOrder sent={sent} />
-      </Step>
-      <Step id="gerant" who="Le gérant" title="Servi. Encaissé. Reste à encaisser." text="Pendant le service, vous voyez ce qui est payé et ce qui ne l’est pas encore.">
-        <ManagerCash sent={sent} />
-      </Step>
-    </div>
+    <section aria-labelledby="demo-titre" className="bg-brand-soft">
+      <div className={`${PAGE_WIDTH} py-12 lg:py-20`}>
+        <h2 id="demo-titre" className={SECTION_TITLE}>
+          De la table à la caisse.
+        </h2>
+        <p className="mt-2 text-lg text-ink-2">Glissez pour commander.</p>
+        <ol className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
+          <Step who="Le client">
+            <GuestOrder sent={sent} onSend={() => setSent(true)} />
+          </Step>
+          <Step who="Le serveur">
+            <WaiterOrder sent={sent} />
+          </Step>
+          <Step who="Le gérant">
+            <ManagerCash sent={sent} />
+          </Step>
+        </ol>
+      </div>
+    </section>
   );
 }

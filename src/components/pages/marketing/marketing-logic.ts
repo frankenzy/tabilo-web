@@ -25,3 +25,7 @@ export function featureLines(plan: PublicPlan, previous: PublicPlan | undefined)
   if (!includesPrevious) return plan.features;
   return [`Tous les modules de ${previous.name}`, ...plan.features.filter((feature) => !previous.features.includes(feature))];
 }
+
+export function moduleCount({ features }: PublicPlan): string {
+  return features.length === 1 ? '1 module compris' : `${features.length} modules compris`;
+}

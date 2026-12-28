@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { featureLines, limitLines, type PublicPlan } from '@/components/pages/marketing/marketing-logic';
+import { featureLines, limitLines, moduleCount, type PublicPlan } from '@/components/pages/marketing/marketing-logic';
 
 const plan = (name: string, features: string[], [establishments, tables, staff]: (number | null)[]): PublicPlan => ({
   name,
@@ -25,5 +25,10 @@ describe('Spec 066 — formules de la page marketing', () => {
 
   it('CA-066-05 — une formule plus chère qui perd un module montre sa liste entière', () => {
     expect(featureLines(plan('Bar', ['Promotions'], [1, 5, 5]), plan('Pro', ['Promotions', 'Fidélité'], [3, 50, 20]))).toEqual(['Promotions']);
+  });
+
+  it('CA-066-05 — le nombre de modules s’accorde', () => {
+    expect(moduleCount(plan('Bar', ['Promotions'], [1, 5, 5]))).toBe('1 module compris');
+    expect(moduleCount(plan('Pro', ['Promotions', 'Fidélité'], [3, 50, 20]))).toBe('2 modules compris');
   });
 });

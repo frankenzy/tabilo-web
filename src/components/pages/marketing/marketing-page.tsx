@@ -2,39 +2,31 @@ import { ChevronDown, MessageCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import carteClient from '@/assets/marketing/carte-client.webp';
-import menus from '@/assets/marketing/menus.webp';
-import qr from '@/assets/marketing/qr.webp';
-import tables from '@/assets/marketing/tables.webp';
 import { Brand } from '@/components/layouts/brand';
 import { whatsappLink } from '@/components/pages/subscription/subscription-logic';
 import { ButtonLink } from '@/components/ui/button-link';
 import { LEGAL_CONTACT } from '@/constants/legal';
 import { formatMoney } from '@/utils/money';
-import { featureLines, limitLines, type PublicPlan } from './marketing-logic';
+import { featureLines, limitLines, moduleCount, type PublicPlan } from './marketing-logic';
+import { PAGE_WIDTH, SECTION_TITLE } from './marketing-styles';
 import { TableFour } from './table-four';
 
 const WHATSAPP_LINK = whatsappLink(LEGAL_CONTACT, 'Bonjour, je voudrais des renseignements sur TABILO pour mon établissement.');
-const SECTION_TITLE = 'text-3xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-4xl';
+const SUMMARY = 'flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden';
 const INLINE_LINK = 'inline-flex min-h-11 items-center font-medium underline underline-offset-4';
 
-const PROBLEMS = ['Le client lève la main, personne ne le voit.', 'Les commandes se mélangent entre la salle et la cuisine.', 'À la fermeture, la caisse ne colle pas.'];
-
-const SETUP = [
-  { title: 'Créez vos tables.', screen: tables, alt: 'La page Tables : une table occupée sur six, cinq libres' },
-  { title: 'Ajoutez vos plats.', screen: menus, alt: 'La page Menus : garba et alloco poulet, avec photo et prix' },
-  { title: 'Imprimez vos QR.', screen: qr, alt: 'La page d’impression : six tables, en chevalet plié' },
-];
-
 const QUESTIONS = [
-  { question: 'Mes clients doivent-ils installer une application ?', answer: 'Non. Ils scannent le QR de la table, sans application ni compte.' },
   { question: 'Comment mes clients paient-ils ?', answer: 'Comme aujourd’hui, auprès de votre équipe. TABILO note ce qui est réglé ; l’argent ne passe pas par lui.' },
   { question: 'Faut-il Internet ?', answer: 'Oui, pour vos clients et pour votre équipe. Une connexion de téléphone suffit.' },
   {
     question: 'Que se passe-t-il après l’essai ?',
     answer: 'Vous choisissez une formule. Sans paiement, le service continue 7 jours, puis s’arrête. Vos données ne sont pas effacées.',
   },
-  { question: 'Et si je ne suis pas à l’aise avec l’installation ?', answer: 'Écrivez-nous sur WhatsApp.' },
 ];
+
+function SummaryChevron() {
+  return <ChevronDown className="size-5 shrink-0 text-ink-3 transition-transform duration-(--duree-micro) group-open:rotate-180" aria-hidden />;
+}
 
 function WhatsAppLink({ children }: { children: string }) {
   return (
@@ -63,17 +55,17 @@ function Actions() {
 
 function Hero() {
   return (
-    <section className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 px-5 pt-8 lg:grid-cols-[1.1fr_1fr] lg:pt-14">
+    <section className={`${PAGE_WIDTH} grid grid-cols-1 items-center gap-10 pt-8 lg:grid-cols-[1.2fr_1fr] lg:pt-14`}>
       <div className="lg:pb-14">
-        <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl">
-          Avec Tabilo, SCANNER C’EST COMMANDER.
+        <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl xl:text-7xl">
+          Avec Tabilo, <span className="block">SCANNER C’EST COMMANDER.</span>
         </h1>
         <p className="mt-4 text-lg text-ink-2">Pour les maquis, restaurants, bars, cafés et glaciers.</p>
         <div className="mt-6">
           <Actions />
         </div>
       </div>
-      <div className="relative mx-auto h-96 w-full max-w-sm overflow-hidden sm:h-120">
+      <div className="relative mx-auto h-88 w-full max-w-sm overflow-hidden sm:h-120">
         <Image
           src={carteClient}
           alt="La carte du restaurant sur le téléphone du client, avec la photo et le prix de chaque plat"
@@ -91,64 +83,30 @@ function Hero() {
   );
 }
 
-function Problem() {
-  return (
-    <section aria-labelledby="probleme-titre" className="bg-ink text-white">
-      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 px-5 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
-        <h2 id="probleme-titre" className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl">
-          Vendredi soir, la salle est pleine.
-        </h2>
-        <ul className="divide-y divide-white/20 text-xl">
-          {PROBLEMS.map((problem) => (
-            <li key={problem} className="py-4 first:pt-0 last:pb-0">
-              {problem}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-function Setup() {
-  return (
-    <section aria-labelledby="mise-en-route-titre" className="bg-surface">
-      <div className="mx-auto max-w-5xl px-5 py-16 lg:py-24">
-        <h2 id="mise-en-route-titre" className="sr-only">
-          Mise en route
-        </h2>
-        <ol className="grid grid-cols-1 gap-12 sm:grid-cols-3 sm:gap-6">
-          {SETUP.map(({ title, screen, alt }) => (
-            <li key={title}>
-              <h3 className="text-2xl font-semibold tracking-tight text-ink">{title}</h3>
-              <Image src={screen} alt={alt} unoptimized className="mt-4 w-full rounded-2xl ring-1 ring-line" />
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 function Plan({ plan, previous }: { plan: PublicPlan; previous: PublicPlan | undefined }) {
-  const features = featureLines(plan, previous);
   return (
-    <li className="rounded-(--radius-card) bg-surface p-6 ring-1 ring-line">
+    <li className="rounded-(--radius-card) bg-surface px-6 py-5 ring-1 ring-line">
       <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
       <p className="mt-1 text-ink-2">
         <span className="tabular text-3xl font-semibold tracking-tight whitespace-nowrap text-ink">{formatMoney(plan.monthlyPriceMinor, 'XOF')}</span> par mois
       </p>
-      <ul className="mt-4 flex flex-col gap-1.5 font-medium text-ink">
+      <ul className="mt-3 flex flex-col gap-1 font-medium text-ink">
         {limitLines(plan).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      {features.length > 0 && (
-        <ul className="mt-4 flex flex-col gap-1.5 border-t border-line pt-4 text-ink-2">
-          {features.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
+      {plan.features.length > 0 && (
+        <details className="group mt-3 border-t border-line">
+          <summary className={`${SUMMARY} min-h-11 text-ink`}>
+            {moduleCount(plan)}
+            <SummaryChevron />
+          </summary>
+          <ul className="flex flex-col gap-1.5 text-ink-2">
+            {featureLines(plan, previous).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
       )}
     </li>
   );
@@ -156,7 +114,7 @@ function Plan({ plan, previous }: { plan: PublicPlan; previous: PublicPlan | und
 
 function Plans({ plans }: { plans: PublicPlan[] }) {
   return (
-    <section id="prix" aria-labelledby="prix-titre" className="mx-auto max-w-5xl scroll-mt-20 px-5 py-16 lg:py-24">
+    <section id="prix" aria-labelledby="prix-titre" className={`${PAGE_WIDTH} scroll-mt-20 py-12 lg:py-20`}>
       <h2 id="prix-titre" className={SECTION_TITLE}>
         Un prix par mois, selon votre salle.
       </h2>
@@ -166,32 +124,35 @@ function Plans({ plans }: { plans: PublicPlan[] }) {
         </div>
       ) : (
         <>
-          <p className="mt-3 max-w-xl text-lg text-ink-2">Chaque formule comprend la commande par QR, l’écran du serveur et le suivi de la caisse.</p>
-          <ul className="mt-8 grid grid-cols-1 items-start gap-4 md:grid-cols-3">
+          <p className="mt-3 text-lg text-ink-2">QR, écran du serveur et caisse compris.</p>
+          <ul className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-3 lg:gap-6">
             {plans.map((plan, index) => (
               <Plan key={plan.name} plan={plan} previous={plans[index - 1]} />
             ))}
           </ul>
         </>
       )}
+      <div className="mt-8">
+        <Actions />
+      </div>
     </section>
   );
 }
 
 function Questions() {
   return (
-    <section aria-labelledby="questions-titre" className="mx-auto max-w-3xl px-5 pb-16 lg:pb-24">
+    <section aria-labelledby="questions-titre" className={`${PAGE_WIDTH} grid grid-cols-1 gap-x-16 gap-y-4 pb-12 lg:grid-cols-[1fr_2fr] lg:pb-20`}>
       <h2 id="questions-titre" className={SECTION_TITLE}>
         Avant de commencer
       </h2>
-      <div className="mt-6 divide-y divide-line border-y border-line">
+      <div className="divide-y divide-line border-y border-line">
         {QUESTIONS.map(({ question, answer }) => (
           <details key={question} className="group">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium text-ink [&::-webkit-details-marker]:hidden">
+            <summary className={`${SUMMARY} min-h-14 py-3 text-lg font-medium text-ink`}>
               {question}
-              <ChevronDown className="size-5 shrink-0 text-ink-3 transition-transform duration-(--duree-micro) group-open:rotate-180" aria-hidden />
+              <SummaryChevron />
             </summary>
-            <p className="max-w-xl pb-5 text-lg text-ink-2">{answer}</p>
+            <p className="pb-5 text-lg text-ink-2">{answer}</p>
           </details>
         ))}
       </div>
@@ -202,7 +163,7 @@ function Questions() {
 function Footer() {
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-8 text-sm text-ink-2">
+      <div className={`${PAGE_WIDTH} flex flex-col gap-3 py-6 text-sm text-ink-2`}>
         <nav aria-label="Informations légales" className="flex flex-wrap gap-x-6">
           <Link href="/cgu" className={INLINE_LINK}>
             Conditions d’utilisation
@@ -226,7 +187,7 @@ export function MarketingPage({ plans }: { plans: PublicPlan[] }) {
   return (
     <div data-espace="gestion">
       <header className="sticky top-0 z-10 border-b border-line bg-paper">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
+        <div className={`${PAGE_WIDTH} flex h-16 items-center justify-between`}>
           <Brand className="text-lg" />
           <Link href="/login" className={`${INLINE_LINK} text-ink`}>
             Se connecter
@@ -235,19 +196,9 @@ export function MarketingPage({ plans }: { plans: PublicPlan[] }) {
       </header>
       <main>
         <Hero />
-        <Problem />
         <TableFour />
-        <Setup />
         <Plans plans={plans} />
         <Questions />
-        <section aria-labelledby="fin-titre" className="bg-brand-soft">
-          <div className="mx-auto max-w-5xl px-5 py-16 lg:py-24">
-            <h2 id="fin-titre" className="mb-8 text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-ink sm:text-5xl">
-              Ce soir, commencez par une table.
-            </h2>
-            <Actions />
-          </div>
-        </section>
       </main>
       <Footer />
     </div>

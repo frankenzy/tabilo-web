@@ -5,14 +5,9 @@ const PHONE = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch:
 const API = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3090'}/api/v1/`;
 const SECTIONS = [
   'Avec Tabilo, SCANNER C’EST COMMANDER.',
-  'Vendredi soir, la salle est pleine.',
-  'Même sans lire, on commande.',
-  'Table 4. Garba, alloco poulet. C’est parti.',
-  'Servi. Encaissé. Reste à encaisser.',
-  'Mise en route',
+  'De la table à la caisse.',
   'Un prix par mois, selon votre salle.',
   'Avant de commencer',
-  'Ce soir, commencez par une table.',
 ];
 const knob = (page: Page) => page.getByRole('button', { name: /^Commander, 4/ });
 const waiter = (page: Page) => page.getByTestId('marketing-serveur');
@@ -119,8 +114,8 @@ test('CA-066-07 et CA-066-13 — Entrée envoie la commande, les dépliants s’
   await knob(page).press('Enter');
   await expect(waiter(page)).toContainText('Votre commande, à l’instant');
 
-  await page.locator('summary').first().press('Enter');
-  await expect(page.getByText('Ils scannent le QR de la table')).toBeVisible();
+  await page.locator('summary', { hasText: 'Comment mes clients paient-ils' }).press('Enter');
+  await expect(page.getByText('Comme aujourd’hui, auprès de votre équipe')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 });
 
@@ -131,8 +126,8 @@ test('CA-066-08 — tout se lit sans JavaScript', async ({ browser }) => {
   await expect(waiter(page)).toContainText('Alloco poulet');
   await expect(manager(page)).toContainText('Reste à encaisser');
   await expect(page.locator('#prix > ul > li').first()).toBeVisible();
-  await page.locator('summary').first().click();
-  await expect(page.getByText('Ils scannent le QR de la table')).toBeVisible();
+  await page.locator('summary', { hasText: 'Comment mes clients paient-ils' }).click();
+  await expect(page.getByText('Comme aujourd’hui, auprès de votre équipe')).toBeVisible();
   await page.getByRole('link', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.context().close();
@@ -156,6 +151,28 @@ for (const width of [360, 820, 1440]) {
       const tooSmall = await page.locator('a, button, summary').evaluateAll((targets) => targets.filter((target) => target.getBoundingClientRect().height < 44).map((target) => target.textContent));
       expect(tooSmall).toEqual([]);
     }
+    await page.context().close();
+  });
+}
+
+test('CA-066-14 — la page reste courte sur un téléphone', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('main section')).toHaveCount(4);
+  const { height, words } = await page.evaluate(() => ({
+    height: document.documentElement.scrollHeight,
+    words: document.querySelector('main')!.innerText.split(/\s+/).length,
+  }));
+  expect(height).toBeLessThanOrEqual(3_600);
+  expect(words).toBeLessThanOrEqual(180);
+});
+
+for (const width of [1024, 1440, 1920]) {
+  test(`CA-066-15 — le contenu occupe 80 % de la largeur à ${width} px`, async ({ browser }) => {
+    const page = await (await browser.newContext({ viewport: { width, height: 900 } })).newPage();
+    await page.goto('/');
+    const widths = await page.locator('header > div, main > section:not(.bg-brand-soft), main > .bg-brand-soft > div, footer > div').evaluateAll((blocks) => blocks.map((block) => block.getBoundingClientRect().width));
+    expect(widths).toHaveLength(6);
+    for (const measured of widths) expect(measured / width).toBeCloseTo(0.8, 2);
     await page.context().close();
   });
 }
