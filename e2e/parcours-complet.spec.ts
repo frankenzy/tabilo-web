@@ -34,7 +34,7 @@ test.beforeAll(async ({ browser }) => {
 
 test('la page d’accueil mène à l’inscription et à la connexion', async () => {
   await owner.goto('/');
-  await expect(owner.getByRole('heading', { level: 1 })).toContainText('Restez à votre table, le service vient à vous');
+  await owner.getByRole('link', { name: 'Se connecter' }).click();
   await expect(owner.getByRole('heading', { name: 'Connexion' })).toBeVisible();
   await expect(owner.getByRole('button', { name: 'Se connecter' })).toBeVisible();
   await owner.getByRole('link', { name: 'Créer mon établissement' }).first().click();
@@ -44,8 +44,7 @@ test('la page d’accueil mène à l’inscription et à la connexion', async ()
 test('un espace protégé renvoie vers la connexion', async ({ browser }) => {
   const page = await newPage(browser);
   await page.goto('/app/dashboard');
-  // /login renvoie à l'accueil, qui porte le formulaire ; la destination est conservée.
-  await expect(page).toHaveURL(/\/\?next=%2Fapp%2Fdashboard/);
+  await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fdashboard/);
   await page.getByLabel('Adresse e-mail').fill('inconnu@example.test');
   await page.getByLabel('Mot de passe').fill('mauvais-mot-de-passe');
   await page.getByRole('button', { name: 'Se connecter' }).click();
@@ -304,7 +303,7 @@ test('l’espace de service reste utilisable sur tablette, et la déconnexion fe
 
   await waiter.getByRole('button', { name: 'Mon compte' }).click();
   await waiter.getByRole('menuitem', { name: 'Se déconnecter' }).click();
-  await expect(waiter).toHaveURL((url) => url.pathname === '/');
+  await expect(waiter).toHaveURL((url) => url.pathname === '/login');
   await waiter.goto('/app/commandes');
-  await expect(waiter).toHaveURL(/\/\?next=%2Fapp%2Fcommandes/);
+  await expect(waiter).toHaveURL(/\/login\?next=%2Fapp%2Fcommandes/);
 });

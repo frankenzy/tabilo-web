@@ -94,6 +94,8 @@
   /* Spec 047, R1 : « Youpi ! » et confettis au déballage. */
   --animate-youpi: youpi 700ms var(--ease-apple) both;
   --animate-confetti: confetti 1.8s ease-in both;
+  /* Spec 066, R11 : le point du logo se pose une fois sur le chevalet. */
+  --animate-marketing-drop: marketing-drop var(--duree-panneau) var(--ease-apple) 300ms both;
 }
 
 :root {
@@ -101,6 +103,11 @@
   --duree-appui: 200ms;
   --duree-micro: 300ms;
   --duree-entree: 420ms;
+}
+
+@keyframes marketing-drop {
+  from { opacity: 0; transform: translateY(-48px); }
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes youpi {

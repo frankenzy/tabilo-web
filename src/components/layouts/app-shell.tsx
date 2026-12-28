@@ -268,7 +268,7 @@ function UserMenu({ side, compact }: { side: 'top' | 'bottom'; compact?: boolean
   async function logout() {
     await signOut();
     queryClient.clear();
-    router.replace('/');
+    router.replace('/login');
   }
 
   return (

@@ -28,7 +28,7 @@ function ResetForm() {
     try {
       await authApi.resetPassword({ token, password });
       toast.success('Mot de passe changé', 'Connectez-vous avec le nouveau mot de passe.');
-      router.replace('/');
+      router.replace('/login');
     } catch (failure) {
       setError(errorMessage(failure));
       setSubmitting(false);
@@ -56,7 +56,7 @@ export default function ResetPasswordPage() {
       title="Nouveau mot de passe"
       subtitle="Choisissez votre nouveau mot de passe. Ce lien ne sert qu’une fois."
       footer={
-        <Link href="/" className={authLinkClass}>
+        <Link href="/login" className={authLinkClass}>
           Retour à la connexion
         </Link>
       }

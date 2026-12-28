@@ -1,11 +1,27 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { AuthLayout, authLinkClass } from '@/components/layouts/auth-layout';
+import { LoginForm } from '@/components/pages/auth/login-form';
 
-/**
- * L'ancienne page de connexion renvoie vers l'accueil, qui porte le formulaire de connexion.
- * La destination demandée (?next=/app/…) est conservée : après connexion, on y arrive.
- */
-export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const next = (await searchParams).next;
-  const target = typeof next === 'string' && next.startsWith('/app') ? `/?next=${encodeURIComponent(next)}` : '/';
-  redirect(target);
+export const metadata: Metadata = { title: 'Connexion' };
+
+export default function LoginPage() {
+  return (
+    <AuthLayout
+      title="Connexion"
+      footer={
+        <>
+          Pas encore de compte ?{' '}
+          <Link href="/inscription" className={authLinkClass}>
+            Créer mon établissement
+          </Link>
+        </>
+      }
+    >
+      <Suspense>
+        <LoginForm autoFocus={false} />
+      </Suspense>
+    </AuthLayout>
+  );
 }

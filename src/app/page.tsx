@@ -1,24 +1,12 @@
-import Link from 'next/link';
-import { Suspense } from 'react';
-import { AuthLayout, authLinkClass } from '@/components/layouts/auth-layout';
-import { LoginForm } from '@/components/pages/auth/login-form';
+import type { Metadata } from 'next';
+import { MarketingPage } from '@/components/pages/marketing/marketing-page';
+import { SHARED_PREVIEW } from '@/constants/site';
+import { fetchPublicPlans } from '@/services/public-plans';
 
-export default function HomePage() {
-  return (
-    <AuthLayout
-      title="Connexion"
-      footer={
-        <>
-          Pas encore de compte ?{' '}
-          <Link href="/inscription" className={authLinkClass}>
-            Créer mon établissement
-          </Link>
-        </>
-      }
-    >
-      <Suspense>
-        <LoginForm autoFocus={false} />
-      </Suspense>
-    </AuthLayout>
-  );
+export const revalidate = 60;
+
+export const metadata: Metadata = { ...SHARED_PREVIEW, title: { absolute: 'TABILO · La commande à table par QR' }, alternates: { canonical: '/' } };
+
+export default async function HomePage() {
+  return <MarketingPage plans={await fetchPublicPlans()} />;
 }

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { LegalPage } from '@/components/pages/legal/legal-page';
 import { LEGAL_CONTACT } from '@/constants/legal';
+import { PUBLIC_PAGE_ROBOTS } from '@/constants/site';
 
-export const metadata: Metadata = { title: 'Conditions d’utilisation' };
+export const metadata: Metadata = { title: 'Conditions d’utilisation', robots: PUBLIC_PAGE_ROBOTS };
 
 /** Spec 041, R1 : conditions d'utilisation. Brouillon rédigé par l'équipe produit, à faire relire par un juriste. */
 export default function Page() {

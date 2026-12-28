@@ -73,7 +73,7 @@ export default function RegisterPage() {
       footer={
         <>
           Déjà inscrit ?{' '}
-          <Link href="/" className={authLinkClass}>
+          <Link href="/login" className={authLinkClass}>
             Se connecter
           </Link>
         </>

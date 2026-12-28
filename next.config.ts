@@ -43,7 +43,11 @@ const nextConfig: NextConfig = {
   },
   // Spec 059, R3 : `/r/` est pris par les reçus (spec 049).
   async redirects() {
-    return [{ source: '/p/:code', destination: '/inscription?code=:code', permanent: false }];
+    return [
+      { source: '/p/:code', destination: '/inscription?code=:code', permanent: false },
+      // Spec 066, R2 : anciennes adresses de connexion ; `next` suit la redirection.
+      { source: '/', has: [{ type: 'query', key: 'next' }], destination: '/login', permanent: false },
+    ];
   },
   async headers() {
     return [
