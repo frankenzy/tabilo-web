@@ -1,4 +1,4 @@
-import type { PlanFeature, PlanPreview, PlanValues, PlatformPlan } from '@/contracts';
+import type { PlanFeature, PlanPreview, PlanValues, PlatformPlan, PlatformTenantDetail } from '@/contracts';
 import { errorMessage, toHttpError } from '@/services/http';
 import { formatMoney } from '@/utils/money';
 
@@ -87,6 +87,23 @@ export function previewLines(preview: PlanPreview, planName: string, labels: Rec
   }
   if (lines.length === 0) lines.push({ text: 'Aucun compte ne gagne ni ne perd de droits.', warning: false });
   return lines;
+}
+
+/** Spec 065, R15 : ce qu'un compte perd ou gagne en changeant de formule. */
+export function planChangeLines(from: PlatformPlan, to: PlatformPlan, usage: PlatformTenantDetail['usage'], labels: Record<PlanFeature, string>): PreviewLine[] {
+  const limits = [
+    { word: LIMIT_WORDS.establishments, used: usage?.establishments ?? 0, max: to.limits.establishments },
+    { word: LIMIT_WORDS.tables, used: usage?.maxTables ?? 0, max: to.limits.tablesPerEstablishment },
+    { word: LIMIT_WORDS.staff, used: usage?.maxStaff ?? 0, max: to.limits.staffPerEstablishment },
+  ];
+  return [
+    { text: `Prix : ${money(from.monthlyPriceMinor)} → ${money(to.monthlyPriceMinor)} par mois, au prochain paiement.`, warning: false },
+    ...limits
+      .filter(({ used, max }) => max !== null && used > max)
+      .map(({ word, used, max }) => ({ text: `${used} ${word}, ${max} permis : rien n’est supprimé, mais il ne pourra plus en créer.`, warning: true })),
+    ...from.features.filter((feature) => !to.features.includes(feature)).map((feature) => ({ text: `Il perd : ${labels[feature]}.`, warning: true })),
+    ...to.features.filter((feature) => !from.features.includes(feature)).map((feature) => ({ text: `Il gagne : ${labels[feature]}.`, warning: false })),
+  ];
 }
 
 /** CA-051-08 : une saisie refusée désigne le ou les champs en cause, pas seulement « Données invalides ». */
