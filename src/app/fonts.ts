@@ -1,5 +1,8 @@
 import localFont from 'next/font/local';
 
+/** Spec 066 : Geist réduite aux caractères latins, symboles et flèches (33 Ko au lieu de 69). Les autres écritures prennent la police du système. */
+export const geistSans = localFont({ src: '../assets/fonts/geist-latin.woff2', variable: '--font-geist-sans', weight: '100 900' });
+
 /**
  * Geist Mono, même fichier et mêmes réglages que `geist/font/mono`, mais sans préchargement.
  * Elle ne sert qu'aux numéros de table et aux chronos de l'espace pro : préchargée sur toutes les pages,

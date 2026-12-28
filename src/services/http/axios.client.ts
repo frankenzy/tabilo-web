@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import type { ApiError } from '@/contracts';
+import { HttpError } from './http-error';
 
 /**
  * Adresse de l'API. Si elle est configurée sur « localhost » mais que la page est ouverte par une autre
@@ -26,22 +27,6 @@ export const API_BASE = `${API_URL}/api/v1`;
  * du frontend (hébergement Vercel : `/api` relayé vers l'API, mais pas les WebSockets).
  */
 export const REALTIME_URL = (process.env.NEXT_PUBLIC_REALTIME_URL ?? '').replace(/\/$/, '') || API_URL;
-
-export class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-    readonly details?: unknown,
-  ) {
-    super(message);
-    this.name = 'HttpError';
-  }
-
-  get isNetwork(): boolean {
-    return this.status === 0;
-  }
-}
 
 export function toHttpError(error: unknown): HttpError {
   if (error instanceof HttpError) return error;

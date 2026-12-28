@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { GeistSans } from 'geist/font/sans';
 import type { ReactNode } from 'react';
-import { geistMono } from './fonts';
+import { geistMono, geistSans } from './fonts';
 import './globals.css';
 import { Providers } from './providers';
 
@@ -21,7 +20,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // Des extensions (correcteurs, traducteurs) ajoutent leurs attributs sur <html> et <body> avant React.
-    <html lang="fr" className={`${GeistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh" suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
