@@ -3,41 +3,45 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { Badge, Button, Card, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, PageHeader, Select, Spinner, Tabs } from '@/components/ui';
+import { Badge, Button, Card, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, PageHeader, Select, Spinner } from '@/components/ui';
 import { attachReferralSchema, fieldErrors, referralSettingsSchema, type ReferralRow, type ReferralSettings } from '@/contracts';
+import { useUrlParam } from '@/hooks/use-url-param';
+import { cn } from '@/lib/utils';
 import { platformApi, referralsApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { percent } from '@/utils/referral';
 import { money } from './finance-logic';
 import { PLATFORM_ME } from './platform-shell';
+import { SectionTabs, TOUCH_LINK } from './platform-ui';
 import { InfluencersTab } from './referral-influencers';
 import { REFERRAL_STATUS_LABELS, REFERRAL_STATUS_TONES, REFERRALS_KEY, SOURCE_LABELS } from './referral-logic';
 import { PayoutsTab } from './referral-payouts';
 import { ReasonDialog, useReferralMutation } from './referral-ui';
-import { dateFr } from './tenants-page';
+import { dateFr } from './platform-dashboard-logic';
 
-type Tab = 'influencers' | 'links' | 'payouts' | 'settings';
+const TABS = ['influenceurs', 'restaurants', 'versements', 'reglages'] as const;
+type Tab = (typeof TABS)[number];
 
 const LINKS_KEY = [...REFERRALS_KEY, 'links'];
 
 export function ReferralPage() {
-  const [tab, setTab] = useState<Tab>('influencers');
+  const [tab, setTab] = useUrlParam<Tab>('onglet', 'influenceurs', TABS);
   const links = useQuery({ queryKey: LINKS_KEY, queryFn: referralsApi.links });
   const toReview = links.data?.filter((row) => row.status === 'under_review').length;
   const tabs: { value: Tab; label: string; count?: number }[] = [
-    { value: 'influencers', label: 'Influenceurs' },
-    { value: 'links', label: 'Restaurants parrainés', count: toReview || undefined },
-    { value: 'payouts', label: 'Versements' },
-    { value: 'settings', label: 'Réglages' },
+    { value: 'influenceurs', label: 'Influenceurs' },
+    { value: 'restaurants', label: 'Restaurants parrainés', count: toReview || undefined },
+    { value: 'versements', label: 'Versements' },
+    { value: 'reglages', label: 'Réglages' },
   ];
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader className="mb-0" title="Parrainage" description="Qui amène des restaurants, et ce qui lui est dû." />
-      <Tabs label="Parrainage" value={tab} onChange={setTab} tabs={tabs} />
-      {tab === 'influencers' && <InfluencersTab />}
-      {tab === 'links' && <LinksTab />}
-      {tab === 'payouts' && <PayoutsTab />}
-      {tab === 'settings' && <SettingsTab />}
+    <div className="flex flex-col gap-4 sm:gap-6">
+      <PageHeader compact className="mb-0 max-sm:mb-0" title="Parrainage" description="Qui amène des restaurants, et ce qui lui est dû." />
+      <SectionTabs label="Parrainage" value={tab} onChange={setTab} tabs={tabs} />
+      {tab === 'influenceurs' && <InfluencersTab />}
+      {tab === 'restaurants' && <LinksTab />}
+      {tab === 'versements' && <PayoutsTab />}
+      {tab === 'reglages' && <SettingsTab />}
     </div>
   );
 }
@@ -47,7 +51,7 @@ function LinksTab() {
   const [reviewing, setReviewing] = useState<{ row: ReferralRow; accept: boolean } | null>(null);
   const query = useQuery({ queryKey: LINKS_KEY, queryFn: referralsApi.links });
   if (query.isPending) return <Spinner />;
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (query.isLoadingError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const rows = [...query.data].sort((a, b) => Number(b.status === 'under_review') - Number(a.status === 'under_review'));
   return (
     <Card className="p-5 lg:p-6">
@@ -59,18 +63,18 @@ function LinksTab() {
         {rows.map((row) => (
           <li key={row.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3.5">
             <div className="min-w-0 flex-1 basis-60">
-              <p className="flex items-center gap-2 text-[14px] font-semibold text-ink">
-                <Link href={`/plateforme/comptes/${row.tenantId}`} className="truncate underline-offset-4 hover:underline">{row.tenantName}</Link>
+              <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Link href={`/plateforme/comptes/${row.tenantId}`} className={cn(TOUCH_LINK, 'truncate')}>{row.tenantName}</Link>
                 <Badge tone={REFERRAL_STATUS_TONES[row.status]}>{REFERRAL_STATUS_LABELS[row.status]}</Badge>
               </p>
-              <p className="text-[13px] text-ink-3">
+              <p className="text-sm text-ink-3">
                 {row.influencerName} ({row.code}), {SOURCE_LABELS[row.source]} · {dateFr(row.createdAt)}
               </p>
-              {row.reviewReason && <p className="text-[13px] text-late">{row.reviewReason}</p>}
+              {row.reviewReason && <p className="text-sm text-late">{row.reviewReason}</p>}
             </div>
             <div className="tabular text-right">
-              <p className="text-[14px] font-semibold text-ink">{money(row.earnedMinor)}</p>
-              <p className="text-[12px] text-ink-3">{percent(row.rateBps)}{row.endsAt && ` jusqu’au ${dateFr(row.endsAt)}`}</p>
+              <p className="text-sm font-semibold text-ink">{money(row.earnedMinor)}</p>
+              <p className="text-xs text-ink-3">{percent(row.rateBps)}{row.endsAt && ` jusqu’au ${dateFr(row.endsAt)}`}</p>
             </div>
             {row.status === 'under_review' && (
               <div className="flex gap-2">
@@ -131,7 +135,7 @@ function SettingsTab() {
   const isOwner = useQuery({ queryKey: PLATFORM_ME, queryFn: platformApi.me }).data?.isOwner ?? false;
   const query = useQuery({ queryKey: [...REFERRALS_KEY, 'settings'], queryFn: referralsApi.settings });
   if (query.isPending) return <Spinner />;
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (query.isLoadingError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   return <SettingsForm settings={query.data} readOnly={!isOwner} />;
 }
 
@@ -148,7 +152,7 @@ function SettingsForm({ settings, readOnly }: { settings: ReferralSettings; read
   }
   return (
     <Card className="p-5 lg:p-6">
-      <p className="mb-4 text-[13px] text-ink-3">{readOnly ? 'Seul le compte propriétaire de TABILO les modifie.' : 'Un changement ne touche que les inscriptions suivantes.'}</p>
+      <p className="mb-4 text-sm text-ink-3">{readOnly ? 'Seul le compte propriétaire de TABILO les modifie.' : 'Un changement ne touche que les inscriptions suivantes.'}</p>
       <form onSubmit={submit} noValidate>
         <fieldset disabled={readOnly} className="grid gap-4 sm:grid-cols-2">
           <Input label="Commission de l’influenceur (%)" name="rateBps" inputMode="decimal" defaultValue={inPercent(settings.rateBps)} error={errors.rateBps} />

@@ -161,7 +161,7 @@ function Fold({ title, hasError, children }: { title: string; hasError: boolean;
   const [opened, setOpened] = useState(false);
   return (
     <details open={opened || hasError} onToggle={(event) => setOpened(event.currentTarget.open)} className="group">
-      <summary className="flex cursor-pointer list-none items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
         <ChevronRight className="size-4 transition-transform group-open:rotate-90" aria-hidden />
         {title}
       </summary>
@@ -192,7 +192,7 @@ function SharePanel({ shared: { influencer, code }, settings }: { shared: Sharea
     <div className="flex flex-col items-center gap-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {qr.data ? <img src={svgDataUrl(qr.data)} alt={`QR code de ${link}`} className="size-44" /> : <Spinner />}
-      <p className="text-center text-[14px] break-all text-ink-2">{link}</p>
+      <p className="text-center text-sm break-all text-ink-2">{link}</p>
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="secondary" size="sm" onClick={() => void copy()}>
           <Copy className="size-4" aria-hidden />
@@ -204,7 +204,7 @@ function SharePanel({ shared: { influencer, code }, settings }: { shared: Sharea
         </Button>
       </div>
       {whatsapp && (
-        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="flex h-12 w-full items-center justify-center gap-2 rounded-(--radius-button) bg-ink text-[15px] font-medium text-white hover:bg-black">
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="flex h-12 w-full items-center justify-center gap-2 rounded-(--radius-button) bg-ink text-base font-medium text-white hover:bg-black">
           <MessageCircle className="size-5" aria-hidden />
           Envoyer sur WhatsApp
         </a>

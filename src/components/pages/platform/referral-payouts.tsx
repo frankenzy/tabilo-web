@@ -1,22 +1,25 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Badge, Button, Card, Dialog, DialogActions, DialogCancel, EmptyState, ErrorState, FormError, Input, Spinner } from '@/components/ui';
 import type { Payout } from '@/contracts';
+import { useUrlParam } from '@/hooks/use-url-param';
 import { platformApi, referralsApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { formatPhone } from '@/utils/phone';
-import { ACCOUNT_LABELS, currentMonth, isCurrentOrFuture, money, periodLabel, shiftPeriod, type Period } from './finance-logic';
+import { ACCOUNT_LABELS, currentMonth, isCurrentOrFuture, money, parsePeriod, periodLabel, shiftPeriod, type Period } from './finance-logic';
 import { PLATFORM_ME } from './platform-shell';
+import { Stepper } from './platform-ui';
 import { payoutObstacle, PAYOUT_STATUS_LABELS, PAYOUT_STATUS_TONES, REFERRALS_KEY } from './referral-logic';
 import { ReasonDialog, useReferralMutation } from './referral-ui';
 
 type Action = 'approve' | 'pay' | 'fail';
 
 export function PayoutsTab() {
-  const [month, setMonth] = useState(currentMonth());
+  const [requested, setMonth] = useUrlParam<string>('mois', currentMonth());
+  const parsed = parsePeriod(requested);
+  const month = parsed.kind === 'month' ? parsed.month : currentMonth();
   const [opened, setOpened] = useState<{ action: Action; payout: Payout } | null>(null);
   const isOwner = useQuery({ queryKey: PLATFORM_ME, queryFn: platformApi.me }).data?.isOwner ?? false;
   const query = useQuery({ queryKey: [...REFERRALS_KEY, 'payouts', month], queryFn: () => referralsApi.payouts(month) });
@@ -29,22 +32,14 @@ export function PayoutsTab() {
   return (
     <Card className="p-5 lg:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center rounded-full p-1 ring-1 ring-line">
-          <button type="button" onClick={() => shift(-1)} className="rounded-full p-1.5 text-ink-2 hover:bg-sunken hover:text-ink" aria-label="Mois précédent">
-            <ChevronLeft className="size-4" aria-hidden />
-          </button>
-          <span className="tabular min-w-[9.5rem] text-center text-[14px] font-semibold text-ink" aria-live="polite">{periodLabel(period)}</span>
-          <button type="button" onClick={() => shift(1)} disabled={isCurrentOrFuture(period)} className="rounded-full p-1.5 text-ink-2 hover:bg-sunken hover:text-ink disabled:opacity-30" aria-label="Mois suivant">
-            <ChevronRight className="size-4" aria-hidden />
-          </button>
-        </div>
-        {query.data && query.data.toSendMinor > 0 && <span className="tabular mr-auto text-[14px] font-semibold text-ink">{money(query.data.toSendMinor)} à envoyer</span>}
+        <Stepper label={periodLabel(period)} previousLabel="Mois précédent" nextLabel="Mois suivant" isLast={isCurrentOrFuture(period)} onShift={shift} />
+        {query.data && query.data.toSendMinor > 0 && <span className="tabular mr-auto text-sm font-semibold text-ink">{money(query.data.toSendMinor)} à envoyer</span>}
         <Button size="sm" loading={prepare.isPending} onClick={() => prepare.mutate(undefined)}>Préparer les versements</Button>
       </div>
       <FormError message={prepare.isError ? errorMessage(prepare.error) : null} />
-      {!isOwner && <p className="mb-3 text-[13px] text-ink-3">Seul le compte propriétaire de TABILO valide un versement.</p>}
+      {!isOwner && <p className="mb-3 text-sm text-ink-3">Seul le compte propriétaire de TABILO valide un versement.</p>}
       {query.isPending && <Spinner />}
-      {query.isError && <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />}
+      {query.isLoadingError && <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />}
       {query.data?.items.length === 0 && <EmptyState title="Aucun versement ce mois-ci" description="Préparez-les : seules les commissions validées qui atteignent le minimum y entrent, le reste est reporté." />}
       <ul className="divide-y divide-line/60">
         {query.data?.items.map((payout) => <PayoutRow key={payout.id} payout={payout} canAct={isOwner} onAction={(action) => setOpened({ action, payout })} />)}
@@ -70,20 +65,20 @@ function PayoutRow({ payout, canAct, onAction }: { payout: Payout; canAct: boole
   return (
     <li className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4">
       <div className="min-w-0 flex-1 basis-60">
-        <p className="flex items-center gap-2 text-[14px] font-semibold text-ink">
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink">
           {payout.influencerName}
           <Badge tone={PAYOUT_STATUS_TONES[payout.status]}>{PAYOUT_STATUS_LABELS[payout.status]}</Badge>
         </p>
-        <p className="text-[13px] text-ink-3">
+        <p className="text-sm text-ink-3">
           {ACCOUNT_LABELS[payout.operator]} {formatPhone(payout.phone)} · {payout.accountName}
         </p>
-        {payout.transactionRef && <p className="text-[13px] text-ink-3">Référence {payout.transactionRef}</p>}
-        {payout.failureReason && <p className="text-[13px] text-late">{payout.failureReason}</p>}
-        {obstacle && <p className="text-[13px] text-late">{obstacle}</p>}
+        {payout.transactionRef && <p className="text-sm text-ink-3">Référence {payout.transactionRef}</p>}
+        {payout.failureReason && <p className="text-sm text-late">{payout.failureReason}</p>}
+        {obstacle && <p className="text-sm text-late">{obstacle}</p>}
       </div>
       <div className="tabular text-right">
-        <p className="text-[17px] font-semibold text-ink">{money(payout.netMinor)}</p>
-        <p className="text-[12px] text-ink-3">{money(payout.grossMinor)} − {money(payout.withholdingMinor)} de retenue</p>
+        <p className="text-base font-semibold text-ink">{money(payout.netMinor)}</p>
+        <p className="text-xs text-ink-3">{money(payout.grossMinor)} − {money(payout.withholdingMinor)} de retenue</p>
       </div>
       {actionable && (payout.status === 'draft' || payout.status === 'failed') && <Button size="sm" onClick={() => onAction('approve')}>Valider</Button>}
       {actionable && payout.status === 'approved' && (

@@ -15,6 +15,7 @@ import { NewCodeDialog, ShareDialog } from './referral-code-dialog';
 import { INFLUENCER_STATUS_LABELS, MOBILE_MONEY, REFERRALS_KEY } from './referral-logic';
 import { ReasonDialog, useReferralMutation } from './referral-ui';
 import { Avatar } from '@/components/ui/avatar';
+import { TOUCH_LINK } from './platform-ui';
 
 type Opened = { kind: 'edit' | 'code' | 'status'; influencer: Influencer } | { kind: 'share'; influencer: Influencer; code: ReferralCode } | { kind: 'create' };
 
@@ -23,8 +24,8 @@ export function InfluencersTab() {
   const query = useQuery({ queryKey: [...REFERRALS_KEY, 'influencers'], queryFn: referralsApi.influencers });
   const settings = useQuery({ queryKey: [...REFERRALS_KEY, 'settings'], queryFn: referralsApi.settings });
   if (query.isPending || settings.isPending) return <Spinner />;
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
-  if (settings.isError) return <ErrorState message={errorMessage(settings.error)} onRetry={() => void settings.refetch()} />;
+  if (query.isLoadingError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (settings.isLoadingError) return <ErrorState message={errorMessage(settings.error)} onRetry={() => void settings.refetch()} />;
   const creation = { settings: settings.data, takenCodes: new Set(query.data.flatMap((influencer) => influencer.codes.map((code) => code.code))) };
   const close = () => setOpened(null);
   const add = (
@@ -79,12 +80,12 @@ function InfluencerCard({ influencer, onOpen, onShare }: InfluencerCardProps) {
       <div className="flex flex-wrap items-center gap-3">
         <Avatar tinted name={influencer.displayName} />
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+          <p className="flex items-center gap-2 text-base font-semibold text-ink">
             {influencer.displayName}
             {influencer.status !== 'active' && <Badge tone="late">{INFLUENCER_STATUS_LABELS[influencer.status]}</Badge>}
           </p>
-          <p className="text-[13px] text-ink-3">
-            <a href={`tel:${influencer.phone}`} className="underline-offset-4 hover:underline">{formatPhone(influencer.phone)}</a>
+          <p className="text-sm text-ink-3">
+            <a href={`tel:${influencer.phone}`} className={TOUCH_LINK}>{formatPhone(influencer.phone)}</a>
             {influencer.socials && ` · ${influencer.socials}`}
           </p>
         </div>
@@ -96,8 +97,8 @@ function InfluencerCard({ influencer, onOpen, onShare }: InfluencerCardProps) {
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl bg-paper p-4 sm:grid-cols-5">
         {figures.map(([label, value]) => (
           <div key={label}>
-            <dt className="text-[12px] text-ink-3">{label}</dt>
-            <dd className="tabular text-[15px] font-semibold text-ink">{value}</dd>
+            <dt className="text-xs text-ink-3">{label}</dt>
+            <dd className="tabular text-base font-semibold text-ink">{value}</dd>
           </div>
         ))}
       </dl>
@@ -125,9 +126,9 @@ function CodeRow({ code, influencerActive, onShare }: { code: ReferralCode; infl
     code.expiresAt && `${expired ? 'expiré' : 'expire'} le ${new Date(code.expiresAt).toLocaleDateString('fr-FR', { timeZone: 'UTC' })}`,
   ].filter(Boolean);
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 text-[14px]">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 text-sm">
       <span className={usable ? 'font-semibold text-ink' : 'font-semibold text-ink-3 line-through'}>{code.code}</span>
-      <span className="min-w-0 flex-1 text-[13px] text-ink-3">{terms.join(' · ')}</span>
+      <span className="min-w-0 flex-1 text-sm text-ink-3">{terms.join(' · ')}</span>
       {usable && influencerActive && (
         <Button size="sm" variant="ghost" onClick={onShare}>
           <Share2 className="size-4" aria-hidden />

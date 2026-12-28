@@ -1,5 +1,10 @@
+import { Suspense } from 'react';
 import { ReferralPage } from '@/components/pages/platform/referral-page';
 
 export default function Page() {
-  return <ReferralPage />;
+  return (
+    <Suspense>
+      <ReferralPage />
+    </Suspense>
+  );
 }
