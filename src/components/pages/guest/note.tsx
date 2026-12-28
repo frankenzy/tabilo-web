@@ -129,12 +129,12 @@ export function HistoryButton({
           setOpen(true);
         }}
         aria-label="Historique des commandes"
-        className="pointer-events-auto relative grid size-16 animate-pop-in place-items-center rounded-full bg-ink text-white shadow-pop ring-4 ring-surface transition-transform duration-200 ease-apple active:scale-95"
+        className="pointer-events-auto relative grid size-16 animate-pop-in place-items-center rounded-full bg-ink text-white shadow-pop ring-4 ring-surface transition-transform duration-(--duree-appui) ease-apple active:scale-95"
       >
         <History className="size-7" strokeWidth={2} aria-hidden />
         <span
           key={orders.length}
-          className="tabular absolute -top-1 -left-1 grid h-6 min-w-6 animate-pop-in place-items-center rounded-full bg-brand-fill px-1.5 text-[12px] font-bold text-white ring-2 ring-surface"
+          className="tabular absolute -top-1 -left-1 grid h-6 min-w-6 animate-pop-in place-items-center rounded-full bg-brand-fill px-1.5 text-xs font-bold text-white ring-2 ring-surface"
           aria-hidden
         >
           {orders.length}
@@ -162,31 +162,23 @@ export function HistoryButton({
   );
 }
 
-/**
- * Spec 026, R8 : « Réglée ». Spec 049, R5 : avec un reçu encore ouvert, la pastille se touche et ouvre le reçu
- * (dans la ligne déjà touchable : elle arrête le toucher pour ne pas déplier la commande).
- */
-function PaidPill({ receipt, onOpen }: { receipt: OrderReceipt | null; onOpen: (receipt: OrderReceipt) => void }) {
-  if (!receipt) return <span className="rounded-full bg-done-soft px-1.5 py-px text-[11px] font-semibold text-done">Réglée</span>;
-  const open = (event: { stopPropagation: () => void; preventDefault: () => void }) => {
-    event.stopPropagation();
-    event.preventDefault();
-    haptic(6);
-    onOpen(receipt);
-  };
+function ReceiptButton({ receipt, onOpen }: { receipt: OrderReceipt; onOpen: (receipt: OrderReceipt) => void }) {
   return (
-    <span
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
       aria-label={`Réglée, voir le reçu N° ${receipt.number}`}
-      onClick={open}
-      onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && open(event)}
-      className="inline-flex items-center gap-0.5 rounded-full bg-done px-2 py-0.5 text-[11px] font-semibold text-white active:scale-95"
+      onClick={() => {
+        haptic(6);
+        onOpen(receipt);
+      }}
+      className="ml-16 flex h-11 items-center active:scale-95"
     >
-      <Receipt className="size-3" strokeWidth={2.5} aria-hidden />
-      Réglée
-      <ChevronRight className="size-3" strokeWidth={2.5} aria-hidden />
-    </span>
+      <span className="inline-flex items-center gap-1 rounded-full bg-done px-2.5 py-1 text-xs font-semibold text-white">
+        <Receipt className="size-3.5" strokeWidth={2.5} aria-hidden />
+        Réglée
+        <ChevronRight className="size-3.5" strokeWidth={2.5} aria-hidden />
+      </span>
+    </button>
   );
 }
 
@@ -208,6 +200,7 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, 
         {orders.map((request, index) => {
           const served = request.status === 'resolved';
           const open = expanded === request.id;
+          const receipt = served && request.paidAt ? receiptForOrder(receipts, request.id) : null;
           const dishes = new Set(request.items.map((line) => line.menuItemId ?? line.name)).size;
           const quantity = request.items.reduce((sum, line) => sum + line.quantity, 0);
           const canReorder = reorderLines(request, menu).length > 0;
@@ -221,10 +214,10 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, 
                   onClick={() => setExpanded(open ? null : request.id)}
                   aria-expanded={open}
                   aria-label={`Commande ${served ? 'servie' : 'annulée'} à ${formatTime(request.createdAt)}, ${dishes} plat${dishes > 1 ? 's' : ''}, ${quantity} article${quantity > 1 ? 's' : ''}${request.totalMinor !== null ? `, ${formatMoney(request.totalMinor, currency)}` : ''}`}
-                  className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1 py-2.5 text-left transition-colors duration-200 active:bg-sunken"
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-1 py-2.5 text-left transition-colors duration-(--duree-appui) active:bg-sunken"
                 >
                   <span className={cn('relative shrink-0', !served && 'opacity-55')}>
-                    <ItemPhoto item={photo ?? { name: first?.name ?? '?', imageId: null }} className="size-12 rounded-xl text-sm" />
+                    <ItemPhoto item={photo ?? { name: first?.name ?? '?', imageId: null }} className="size-12 rounded-xl text-3xl" />
                     <span
                       className={cn('absolute -top-1 -left-1 grid size-5 place-items-center rounded-full text-white ring-2 ring-surface', served ? 'bg-done' : 'bg-ink-3')}
                       aria-hidden
@@ -233,21 +226,21 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, 
                     </span>
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block truncate text-[15px] font-semibold', served ? 'text-ink' : 'text-ink-3')}>
+                    <span className={cn('block truncate text-base font-semibold', served ? 'text-ink' : 'text-ink-3')}>
                       {dishes} plat{dishes > 1 ? 's' : ''}
                     </span>
-                    <span className="tabular flex items-center gap-1.5 text-[12px] text-ink-3">
+                    <span className="tabular flex items-center gap-1.5 text-xs text-ink-3">
                       {formatTime(served && request.resolvedAt ? request.resolvedAt : request.createdAt)}
                       {/* Spec 026, R8 : commande réglée. */}
-                      {served && request.paidAt && <PaidPill receipt={receiptForOrder(receipts, request.id)} onOpen={setOpenReceipt} />}
+                      {served && request.paidAt && !receipt && <span className="rounded-full bg-done-soft px-1.5 py-px text-xs font-semibold text-done">Réglée</span>}
                     </span>
                   </span>
-                  <span className="tabular shrink-0 text-[14px] text-ink-2">
+                  <span className="tabular shrink-0 text-sm text-ink-2">
                     <span className="text-ink-3">×</span>
                     {quantity}
                   </span>
                   {request.totalMinor !== null && (
-                    <span className={cn('tabular w-[84px] shrink-0 text-right text-[15px] font-semibold tracking-tight', served ? 'text-ink' : 'text-ink-3 line-through')}>
+                    <span className={cn('tabular w-[84px] shrink-0 text-right text-base font-semibold tracking-tight', served ? 'text-ink' : 'text-ink-3 line-through')}>
                       {formatMoney(request.totalMinor, currency)}
                     </span>
                   )}
@@ -263,12 +256,13 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, 
                   aria-label="Relancer cette commande"
                   className="group grid size-11 shrink-0 place-items-center disabled:opacity-35"
                 >
-                  <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-brand transition-[scale,background-color] duration-200 ease-apple group-active:scale-90 group-active:bg-brand group-active:text-white group-disabled:bg-sunken group-disabled:text-ink-3">
+                  <span className="grid size-9 place-items-center rounded-full bg-brand-soft text-brand transition-[scale,background-color] duration-(--duree-appui) ease-apple group-active:scale-90 group-active:bg-brand group-active:text-white group-disabled:bg-sunken group-disabled:text-ink-3">
                     <RotateCcw className="size-[18px]" strokeWidth={2.5} aria-hidden />
                   </span>
                 </button>
               </div>
-              <div inert={!open} className={cn('grid transition-[grid-template-rows,opacity] duration-300 ease-apple', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+              {receipt && <ReceiptButton receipt={receipt} onOpen={setOpenReceipt} />}
+              <div inert={!open} className={cn('grid transition-[grid-template-rows,opacity] duration-(--duree-entree) ease-apple', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
                 <div className="min-h-0 overflow-hidden">
                   <div className="px-1 pb-3">
                     <OrderDetail request={request} currency={currency} menu={menu} />
@@ -283,14 +277,14 @@ function HistorySheet({ orders, currency, menu, bill, marker, onReorder, token, 
       {hasServed && (
         <div className="mt-4 rounded-2xl bg-sunken px-4 py-3">
           <div className="flex items-baseline justify-between">
-            <span className="text-[13px] font-medium text-ink-2">Total servi</span>
-            <span className="tabular text-[26px] font-bold tracking-tight text-ink">{formatMoney(total, currency)}</span>
+            <span className="text-sm font-medium text-ink-2">Total servi</span>
+            <span className="tabular text-2xl font-bold tracking-tight text-ink">{formatMoney(total, currency)}</span>
           </div>
           {/* Spec 026, R8 : ce qui reste à payer, seulement s'il y en a. */}
           {unpaid > 0 && (
             <div className="mt-1 flex items-baseline justify-between border-t border-line pt-2">
-              <span className="text-[13px] font-medium text-ink-2">Reste à régler</span>
-              <span className="tabular text-[17px] font-semibold text-ink">{formatMoney(unpaid, currency)}</span>
+              <span className="text-sm font-medium text-ink-2">Reste à régler</span>
+              <span className="tabular text-lg font-semibold text-ink">{formatMoney(unpaid, currency)}</span>
             </div>
           )}
         </div>
@@ -330,26 +324,26 @@ function BillSection({ bill, currency, marker }: { bill: Bill; currency: string;
 /** Spec 028, R3 et R9 : la facture en attente du serveur, lisible sans lire (reçu, repère, horloge animée). */
 export function BillPending({ state, currency, marker }: { state: Extract<BillState, { status: 'pending' }>; currency: string; marker: number }) {
   return (
-    <section aria-label="Addition demandée" className="mt-4 animate-rise rounded-2xl bg-pay p-4 text-white shadow-pop">
+    <section aria-label="Addition demandée" className="mt-4 animate-rise rounded-2xl bg-pay-strong p-4 text-white shadow-pop">
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15" aria-hidden>
           <Receipt className="size-5" strokeWidth={2.25} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-medium text-white/75">À régler</span>
-          <span className="tabular block text-[30px] leading-tight font-bold tracking-tight">{formatMoney(state.dueMinor, currency)}</span>
+          <span className="block text-sm font-medium text-white/75">À régler</span>
+          <span className="tabular block text-3xl leading-tight font-bold tracking-tight">{formatMoney(state.dueMinor, currency)}</span>
         </span>
         <SessionMarker index={marker} size="md" />
       </div>
-      <p role="status" className="mt-3 flex items-center gap-2 rounded-full bg-white/12 px-3 py-2 text-[14px] font-semibold">
+      <p role="status" className="mt-3 flex items-center gap-2 rounded-full bg-white/12 px-3 py-2 text-sm font-semibold">
         <span className="relative grid size-5 place-items-center" aria-hidden>
-          <span className="absolute inset-0 animate-ping rounded-full bg-white/40 motion-reduce:hidden" />
+          <span className="absolute inset-0 animate-signal rounded-full bg-white/40 motion-reduce:hidden" />
           <Clock className="relative size-4" strokeWidth={2.5} />
         </span>
         Le serveur arrive
       </p>
       {state.pendingOrders > 0 && (
-        <p className="mt-2 text-[12px] text-white/75">
+        <p className="mt-2 text-xs text-white/75">
           {state.pendingOrders} commande{state.pendingOrders > 1 ? 's' : ''} en cours, pas encore comptée{state.pendingOrders > 1 ? 's' : ''}
         </p>
       )}
@@ -366,17 +360,17 @@ function OrderDetail({ request, currency, menu }: { request: GuestRequest; curre
         const item = line.menuItemId ? byId.get(line.menuItemId) : undefined;
         return (
           <li key={`${line.menuItemId ?? ''}-${index}`} className="flex min-h-12 items-center gap-3 border-b border-line py-1 last:border-0">
-            <ItemPhoto item={item ?? { name: line.name, imageId: null }} className="size-9 shrink-0 rounded-[9px] text-xs" />
+            <ItemPhoto item={item ?? { name: line.name, imageId: null }} className="size-9 shrink-0 rounded-[9px] text-2xl" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14px] font-medium text-ink">{line.name}</span>
+              <span className="block truncate text-sm font-medium text-ink">{line.name}</span>
               {/* Spec 032 : les choix de la formule. */}
               {((line.choices?.length ?? 0) > 0 || (line.options?.length ?? 0) > 0) && (
-                <span className="block truncate text-[12px] text-ink-2">{[...(line.choices ?? []), ...(line.options ?? [])].map((part) => part.name).join(' · ')}</span>
+                <span className="block truncate text-xs text-ink-2">{[...(line.choices ?? []), ...(line.options ?? [])].map((part) => part.name).join(' · ')}</span>
               )}
             </span>
             {line.offeredAt ? (
               // Spec 033, R4 : le cadeau, et le prix d'origine barré.
-              <span className="inline-flex shrink-0 items-center gap-1 text-[13px] whitespace-nowrap">
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm whitespace-nowrap">
                 <s className="tabular text-ink-3">{formatMoney(line.unitPriceMinor * line.quantity, currency)}</s>
                 <span className="inline-flex items-center gap-1 rounded-full bg-done-soft px-2 py-0.5 font-semibold text-done">
                   <Gift className="size-3.5" aria-hidden />
@@ -384,7 +378,7 @@ function OrderDetail({ request, currency, menu }: { request: GuestRequest; curre
                 </span>
               </span>
             ) : (
-              <span className="tabular shrink-0 text-[13px] whitespace-nowrap">
+              <span className="tabular shrink-0 text-sm whitespace-nowrap">
                 <span className="font-semibold text-ink">{line.quantity}</span>
                 <span className="px-1 text-ink-3">×</span>
                 <span className="text-ink-2">{formatMoney(line.unitPriceMinor, currency)}</span>

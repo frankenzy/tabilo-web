@@ -6,10 +6,10 @@ const config = [
   { ignores: ['.next/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'next-env.d.ts'] },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
-    // Spec 061, R13 : chaque lot de refonte ajoute ses écrans à `files`. La glissière du client attend le lot 7.
-    files: ['src/components/ui/**/*.tsx', 'src/components/pages/{analytics,audit,dashboard,history,marketing,menu,orders,platform,requests,settings,tables,team}/**/*.tsx'],
-    // Le récapitulatif s'imprime : ses tailles suivent le papier.
-    ignores: ['src/components/ui/slide-to-confirm.tsx', 'src/components/pages/analytics/summary-view.tsx'],
+    // Spec 061, R13 : chaque lot de refonte ajoute ses écrans à `files`.
+    files: ['src/components/ui/**/*.tsx', 'src/components/pages/{analytics,audit,dashboard,guest,history,marketing,menu,orders,platform,requests,settings,tables,team}/**/*.tsx'],
+    // Le récapitulatif s'imprime : ses tailles suivent le papier. Les feux d'artifice sont dessinés sur un canvas, qui ne lit pas les variables CSS.
+    ignores: ['src/components/pages/guest/fireworks.tsx', 'src/components/pages/analytics/summary-view.tsx'],
     rules: {
       'no-restricted-syntax': [
         'error',

@@ -29,6 +29,8 @@ import { orderLocation } from './use-order-location';
  */
 
 const NOTE_MAX = 280;
+/** Suit --duree-sortie. */
+const SHEET_EXIT_MS = 150;
 
 /** Photo d'article, ou aplat avec l'initiale : la grille garde toujours la même géométrie (CA-002-03). */
 export function ItemPhoto({ item, className, dimmed }: { item: Pick<MenuItem, 'name' | 'imageId'>; className?: string; dimmed?: boolean }) {
@@ -46,24 +48,23 @@ export function ItemPhoto({ item, className, dimmed }: { item: Pick<MenuItem, 'n
   }
   return (
     <span aria-hidden className={cn('grid place-items-center bg-sunken font-semibold text-ink-3 select-none', dimmed && 'opacity-60', className)}>
-      <span className="text-[2em] leading-none">{item.name.trim().charAt(0).toUpperCase()}</span>
+      <span className="leading-none">{item.name.trim().charAt(0).toUpperCase()}</span>
     </span>
   );
 }
 
-function Stepper({ name, quantity, onChange, size = 'md' }: { name: string; quantity: number; onChange: (q: number) => void; size?: 'md' | 'lg' }) {
-  const button = size === 'lg' ? 'size-11' : 'size-9';
+function Stepper({ name, quantity, onChange }: { name: string; quantity: number; onChange: (q: number) => void }) {
   return (
     <div className="inline-flex items-center rounded-full bg-sunken text-ink">
-      <button type="button" className={cn('grid place-items-center rounded-full', button)} onClick={() => onChange(quantity - 1)} aria-label={`Retirer un ${name}`}>
-        {quantity === 1 && size === 'md' ? <Trash2 className="size-4" aria-hidden /> : <Minus className="size-4" aria-hidden />}
+      <button type="button" className={'grid size-11 place-items-center rounded-full'} onClick={() => onChange(quantity - 1)} aria-label={`Retirer un ${name}`}>
+        {quantity === 1 ? <Trash2 className="size-4" aria-hidden /> : <Minus className="size-4" aria-hidden />}
       </button>
-      <span className="tabular min-w-6 text-center text-[15px] font-semibold" aria-live="polite" aria-label={`${quantity} ${name}`}>
+      <span className="tabular min-w-6 text-center text-base font-semibold" aria-live="polite" aria-label={`${quantity} ${name}`}>
         {quantity}
       </span>
       <button
         type="button"
-        className={cn('grid place-items-center rounded-full disabled:opacity-35', button)}
+        className={'grid size-11 place-items-center rounded-full disabled:opacity-35'}
         disabled={quantity >= MAX_QUANTITY}
         onClick={() => onChange(quantity + 1)}
         aria-label={`Ajouter un ${name}`}
@@ -195,14 +196,14 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
               placeholder="Rechercher un plat…"
               aria-label="Rechercher dans la carte"
               enterKeyHint="search"
-              className="h-12 w-full rounded-full bg-surface pr-11 pl-12 text-[15px] text-ink shadow-sm ring-1 ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              className="h-12 w-full rounded-full bg-surface pr-12 pl-12 text-base text-ink shadow-sm ring-1 ring-line placeholder:text-ink-3 focus:ring-2 focus:ring-ink focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Effacer la recherche"
-                className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-full text-ink-2 hover:bg-sunken"
+                className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-full text-ink-2 hover:bg-sunken"
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -248,7 +249,7 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
                   >
                     <CategoryImage icon={category.icon} imageId={category.imageId} name="" className="size-full bg-surface" iconClassName="size-6" />
                   </span>
-                  <span className={cn('w-full truncate text-center text-[11px] leading-tight', active === category.id ? 'font-semibold text-ink' : 'text-ink-2')}>
+                  <span className={cn('w-full truncate text-center text-xs leading-tight', active === category.id ? 'font-semibold text-ink' : 'text-ink-2')}>
                     {category.name}
                   </span>
                 </button>
@@ -263,7 +264,7 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
                   aria-hidden
                   onClick={() => row.current?.scrollBy({ left: (side === 'left' ? -1 : 1) * row.current.clientWidth * 0.8, behavior: 'smooth' })}
                   className={cn(
-                    'absolute top-[1.35rem] z-10 hidden size-8 place-items-center rounded-full bg-surface/95 text-ink shadow-md ring-1 ring-line opacity-0 transition-opacity duration-300 ease-apple group-hover/row:opacity-100 [@media(hover:hover)]:grid',
+                    'absolute top-3.5 z-10 hidden size-11 place-items-center rounded-full bg-surface/95 text-ink shadow-md ring-1 ring-line opacity-0 transition-opacity duration-(--duree-micro) ease-apple group-hover/row:opacity-100 [@media(hover:hover)]:grid',
                     side === 'left' ? 'left-0' : 'right-0',
                   )}
                 >
@@ -278,7 +279,7 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
       {banner}
 
       {!context.orderingEnabled && (
-        <p role="status" className="mt-3 flex items-start gap-2.5 rounded-xl bg-sunken px-3 py-2.5 text-[13px] text-ink-2">
+        <p role="status" className="mt-3 flex items-start gap-2.5 rounded-xl bg-sunken px-3 py-2.5 text-sm text-ink-2">
           <PauseCircle className="mt-0.5 size-5 shrink-0 text-ink" aria-hidden />
           La commande en ligne est suspendue. Vous pouvez consulter la carte et commander auprès du personnel.
         </p>
@@ -287,8 +288,8 @@ export function MenuView({ context, cart, onQuantity, action, banner, leadingTil
       {shown.length === 0 && (
         <div role="status" className="mt-10 flex flex-col items-center gap-2 text-center text-ink-2">
           <SearchX className="size-10 text-ink-3" aria-hidden />
-          <p className="text-[15px] font-medium text-ink">Aucun plat trouvé</p>
-          <button type="button" onClick={() => setQuery('')} className="mt-1 inline-flex h-10 items-center gap-1.5 rounded-full bg-sunken px-4 text-[13px] font-medium text-ink">
+          <p className="text-base font-medium text-ink">Aucun plat trouvé</p>
+          <button type="button" onClick={() => setQuery('')} className="mt-1 inline-flex h-11 items-center gap-1.5 rounded-full bg-sunken px-4 text-sm font-medium text-ink">
             <X className="size-4" aria-hidden />
             Effacer la recherche
           </button>
@@ -389,7 +390,7 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
           className="block w-full"
           aria-label={`${item.name}, ${price}${item.isAvailable ? '' : ', épuisé'}${quantity > 0 ? `, ${quantity} dans la commande` : ''}`}
         >
-          <ItemPhoto item={item} dimmed={!open} className="aspect-square w-full rounded-2xl text-2xl" />
+          <ItemPhoto item={item} dimmed={!open} className="aspect-square w-full rounded-2xl text-5xl" />
           {open && quantity > 0 && <SelectionChecks quantity={quantity} />}
           {closedBySlot && (
             <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-surface/95 px-2 py-1 text-xs font-medium text-ink-2 shadow-sm">
@@ -399,7 +400,7 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
           )}
           {/* Spec 033, R2 : la pastille « promo ». */}
           {promo && open && (
-            <span className={cn('absolute right-2 inline-flex items-center gap-0.5 rounded-full bg-late px-2 py-1 text-[11px] font-bold text-white shadow-sm', item.isBundle ? 'top-9' : 'top-2')}>
+            <span className={cn('absolute right-2 inline-flex items-center gap-0.5 rounded-full bg-late px-2 py-1 text-xs font-bold text-white shadow-sm', item.isBundle ? 'top-9' : 'top-2')}>
               <Percent className="size-3.5" strokeWidth={3} aria-hidden />
               {/* Spec 039, R6 et Q1 : nom de la promotion programmée, « Happy hour » par défaut, et son heure de fin. */}
               {happyHour ? `${item.promoName || 'Happy hour'} · → ${hourLabel(happyHour.end)}` : 'Promo'}
@@ -407,7 +408,7 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
           )}
           {/* Spec 032, R8 : la pastille « formule », comprise sans lire. */}
           {item.isBundle && (
-            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-brand-fill px-2 py-1 text-[11px] font-semibold text-white shadow-sm">
+            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-brand-fill px-2 py-1 text-xs font-semibold text-white shadow-sm">
               <Layers className="size-3.5" aria-hidden />
               Formule
             </span>
@@ -429,7 +430,7 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
               onQuantity(1);
             }}
             aria-label={`Ajouter ${item.name}`}
-            className="absolute right-2 bottom-2 grid size-10 place-items-center rounded-full bg-ink text-white shadow-pop ring-2 ring-surface active:scale-95"
+            className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-full bg-ink text-white shadow-pop ring-2 ring-surface active:scale-95"
           >
             <Plus className="size-5" aria-hidden />
           </button>
@@ -439,7 +440,7 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
           <div
             role="group"
             aria-label={`${quantity} ${item.name}`}
-            className="absolute right-2 bottom-2 flex h-10 origin-right animate-pop-in items-center rounded-full bg-ink text-white shadow-pop ring-2 ring-surface"
+            className="absolute right-2 bottom-2 flex h-11 origin-right animate-pop-in items-center rounded-full bg-ink text-white shadow-pop ring-2 ring-surface"
           >
             <button
               type="button"
@@ -448,11 +449,11 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
                 onQuantity(quantity - 1);
               }}
               aria-label={`Retirer un ${item.name}`}
-              className="grid size-10 place-items-center rounded-full transition-transform duration-200 ease-apple active:scale-90"
+              className="grid size-11 place-items-center rounded-full transition-transform duration-(--duree-appui) ease-apple active:scale-90"
             >
               {quantity === 1 ? <Trash2 className="size-4" aria-hidden /> : <Minus className="size-4" aria-hidden />}
             </button>
-            <span className="tabular grid w-5 place-items-center overflow-hidden text-[15px] font-semibold" aria-hidden>
+            <span className="tabular grid w-5 place-items-center overflow-hidden text-base font-semibold" aria-hidden>
               <span key={quantity} className="animate-number-in">
                 {quantity}
               </span>
@@ -466,7 +467,7 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
                 onQuantity(quantity + 1);
               }}
               aria-label={`Ajouter un ${item.name}`}
-              className="grid size-10 place-items-center rounded-full transition-transform duration-200 ease-apple active:scale-90 disabled:opacity-35"
+              className="grid size-11 place-items-center rounded-full transition-transform duration-(--duree-appui) ease-apple active:scale-90 disabled:opacity-35"
             >
               <Plus className="size-4" aria-hidden />
             </button>
@@ -474,8 +475,8 @@ function MenuCard({ item, currency, quantity, orderable, onQuantity, onOpen, now
         )}
       </div>
       {/* Le nom et le prix ouvrent aussi la fiche ; le bouton de la photo porte déjà le libellé accessible. */}
-      <button type="button" onClick={onOpen} tabIndex={-1} aria-hidden className="mt-2 block w-full text-left">
-        <span className={cn('line-clamp-2 block text-[15px] leading-snug font-medium', item.isAvailable ? 'text-ink' : 'text-ink-3')}>{item.name}</span>
+      <button type="button" onClick={onOpen} tabIndex={-1} aria-hidden className="mt-2 block min-h-11 w-full text-left">
+        <span className={cn('line-clamp-2 block text-base leading-snug font-medium', item.isAvailable ? 'text-ink' : 'text-ink-3')}>{item.name}</span>
         <span className={cn('tabular mt-0.5 block text-sm', item.isAvailable ? 'text-ink-2' : 'text-ink-3')}>
           {promo && <s className="mr-1.5 text-ink-3">{formatMoney(item.priceMinor, currency)}</s>}
           <span className={cn(promo && 'font-semibold text-late')}>{price}</span>
@@ -553,7 +554,7 @@ function ItemSheet({
   const offset = closing ? (sheet.current?.offsetHeight ?? 800) : (drag?.offset ?? 0);
   const close = () => {
     setClosing(true);
-    window.setTimeout(onClose, 260);
+    window.setTimeout(onClose, SHEET_EXIT_MS);
   };
   const onPointerDown = (event: React.PointerEvent) => {
     if (event.button !== 0) return;
@@ -588,7 +589,7 @@ function ItemSheet({
   };
 
   const quantityRow = (
-    <div className={cn('flex min-h-12 items-center justify-between gap-3 rounded-2xl py-2 pr-2 pl-3 transition-colors duration-300 ease-apple', quantity !== 1 && 'bg-sunken/70')}>
+    <div className={cn('flex min-h-12 items-center justify-between gap-3 rounded-2xl py-2 pr-2 pl-3 transition-colors duration-(--duree-micro) ease-apple', quantity !== 1 && 'bg-sunken/70')}>
       {/* Spec 012, R4 révisée : pour une unité, la grande photo suffit ; ni vignette ni fond. */}
       {quantity !== 1 && <QuantityThumbnails item={item} quantity={quantity} />}
       <div className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-surface p-1 shadow-sm ring-1 ring-line">
@@ -597,7 +598,7 @@ function ItemSheet({
           onClick={() => change(quantity - 1)}
           disabled={quantity <= (inCart > 0 ? 0 : 1)}
           aria-label={`Retirer un ${item.name}`}
-          className="grid size-10 place-items-center rounded-full text-ink transition-[transform,background-color] duration-200 ease-apple hover:bg-sunken active:scale-90 disabled:opacity-30"
+          className="grid size-11 place-items-center rounded-full text-ink transition-[transform,background-color] duration-(--duree-appui) ease-apple hover:bg-sunken active:scale-90 disabled:opacity-30"
         >
           <Minus className="size-5" aria-hidden />
         </button>
@@ -611,7 +612,7 @@ function ItemSheet({
           onClick={() => change(quantity + 1)}
           disabled={quantity >= MAX_QUANTITY}
           aria-label={`Ajouter un ${item.name}`}
-          className="grid size-10 place-items-center rounded-full bg-ink text-white transition-transform duration-200 ease-apple active:scale-90 disabled:opacity-30"
+          className="grid size-11 place-items-center rounded-full bg-ink text-white transition-transform duration-(--duree-appui) ease-apple active:scale-90 disabled:opacity-30"
         >
           <Plus className="size-5" aria-hidden />
         </button>
@@ -623,7 +624,7 @@ function ItemSheet({
     <DialogPrimitive.Root open onOpenChange={(open) => !open && close()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
-          className={cn('fixed inset-0 z-40 bg-ink/45 backdrop-blur-[2px] transition-opacity duration-300', closing ? 'opacity-0' : 'animate-fade-in')}
+          className={cn('fixed inset-0 z-40 bg-ink/45 backdrop-blur-[2px] transition-opacity duration-(--duree-sortie)', closing ? 'opacity-0' : 'animate-fade-in')}
         />
         <DialogPrimitive.Content
           aria-describedby={undefined}
@@ -631,11 +632,11 @@ function ItemSheet({
         >
           <div
             ref={sheet}
-            className="flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-pop transition-[background-color] duration-700 ease-apple sm:max-h-[88dvh] sm:rounded-[28px] lg:grid lg:grid-cols-[58%_1fr]"
+            className="flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-pop transition-[background-color] duration-(--duree-entree) ease-apple sm:max-h-[88dvh] sm:rounded-[28px] lg:grid lg:grid-cols-[58%_1fr]"
             style={{
               backgroundColor: tint ? `color-mix(in srgb, ${tint} 8%, var(--color-surface))` : undefined,
               transform: `translateY(${offset}px)`,
-              transition: drag ? 'none' : 'transform 380ms var(--ease-spring)',
+              transition: drag ? 'none' : `transform var(${closing ? '--duree-sortie' : '--duree-panneau'}) var(--ease-apple)`,
             }}
           >
             {/* Spec 019, R6 : à l'horizontale, la photo à gauche garde son format 4:3 et donne sa hauteur à la fiche ; on la tire vers le bas pour fermer. */}
@@ -649,9 +650,9 @@ function ItemSheet({
               onDragStart={(event) => event.preventDefault()}
               aria-hidden
             >
-              <ItemPhoto item={item} dimmed={!item.isAvailable} className="size-full text-6xl" />
+              <ItemPhoto item={item} dimmed={!item.isAvailable} className="size-full text-9xl" />
               {inCart > 0 && item.isAvailable && (
-                <span className="absolute bottom-4 left-4 inline-flex animate-pop-in items-center gap-1.5 rounded-full bg-done px-3 py-1 text-[13px] font-semibold text-white shadow-md">
+                <span className="absolute bottom-4 left-4 inline-flex animate-pop-in items-center gap-1.5 rounded-full bg-done px-3 py-1 text-sm font-semibold text-white shadow-md">
                   <Check className="size-4" strokeWidth={3} />
                   {inCart} dans votre commande
                 </span>
@@ -666,7 +667,7 @@ function ItemSheet({
             </div>
             <div className="relative flex min-h-0 flex-1 flex-col lg:h-0 lg:min-h-full">
               <DialogPrimitive.Close
-                className="absolute top-3 right-3 z-10 hidden size-9 place-items-center rounded-full bg-sunken text-ink-2 transition-transform duration-200 ease-apple active:scale-90 lg:grid"
+                className="absolute top-3 right-3 z-10 hidden size-11 place-items-center rounded-full bg-sunken text-ink-2 transition-transform duration-(--duree-appui) ease-apple active:scale-90 lg:grid"
                 aria-label="Fermer"
               >
                 <X className="size-5" aria-hidden />
@@ -682,18 +683,18 @@ function ItemSheet({
                   onDragStart={(event) => event.preventDefault()}
                 >
                   <div style={{ transform: `translateY(${scroll * 0.4}px) scale(${1 + Math.min(scroll, 200) / 2000})` }}>
-                    <ItemPhoto item={item} dimmed={!item.isAvailable} className="aspect-[4/3] max-h-[46dvh] w-full text-5xl" />
+                    <ItemPhoto item={item} dimmed={!item.isAvailable} className="aspect-[4/3] max-h-[46dvh] w-full text-8xl" />
                   </div>
                   <span className="absolute top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-white/80 shadow-sm" aria-hidden />
                   <DialogPrimitive.Close
-                    className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-transform duration-200 ease-apple active:scale-90"
+                    className="absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-transform duration-(--duree-appui) ease-apple active:scale-90"
                     aria-label="Fermer"
                     onPointerDown={(event) => event.stopPropagation()}
                   >
                     <X className="size-5" aria-hidden />
                   </DialogPrimitive.Close>
                   {inCart > 0 && item.isAvailable && (
-                    <span className="absolute bottom-3 left-3 inline-flex animate-pop-in items-center gap-1.5 rounded-full bg-done px-3 py-1 text-[13px] font-semibold text-white shadow-md">
+                    <span className="absolute bottom-3 left-3 inline-flex animate-pop-in items-center gap-1.5 rounded-full bg-done px-3 py-1 text-sm font-semibold text-white shadow-md">
                       <Check className="size-4" strokeWidth={3} aria-hidden />
                       {inCart} dans votre commande
                     </span>
@@ -712,11 +713,11 @@ function ItemSheet({
                   style={{ background: tint ? `linear-gradient(to bottom, color-mix(in srgb, ${tint} 16%, var(--color-surface)), transparent 70%)` : undefined }}
                 >
                   <div className="flex items-baseline justify-between gap-3">
-                    <DialogPrimitive.Title className="min-w-0 text-[22px] leading-tight font-semibold tracking-tight text-ink">{item.name}</DialogPrimitive.Title>
+                    <DialogPrimitive.Title className="min-w-0 text-2xl leading-tight font-semibold tracking-tight text-ink">{item.name}</DialogPrimitive.Title>
                     <p className="tabular shrink-0 text-right">
                       {/* Spec 033, R2 : ancien prix barré, nouveau prix en grand. */}
-                      {promoActive(item, now, timeZone) && <s className="mr-2 text-[14px] text-ink-3">{formatMoney(item.priceMinor + extras, currency)}</s>}
-                      <span className={cn('text-[19px] font-semibold', promoActive(item, now, timeZone) ? 'text-late' : 'text-brand-strong')}>{formatMoney(unit, currency)}</span>
+                      {promoActive(item, now, timeZone) && <s className="mr-2 text-sm text-ink-3">{formatMoney(item.priceMinor + extras, currency)}</s>}
+                      <span className={cn('text-xl font-semibold', promoActive(item, now, timeZone) ? 'text-late' : 'text-brand-strong')}>{formatMoney(unit, currency)}</span>
                     </p>
                   </div>
                   {item.description && <p className="mt-2 text-sm leading-relaxed text-ink-3">{item.description}</p>}
@@ -762,7 +763,7 @@ function ItemSheet({
                 style={{ backgroundColor: tint ? `color-mix(in srgb, color-mix(in srgb, ${tint} 8%, var(--color-surface)) 90%, transparent)` : 'color-mix(in srgb, var(--color-surface) 90%, transparent)' }}
               >
                 {!item.isAvailable ? (
-                  <p className="flex h-14 items-center justify-center gap-2 rounded-full bg-sunken text-[15px] font-semibold text-ink-2">
+                  <p className="flex h-14 items-center justify-center gap-2 rounded-full bg-sunken text-base font-semibold text-ink-2">
                     <Ban className="size-5" aria-hidden />
                     Épuisé pour le moment
                   </p>
@@ -775,7 +776,7 @@ function ItemSheet({
                       onClick={save}
                       disabled={!complete}
                       className={cn(
-                        'flex h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-[17px] font-semibold text-white shadow-[0_10px_24px_-10px_rgb(27_25_23/0.6)] transition-[transform,background-color,opacity] duration-300 ease-apple active:scale-[0.98] disabled:opacity-40',
+                        'flex h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-lg font-semibold text-white shadow-pop transition-[transform,background-color,opacity] duration-(--duree-appui) ease-apple active:scale-[0.98] disabled:opacity-40',
                         label === 'Retirer' ? 'bg-late' : 'bg-ink',
                       )}
                     >
@@ -815,8 +816,8 @@ function BundleComposer({
         const chosen = picks[group.id];
         return (
           <section key={group.id} aria-label={group.name}>
-            <h3 className="mb-2 flex items-center gap-2 text-[14px] font-semibold text-ink">
-              <span className={cn('grid size-6 place-items-center rounded-full text-[12px] text-white', chosen ? 'bg-done' : 'bg-ink-3')} aria-hidden>
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
+              <span className={cn('grid size-6 place-items-center rounded-full text-xs text-white', chosen ? 'bg-done' : 'bg-ink-3')} aria-hidden>
                 {chosen ? <Check className="size-3.5" strokeWidth={3} /> : index + 1}
               </span>
               {group.name}
@@ -837,8 +838,8 @@ function BundleComposer({
                       onClick={() => onPick(group.id, id)}
                       className="flex w-full flex-col items-center gap-1 text-center disabled:cursor-not-allowed"
                     >
-                      <span className={cn('relative block rounded-2xl ring-offset-2 transition-shadow duration-200', selected && 'ring-[3px] ring-done')}>
-                        <ItemPhoto item={dish} dimmed={!dish.isAvailable} className="size-20 rounded-2xl text-lg" />
+                      <span className={cn('relative block rounded-2xl ring-offset-2 transition-shadow duration-(--duree-micro)', selected && 'ring-[3px] ring-done')}>
+                        <ItemPhoto item={dish} dimmed={!dish.isAvailable} className="size-20 rounded-2xl text-4xl" />
                         {selected && (
                           <span className="absolute -top-1.5 -right-1.5 grid size-6 animate-pop-in place-items-center rounded-full bg-done text-white ring-2 ring-surface" aria-hidden>
                             <Check className="size-3.5" strokeWidth={3.5} />
@@ -850,7 +851,7 @@ function BundleComposer({
                           </span>
                         )}
                       </span>
-                      <span className={cn('line-clamp-2 text-[12px] leading-tight', selected ? 'font-semibold text-ink' : 'text-ink-2')}>{dish.name}</span>
+                      <span className={cn('line-clamp-2 text-xs leading-tight', selected ? 'font-semibold text-ink' : 'text-ink-2')}>{dish.name}</span>
                     </button>
                   </li>
                 );
@@ -876,12 +877,12 @@ function OptionsComposer({
         const done = group.options.some((option) => chosen.includes(option.id));
         return (
           <section key={group.id} aria-label={group.name}>
-            <h3 className="mb-2 flex items-center gap-2 text-[14px] font-semibold text-ink">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink">
               <span className={cn('grid size-6 place-items-center rounded-full text-white', done ? 'bg-done' : group.required ? 'bg-ink' : 'bg-ink-3')} aria-hidden>
                 {done ? <Check className="size-3.5" strokeWidth={3} /> : <Plus className="size-3.5" strokeWidth={3} />}
               </span>
               {group.name}
-              {!group.required && <span className="text-[12px] font-normal text-ink-3">facultatif</span>}
+              {!group.required && <span className="text-xs font-normal text-ink-3">facultatif</span>}
             </h3>
             <div role={group.multiple ? 'group' : 'radiogroup'} aria-label={group.name} className="flex flex-wrap gap-2">
               {group.options.map((option) => {
@@ -896,14 +897,14 @@ function OptionsComposer({
                     disabled={disabled || !option.isAvailable}
                     onClick={() => onToggle(group.id, option.id)}
                     className={cn(
-                      'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium ring-1 transition-[background-color,color,transform] duration-200 active:scale-95 disabled:opacity-40',
+                      'inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-[background-color,color,transform] duration-(--duree-appui) active:scale-95 disabled:opacity-40',
                       selected ? 'bg-done text-white ring-done' : 'bg-surface text-ink ring-line',
                       !option.isAvailable && 'line-through',
                     )}
                   >
                     {selected ? <Check className="size-4" strokeWidth={3} aria-hidden /> : Icon && <Icon className="size-4" aria-hidden />}
                     {option.name}
-                    {option.priceMinor > 0 && <span className={cn('tabular text-[12px]', selected ? 'text-white/85' : 'text-ink-2')}>+{formatMoney(option.priceMinor, currency)}</span>}
+                    {option.priceMinor > 0 && <span className={cn('tabular text-xs', selected ? 'text-white/85' : 'text-ink-2')}>+{formatMoney(option.priceMinor, currency)}</span>}
                   </button>
                 );
               })}
@@ -921,8 +922,8 @@ function ChoiceThumbs({ choices }: { choices: Pick<MenuItem, 'name' | 'imageId'>
     <span className="mt-0.5 flex items-center gap-1.5">
       {choices.map((choice, index) => (
         <span key={index} className="flex min-w-0 items-center gap-1">
-          <ItemPhoto item={choice} className="size-5 shrink-0 rounded-md text-[8px]" />
-          <span className="truncate text-[12px] text-ink-2">{choice.name}</span>
+          <ItemPhoto item={choice} className="size-5 shrink-0 rounded-md text-base" />
+          <span className="truncate text-xs text-ink-2">{choice.name}</span>
         </span>
       ))}
     </span>
@@ -948,7 +949,7 @@ function QuantityThumbnails({ item, quantity, size = 'md' }: { item: Pick<MenuIt
       <div role="img" aria-label={label} className="flex items-center gap-1.5">
         {Array.from({ length: quantity }, (_, index) => (
           <span key={index} className="animate-pop-in rounded-full ring-2 ring-surface">
-            <ItemPhoto item={item} className={cn(dot, 'rounded-full text-xs')} />
+            <ItemPhoto item={item} className={cn(dot, 'rounded-full text-2xl')} />
           </span>
         ))}
       </div>
@@ -960,15 +961,15 @@ function QuantityThumbnails({ item, quantity, size = 'md' }: { item: Pick<MenuIt
       {[2, 1, 0].map((layer) => (
         <span
           key={layer}
-          className="absolute top-0.5 left-0 rounded-full shadow-sm ring-2 ring-surface transition-transform duration-300 ease-spring"
+          className="absolute top-0.5 left-0 rounded-full shadow-sm ring-2 ring-surface transition-transform duration-(--duree-entree) ease-apple"
           style={{ transform: `translateX(${layer * 5}px) rotate(${(layer - 1) * 7}deg)`, zIndex: 3 - layer }}
         >
-          <ItemPhoto item={item} className={cn(dot, 'rounded-full text-xs')} />
+          <ItemPhoto item={item} className={cn(dot, 'rounded-full text-2xl')} />
         </span>
       ))}
       <span
         key={quantity}
-        className="tabular absolute -top-1 -right-1 z-10 grid h-6 min-w-6 animate-pop-in place-items-center rounded-full bg-done px-1.5 text-[13px] font-bold text-white ring-2 ring-surface"
+        className="tabular absolute -top-1 -right-1 z-10 grid h-6 min-w-6 animate-pop-in place-items-center rounded-full bg-done px-1.5 text-sm font-bold text-white ring-2 ring-surface"
       >
         ×{quantity}
       </span>
@@ -1020,15 +1021,15 @@ export function CartBar({ context, cart, precisionCount, onOpen, sending, error,
       <div className="pointer-events-auto mx-auto w-full max-w-md animate-sheet-up md:max-w-[480px]">
         <div ref={card} onAnimationEnd={(event) => event.currentTarget.classList.remove('animate-cart-bump')} className="rounded-[28px] bg-ink p-2 text-white shadow-pop">
           {error && (
-            <p role="alert" className="px-3 pt-1 pb-2 text-[13px] text-[#ffb4ab]">
+            <p role="alert" className="px-3 pt-1 pb-2 text-sm text-late-on-ink">
               {error}
             </p>
           )}
           <div className="flex h-12 items-center gap-1.5 pr-1 pl-1">
-            <button type="button" onClick={onOpen} tabIndex={-1} aria-hidden className="relative flex shrink-0 items-center" {...{ [CART_TARGET_ATTR]: '' }}>
+            <button type="button" onClick={onOpen} tabIndex={-1} aria-hidden className="relative flex h-11 min-w-11 shrink-0 items-center" {...{ [CART_TARGET_ATTR]: '' }}>
               {shown.map((line, index) => (
                 <span key={line.itemId} className={cn('relative animate-pop-in rounded-full ring-2 ring-ink', index > 0 && '-ml-3')} style={{ zIndex: 4 - index }}>
-                  <ItemPhoto item={line.item ?? { name: '?', imageId: null }} dimmed={line.invalid} className="size-9 rounded-full text-[11px]" />
+                  <ItemPhoto item={line.item ?? { name: '?', imageId: null }} dimmed={line.invalid} className="size-9 rounded-full text-xl" />
                   {line.invalid && (
                     <span className="absolute inset-0 grid place-items-center rounded-full bg-black/45">
                       <Ban className="size-4" />
@@ -1037,10 +1038,10 @@ export function CartBar({ context, cart, precisionCount, onOpen, sending, error,
                 </span>
               ))}
               {extra > 0 && (
-                <span className="tabular relative z-10 -ml-2 grid h-6 min-w-6 place-items-center rounded-full bg-white/15 px-1.5 text-[11px] font-semibold ring-2 ring-ink">+{extra}</span>
+                <span className="tabular relative z-10 -ml-2 grid h-6 min-w-6 place-items-center rounded-full bg-white/15 px-1.5 text-xs font-semibold ring-2 ring-ink">+{extra}</span>
               )}
               {/* Nombre d'articles : une pastille, comme le sac de l'ancienne barre — compris sans lire. */}
-              <span key={count} className="tabular absolute -top-1.5 -left-1 z-20 grid h-5 min-w-5 animate-pop-in place-items-center rounded-full bg-brand-fill px-1 text-[11px] font-bold text-white ring-2 ring-ink">
+              <span key={count} className="tabular absolute -top-1.5 -left-1 z-20 grid h-5 min-w-5 animate-pop-in place-items-center rounded-full bg-brand-fill px-1 text-xs font-bold text-white ring-2 ring-ink">
                 {count}
               </span>
             </button>
@@ -1048,11 +1049,11 @@ export function CartBar({ context, cart, precisionCount, onOpen, sending, error,
               type="button"
               onClick={onOpen}
               aria-label={precisionCount > 0 ? `Précisions pour la cuisine, ${precisionCount} choisie${precisionCount > 1 ? 's' : ''}` : 'Précisions pour la cuisine'}
-              className="relative ml-1 grid size-9 shrink-0 place-items-center rounded-[10px] bg-gradient-to-b from-[#ffb53d] to-[#f08c00] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] active:scale-95"
+              className="relative ml-1 grid size-11 shrink-0 place-items-center rounded-[10px] bg-gradient-to-b from-caution to-caution-strong text-white active:scale-95"
             >
               <TriangleAlert className="size-[18px]" strokeWidth={2.4} aria-hidden />
               {precisionCount > 0 && (
-                <span key={precisionCount} className="tabular absolute -top-1.5 -right-1.5 grid size-5 animate-pop-in place-items-center rounded-full bg-white text-[11px] font-bold text-ink ring-2 ring-ink">
+                <span key={precisionCount} className="tabular absolute -top-1.5 -right-1.5 grid size-5 animate-pop-in place-items-center rounded-full bg-white text-xs font-bold text-ink ring-2 ring-ink">
                   {precisionCount}
                 </span>
               )}
@@ -1063,12 +1064,12 @@ export function CartBar({ context, cart, precisionCount, onOpen, sending, error,
               aria-label={`Voir la commande, ${count} article${count > 1 ? 's' : ''}, ${total}`}
               className="flex h-12 min-w-0 flex-1 items-center justify-end gap-2 rounded-2xl pl-2 text-right active:bg-white/[0.06]"
             >
-              <span className="tabular overflow-hidden text-[16px] font-semibold tracking-tight whitespace-nowrap">
+              <span className="tabular overflow-hidden text-base font-semibold tracking-tight whitespace-nowrap">
                 <span key={total} className="inline-block animate-number-in">
                   {total}
                 </span>
               </span>
-              <ChevronUp className="size-4 shrink-0 text-white/60" aria-hidden />
+              <ChevronUp className="size-4 shrink-0 text-white/70" aria-hidden />
             </button>
           </div>
           {/* Second étage : glisser pour commander, sans ouvrir la feuille (R2) ; bloqué → un toucher sur l'étage du haut explique (R3). */}
@@ -1077,7 +1078,7 @@ export function CartBar({ context, cart, precisionCount, onOpen, sending, error,
               <button
                 type="button"
                 onClick={onOpen}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-white/[0.08] text-[15px] font-semibold text-white/80 active:bg-white/[0.12]"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-white/[0.08] text-base font-semibold text-white/80 active:bg-white/[0.12]"
               >
                 <Ban className="size-5" aria-hidden />
                 {context.orderingEnabled ? 'Un plat est épuisé : ouvrir la commande' : 'Commande en ligne suspendue'}
@@ -1234,7 +1235,7 @@ function OrderBody({
                   style={{ '--i': Math.min(index, 10) } as React.CSSProperties}
                 >
                   <span className="relative shrink-0">
-                    <ItemPhoto item={line.item ?? { name: '?', imageId: null }} dimmed={line.invalid} className="size-16 rounded-xl text-base" />
+                    <ItemPhoto item={line.item ?? { name: '?', imageId: null }} dimmed={line.invalid} className="size-16 rounded-xl text-3xl" />
                     {line.invalid && (
                       <span className="absolute inset-0 grid place-items-center rounded-xl bg-black/35 text-white" aria-hidden>
                         <Ban className="size-7" />
@@ -1242,24 +1243,24 @@ function OrderBody({
                     )}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className={cn('truncate text-[15px] font-semibold', line.invalid ? 'text-ink-3 line-through' : 'text-ink')}>{line.item?.name ?? 'Article retiré'}</p>
+                    <p className={cn('truncate text-base font-semibold', line.invalid ? 'text-ink-3 line-through' : 'text-ink')}>{line.item?.name ?? 'Article retiré'}</p>
                     {line.choices.length > 0 && <ChoiceThumbs choices={line.choices.map((choice) => choice.item ?? { name: '?', imageId: null })} />}
                     {/* Spec 038 : les options choisies, sous le nom. */}
-                    {line.options.length > 0 && <p className="truncate text-[12px] text-ink-2">{line.options.map((option) => option.name).join(' · ')}</p>}
+                    {line.options.length > 0 && <p className="truncate text-xs text-ink-2">{line.options.map((option) => option.name).join(' · ')}</p>}
                     {line.invalid ? (
-                      <p className="flex items-center gap-1 text-[13px] font-medium text-late">
+                      <p className="flex items-center gap-1 text-sm font-medium text-late">
                         <Ban className="size-3.5" aria-hidden />
                         N’est plus disponible
                       </p>
                     ) : (
                       <div className="mt-1 flex items-center gap-2">
                         <QuantityThumbnails item={line.item ?? { name: '?', imageId: null }} quantity={line.quantity} size="sm" />
-                        <span className="tabular text-[13px] text-ink-2">{formatMoney(line.unitMinor * line.quantity, currency)}</span>
+                        <span className="tabular text-sm text-ink-2">{formatMoney(line.unitMinor * line.quantity, currency)}</span>
                       </div>
                     )}
                   </div>
                   {line.invalid ? (
-                    <Button variant="danger" size="sm" className="h-8 px-3 text-[13px]" onClick={() => onQuantity(line.itemId, 0)}>
+                    <Button variant="danger" size="sm" className="h-11 px-3 text-sm" onClick={() => onQuantity(line.itemId, 0)}>
                       <Trash2 className="size-4" aria-hidden />
                       Retirer
                     </Button>
@@ -1279,7 +1280,7 @@ function OrderBody({
                 onClick={onClose}
                 aria-label="Ajouter d’autres articles"
                 title="Ajouter d’autres articles"
-                className="grid size-11 place-items-center rounded-full bg-surface text-ink shadow-[0_1px_2px_rgb(27_25_23/0.08),0_6px_16px_-6px_rgb(27_25_23/0.25)] ring-1 ring-line/80 transition-[transform,box-shadow] duration-300 ease-spring hover:shadow-[0_1px_2px_rgb(27_25_23/0.08),0_10px_22px_-8px_rgb(27_25_23/0.3)] active:scale-90"
+                className="grid size-11 place-items-center rounded-full bg-surface text-ink shadow-raised ring-1 ring-line/80 transition-[transform,box-shadow] duration-(--duree-appui) ease-apple active:scale-90"
               >
                 <Plus className="size-5" strokeWidth={2.5} aria-hidden />
               </button>
@@ -1293,10 +1294,10 @@ function OrderBody({
             <section aria-labelledby={panel ? 'precisions-title-panel' : 'precisions-title'} className={cn('px-4 pt-1 pb-5', panel && 'pt-5')}>
               {/* Un panneau « attention » en tête de rangée plutôt qu'un texte : on le reconnaît sans lire. */}
               <div className="-mr-4 flex items-center gap-2.5">
-                <h2 id={panel ? 'precisions-title-panel' : 'precisions-title'} className="shrink-0 text-[15px] font-semibold text-ink">
+                <h2 id={panel ? 'precisions-title-panel' : 'precisions-title'} className="shrink-0 text-base font-semibold text-ink">
                   <span
                     aria-hidden
-                    className="grid size-9 animate-pop-in place-items-center rounded-[10px] bg-gradient-to-b from-[#ffb53d] to-[#f08c00] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_4px_10px_-4px_rgb(240_140_0/0.6)]"
+                    className="grid size-9 animate-pop-in place-items-center rounded-[10px] bg-gradient-to-b from-caution to-caution-strong text-white "
                   >
                     <TriangleAlert className="size-5" strokeWidth={2.4} />
                   </span>
@@ -1315,7 +1316,7 @@ function OrderBody({
               {freeOpen && (
                 <div className="mt-3 animate-fade-in">
                   <Textarea
-                    className="text-sm"
+                    className="text-base"
                     label="Une autre précision"
                     value={note}
                     onChange={(event) => { const value = event.target.value.slice(0, NOTE_MAX); onDetails((current) => ({ ...current, note: value })); }}
@@ -1340,7 +1341,7 @@ function OrderBody({
             {hasInvalid && !send.isError && <FormError message="Retirez les articles qui ne sont plus disponibles pour commander." />}
             <FormError message={send.isError ? errorMessage(send.error) : null} />
             <p className="flex items-baseline justify-between">
-              <span className="text-[15px] font-medium text-ink-2">
+              <span className="text-base font-medium text-ink-2">
                 Total · {count} article{count > 1 ? 's' : ''}
               </span>
               <span className="tabular overflow-hidden text-2xl font-semibold tracking-tight text-ink">
@@ -1368,7 +1369,7 @@ function OrderBody({
   if (panel) {
     return (
       <section aria-labelledby="order-panel-title" className="flex min-h-0 flex-1 flex-col">
-        <h2 id="order-panel-title" className="shrink-0 px-4 pt-4 pb-3 text-[17px] font-semibold text-ink">
+        <h2 id="order-panel-title" className="shrink-0 px-4 pt-4 pb-3 text-lg font-semibold text-ink">
           {sent ? 'Commande envoyée' : 'Votre commande'}
         </h2>
         {content}
@@ -1387,8 +1388,8 @@ function OrderBody({
           <div className="flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[28px] bg-surface shadow-pop sm:max-h-[90dvh] sm:rounded-[28px]">
             <header className="relative flex shrink-0 items-center justify-center px-14 pt-5 pb-3">
               <span className="absolute top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-line" aria-hidden />
-              <DialogPrimitive.Title className="text-[17px] font-semibold text-ink">{sent ? 'Commande envoyée' : 'Votre commande'}</DialogPrimitive.Title>
-              <DialogPrimitive.Close className="absolute top-3 right-3 grid size-9 place-items-center rounded-full bg-sunken text-ink-2 transition-transform duration-200 ease-apple active:scale-90" aria-label="Fermer">
+              <DialogPrimitive.Title className="text-lg font-semibold text-ink">{sent ? 'Commande envoyée' : 'Votre commande'}</DialogPrimitive.Title>
+              <DialogPrimitive.Close className="absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-sunken text-ink-2 transition-transform duration-(--duree-appui) ease-apple active:scale-90" aria-label="Fermer">
                 <X className="size-5" aria-hidden />
               </DialogPrimitive.Close>
             </header>
@@ -1414,7 +1415,7 @@ function EmptyOrder() {
           <Plus className="size-5" strokeWidth={2.5} />
         </span>
       </span>
-      <p className="text-[13px] text-ink-3">Touchez + sur un plat pour l’ajouter.</p>
+      <p className="text-sm text-ink-3">Touchez + sur un plat pour l’ajouter.</p>
     </div>
   );
 }
@@ -1450,7 +1451,7 @@ function OrderSent({ token, context, sent, onDone, autoDoneMs }: { token: string
         ) : (
           <SuccessCheck />
         )}
-        <p role="status" className="text-[22px] font-semibold tracking-tight text-ink">
+        <p role="status" className="text-2xl font-semibold tracking-tight text-ink">
           {cancelled ? 'Commande annulée' : toPay ? 'Payez à la caisse' : 'C’est parti !'}
         </p>
         <TableBadge label={context.table.label} area={context.table.area} />
@@ -1462,7 +1463,7 @@ function OrderSent({ token, context, sent, onDone, autoDoneMs }: { token: string
           return (
             <li key={`${line.menuItemId ?? ''}-${line.name}`} className="stagger flex w-20 animate-item-in flex-col items-center gap-1 text-center" style={{ '--i': index } as React.CSSProperties}>
               <QuantityThumbnails item={item ?? { name: line.name, imageId: null }} quantity={line.quantity} size="sm" />
-              <span className="line-clamp-2 text-[12px] leading-tight text-ink-2">{line.name}</span>
+              <span className="line-clamp-2 text-xs leading-tight text-ink-2">{line.name}</span>
             </li>
           );
         })}
@@ -1507,7 +1508,7 @@ function PairedItems({ token, item, context, cart, onAdd }: { token: string; ite
   if (paired.length === 0) return null;
   return (
     <section aria-labelledby="paired-title" className="mt-5 animate-fade-in">
-      <h3 id="paired-title" className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-2">
+      <h3 id="paired-title" className="flex items-center gap-1.5 text-sm font-semibold text-ink-2">
         <Sparkles className="size-4 text-brand" aria-hidden />
         Souvent pris avec
       </h3>
@@ -1524,17 +1525,17 @@ function PairedItems({ token, item, context, cart, onAdd }: { token: string; ite
                   onAdd(entry.id);
                 }}
                 aria-label={`Ajouter ${entry.name}${count > 0 ? `, ${count} dans la commande` : ''}`}
-                className="group relative block w-full rounded-2xl transition-transform duration-200 ease-apple active:scale-95"
+                className="group relative block w-full rounded-2xl transition-transform duration-(--duree-appui) ease-apple active:scale-95"
               >
-                <ItemPhoto item={entry} className="aspect-square w-full rounded-2xl text-lg" />
+                <ItemPhoto item={entry} className="aspect-square w-full rounded-2xl text-4xl" />
                 <span
                   className={cn(
-                    'absolute right-1 bottom-1 grid size-7 place-items-center rounded-full text-white shadow-md ring-2 ring-surface transition-colors duration-300',
+                    'absolute right-1 bottom-1 grid size-7 place-items-center rounded-full text-white shadow-md ring-2 ring-surface transition-colors duration-(--duree-micro)',
                     count > 0 ? 'bg-done' : 'bg-ink',
                   )}
                 >
                   {count > 0 ? (
-                    <span key={count} className="tabular animate-pop-in text-[12px] font-bold">
+                    <span key={count} className="tabular animate-pop-in text-xs font-bold">
                       {count}
                     </span>
                   ) : (
@@ -1542,8 +1543,8 @@ function PairedItems({ token, item, context, cart, onAdd }: { token: string; ite
                   )}
                 </span>
               </button>
-              <p className="mt-1.5 line-clamp-2 text-[12px] leading-tight font-medium text-ink">{entry.name}</p>
-              <p className="tabular text-[11px] text-ink-3">{formatMoney(unitPrice(entry), context.establishment.currency)}</p>
+              <p className="mt-1.5 line-clamp-2 text-xs leading-tight font-medium text-ink">{entry.name}</p>
+              <p className="tabular text-xs text-ink-3">{formatMoney(unitPrice(entry), context.establishment.currency)}</p>
             </li>
           );
         })}
@@ -1589,7 +1590,7 @@ function Suggestions({ token, context, cart, onAdd }: { token: string; context: 
 
   return (
     <section aria-labelledby="suggestions-title" className="border-t border-line/70 px-4 pt-4 pb-5">
-      <h2 id="suggestions-title" className="mb-3 text-[15px] font-semibold text-ink-2">
+      <h2 id="suggestions-title" className="mb-3 text-base font-semibold text-ink-2">
         Souvent commandés avec
       </h2>
       <ul
@@ -1600,7 +1601,7 @@ function Suggestions({ token, context, cart, onAdd }: { token: string; context: 
           <li
             key={item.id}
             className={cn(
-              'stagger w-[72px] shrink-0 animate-item-in snap-start transition-[transform,opacity] duration-200 ease-apple',
+              'stagger w-[72px] shrink-0 animate-item-in snap-start transition-[transform,opacity] duration-(--duree-micro) ease-apple',
               leaving === item.id && 'scale-50 opacity-0',
             )}
             style={{ '--i': Math.min(index, 8) } as React.CSSProperties}
@@ -1609,16 +1610,16 @@ function Suggestions({ token, context, cart, onAdd }: { token: string; context: 
               type="button"
               onClick={(event) => add(item, event.currentTarget.getBoundingClientRect())}
               aria-label={`Ajouter ${item.name}`}
-              className="flex w-full flex-col items-center gap-1 rounded-xl text-center transition-transform duration-200 ease-apple active:scale-95"
+              className="flex w-full flex-col items-center gap-1 rounded-xl text-center transition-transform duration-(--duree-appui) ease-apple active:scale-95"
             >
               <span className="relative">
-                <ItemPhoto item={item} className="size-16 rounded-full text-base" />
+                <ItemPhoto item={item} className="size-16 rounded-full text-3xl" />
                 <span aria-hidden className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-ink text-white ring-2 ring-surface">
                   <Plus className="size-3.5" strokeWidth={2.75} />
                 </span>
               </span>
-              <span className="w-full truncate text-[12px] leading-tight font-medium text-ink">{item.name}</span>
-              <span className="tabular -mt-0.5 text-[11px] text-ink-3">{formatMoney(unitPrice(item), context.establishment.currency)}</span>
+              <span className="w-full truncate text-xs leading-tight font-medium text-ink">{item.name}</span>
+              <span className="tabular -mt-0.5 text-xs text-ink-3">{formatMoney(unitPrice(item), context.establishment.currency)}</span>
             </button>
           </li>
         ))}
@@ -1658,12 +1659,14 @@ export function GuestOrderLines({ items, totalMinor, currency, menu }: { items: 
       aria-hidden
       onClick={() => list.current?.scrollBy({ top: ORDER_ROW_PX * 2, behavior: 'smooth' })}
       className={cn(
-        'inline-flex h-6 items-center gap-0.5 rounded-full bg-[#3a3632] pr-1.5 pl-2.5 text-[12px] font-semibold text-white/85 shadow-[0_4px_12px_-4px_rgb(0_0_0/0.6)] ring-1 ring-white/15 transition-[opacity,transform] duration-300 ease-apple',
+        'grid h-11 min-w-11 place-items-center transition-[opacity,transform] duration-(--duree-micro) ease-apple',
         atEnd ? 'pointer-events-none scale-75 opacity-0' : 'scale-100 opacity-100',
       )}
     >
-      <span className="tabular">+{remaining}</span>
-      <ChevronDown className="size-3.5" strokeWidth={2.5} />
+      <span className="inline-flex h-6 items-center gap-0.5 rounded-full bg-ink-raised pr-1.5 pl-2.5 text-xs font-semibold text-white/85 shadow-raised ring-1 ring-white/15">
+        <span className="tabular">+{remaining}</span>
+        <ChevronDown className="size-3.5" strokeWidth={2.5} />
+      </span>
     </button>
   );
   const photos = new Map(menu.flatMap((category) => category.items).map((item) => [item.id, item]));
@@ -1683,8 +1686,8 @@ export function GuestOrderLines({ items, totalMinor, currency, menu }: { items: 
             scrollable
               ? {
                 maxHeight: ORDER_ROW_PX * 2,
-                maskImage: atEnd ? undefined : 'linear-gradient(to bottom, #000 calc(100% - 22px), transparent)',
-                WebkitMaskImage: atEnd ? undefined : 'linear-gradient(to bottom, #000 calc(100% - 22px), transparent)',
+                maskImage: atEnd ? undefined : 'linear-gradient(to bottom, black calc(100% - 22px), transparent)',
+                WebkitMaskImage: atEnd ? undefined : 'linear-gradient(to bottom, black calc(100% - 22px), transparent)',
               }
               : undefined
           }
@@ -1697,27 +1700,27 @@ export function GuestOrderLines({ items, totalMinor, currency, menu }: { items: 
                 className="stagger flex shrink-0 animate-item-in snap-start items-center gap-3 border-b border-white/[0.08] last:border-b-0"
                 style={{ height: ORDER_ROW_PX, '--i': Math.min(index, 8) } as React.CSSProperties}
               >
-                <ItemPhoto item={item ?? { name: line.name, imageId: null }} className="size-10 shrink-0 rounded-[10px] text-xs ring-1 ring-white/10" />
+                <ItemPhoto item={item ?? { name: line.name, imageId: null }} className="size-10 shrink-0 rounded-[10px] text-2xl ring-1 ring-white/10" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-medium text-white">{line.name}</span>
+                  <span className="block truncate text-sm font-medium text-white">{line.name}</span>
                   {/* Spec 032 : les choix de la formule, sous son nom. */}
                   {((line.choices?.length ?? 0) > 0 || (line.options?.length ?? 0) > 0) && (
-                    <span className="block truncate text-[12px] text-white/60">{[...(line.choices ?? []), ...(line.options ?? [])].map((part) => part.name).join(' · ')}</span>
+                    <span className="block truncate text-xs text-white/70">{[...(line.choices ?? []), ...(line.options ?? [])].map((part) => part.name).join(' · ')}</span>
                   )}
                 </span>
                 {line.offeredAt ? (
                   // Spec 033, R4 et R9 : un cadeau et « Offert », le prix d'origine barré.
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[13px] whitespace-nowrap">
-                    <s className="tabular text-white/45">{formatMoney(line.unitPriceMinor * line.quantity, currency)}</s>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-sm whitespace-nowrap">
+                    <s className="tabular text-white/70">{formatMoney(line.unitPriceMinor * line.quantity, currency)}</s>
                     <span className="inline-flex items-center gap-1 rounded-full bg-done px-2 py-0.5 font-semibold text-white">
                       <Gift className="size-3.5" aria-hidden />
                       Offert
                     </span>
                   </span>
                 ) : (
-                  <span className="tabular shrink-0 text-[13px] whitespace-nowrap">
+                  <span className="tabular shrink-0 text-sm whitespace-nowrap">
                     <span className="font-semibold text-white">{line.quantity}</span>
-                    <span className="px-1 text-white/45">×</span>
+                    <span className="px-1 text-white/70">×</span>
                     <span className="text-white/70">{formatMoney(line.unitPriceMinor, currency)}</span>
                   </span>
                 )}
@@ -1728,11 +1731,11 @@ export function GuestOrderLines({ items, totalMinor, currency, menu }: { items: 
         {scrollable && totalMinor !== null && <div className="absolute bottom-0 left-1/2 z-10 -translate-x-1/2 translate-y-1/2">{more}</div>}
       </div>
       {/* Sans ligne de total (spec 017), la pastille vit dans un pied fin, sous la liste : elle ne cache aucun plat. */}
-      {scrollable && totalMinor === null && <div className="flex h-8 items-center justify-center border-t border-white/10">{more}</div>}
+      {scrollable && totalMinor === null && <div className="flex h-11 items-center justify-center border-t border-white/10">{more}</div>}
       {totalMinor !== null && (
         <p className="flex items-baseline justify-between border-t border-white/10 bg-white/[0.04] px-3 py-2.5">
-          <span className="text-[13px] text-white/60">Total</span>
-          <span className="tabular text-[17px] font-semibold tracking-tight text-white">{formatMoney(totalMinor, currency)}</span>
+          <span className="text-sm text-white/70">Total</span>
+          <span className="tabular text-lg font-semibold tracking-tight text-white">{formatMoney(totalMinor, currency)}</span>
         </p>
       )}
     </div>

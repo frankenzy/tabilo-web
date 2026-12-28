@@ -72,27 +72,27 @@ export function WrappedGift({ onReveal }: { onReveal: () => Promise<unknown> }) 
           style={{ transform: `translateX(-${spread}%) rotate(-${tilt}deg)`, opacity: 1 - progress * 0.6, transition: drag ? 'none' : 'transform 520ms var(--ease-apple), opacity 520ms' }}
           aria-hidden
         >
-          <span className="absolute inset-y-0 right-0 w-3 bg-[#ffd43b] shadow-[inset_-2px_0_0_rgb(0_0_0/0.08)]" />
+          <span className="absolute inset-y-0 right-0 w-3 bg-ribbon " />
         </div>
         <div
           className={cn(paper, 'right-0 origin-bottom-right rounded-r-3xl')}
           style={{ transform: `translateX(${spread}%) rotate(${tilt}deg)`, opacity: 1 - progress * 0.6, transition: drag ? 'none' : 'transform 520ms var(--ease-apple), opacity 520ms' }}
           aria-hidden
         >
-          <span className="absolute inset-y-0 left-0 w-3 bg-[#ffd43b] shadow-[inset_2px_0_0_rgb(0_0_0/0.08)]" />
+          <span className="absolute inset-y-0 left-0 w-3 bg-ribbon " />
         </div>
         <div ref={ribbon} className="absolute inset-x-3 top-1/2 h-[52px] -translate-y-1/2">
           <span
             aria-hidden
-            className="absolute inset-x-0 top-1/2 h-5 -translate-y-1/2 rounded-full bg-[#ffd43b] shadow-[0_2px_0_rgb(0_0_0/0.08)]"
+            className="absolute inset-x-0 top-1/2 h-5 -translate-y-1/2 rounded-full bg-ribbon shadow-raised"
             style={{ opacity: 1 - progress, transition: drag ? 'none' : 'opacity 400ms' }}
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[#8a6d00]"
+            className="pointer-events-none absolute inset-y-0 right-2 flex items-center text-ribbon-ink"
             style={{ opacity: Math.max(0, 1 - progress * 2) }}
           >
-            <ChevronsRight className="size-6 animate-pulse" />
+            <ChevronsRight className="size-6 animate-breathe" />
           </span>
           {!opening && (
             <button
@@ -110,7 +110,7 @@ export function WrappedGift({ onReveal }: { onReveal: () => Promise<unknown> }) 
                 }
               }}
               onAnimationEnd={(event) => event.currentTarget.classList.remove('animate-slide-hint')}
-              className="absolute top-0 left-0 grid touch-none place-items-center rounded-full bg-gradient-to-b from-[#ffe066] to-[#fab005] text-[#5c4300] shadow-[0_6px_14px_-4px_rgb(0_0_0/0.35)] ring-4 ring-white/70 select-none"
+              className="absolute top-0 left-0 grid touch-none place-items-center rounded-full bg-gradient-to-b from-ribbon to-ribbon-strong text-ribbon-ink shadow-raised ring-4 ring-white/70 select-none"
               style={{
                 width: KNOB,
                 height: KNOB,
@@ -123,7 +123,7 @@ export function WrappedGift({ onReveal }: { onReveal: () => Promise<unknown> }) 
           )}
         </div>
       </div>
-      <p className="mt-2 flex items-center justify-center gap-1.5 text-[13px] font-medium text-ink-2">
+      <p className="mt-2 flex items-center justify-center gap-1.5 text-sm font-medium text-ink-2">
         <ChevronsRight className="size-4" aria-hidden />
         {failed ? 'Réessayez de déballer' : 'Glissez le nœud pour déballer'}
       </p>
@@ -151,7 +151,7 @@ const STATE_CHIP: Record<Exclude<LoyaltyGift['state'], 'wrapped'>, { label: stri
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 
-const CONFETTI = ['#ffd43b', 'var(--color-brand)', 'var(--color-done)', 'var(--color-progress)', '#f783ac', '#ffa94d'];
+const CONFETTI = ['var(--color-ribbon)', 'var(--color-brand)', 'var(--color-done)', 'var(--color-progress)', 'var(--color-confetti)', 'var(--color-caution)'];
 const longDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 
 /**
@@ -182,7 +182,7 @@ export function RevealedGift({ gift, canUse, youpi = false, using, onUse }: { gi
           </span>
           <p
             role="status"
-            className="mx-auto mb-3 flex w-max animate-youpi items-center gap-2 rounded-full bg-done px-4 py-2 text-[18px] font-extrabold tracking-tight text-white shadow-[0_10px_24px_-10px_var(--color-done)]"
+            className="mx-auto mb-3 flex w-max animate-youpi items-center gap-2 rounded-full bg-done px-4 py-2 text-lg font-extrabold tracking-tight text-white shadow-pop"
           >
             <PartyPopper className="size-5" aria-hidden />
             Youpi !
@@ -191,7 +191,7 @@ export function RevealedGift({ gift, canUse, youpi = false, using, onUse }: { gi
       )}
       <RevealedCard gift={gift} state={state} chip={chip} Icon={Icon} faded={faded} big={youpi} canUse={canUse} using={using} onUse={onUse} />
       {youpi && !canUse && state === 'won' && (
-        <p className="mt-3 flex animate-rise items-center gap-3 rounded-2xl bg-sunken px-3 py-2.5 text-[14px] leading-snug text-ink-2">
+        <p className="mt-3 flex animate-rise items-center gap-3 rounded-2xl bg-sunken px-3 py-2.5 text-sm leading-snug text-ink-2">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface" aria-hidden>
             <UtensilsCrossed className="size-4" />
           </span>
@@ -218,15 +218,15 @@ function RevealedCard({
   onUse: () => void;
 }) {
   return (
-    <article className={cn('flex flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-line', big ? 'animate-youpi shadow-[0_20px_40px_-24px_rgb(27_25_23/0.45)]' : 'animate-pop-in', faded && 'opacity-70')}>
-      <ItemPhoto item={{ name: gift.prize?.name ?? 'Cadeau', imageId: gift.prize?.imageId ?? null }} dimmed={faded} className={cn('w-full text-2xl', big ? 'aspect-[16/9]' : 'aspect-[4/3]')} />
-      <span className={cn('flex items-center justify-center gap-1.5 py-1.5 text-[13px] font-semibold', chip.className)}>
+    <article className={cn('flex flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-line', big ? 'animate-youpi shadow-pop' : 'animate-pop-in', faded && 'opacity-70')}>
+      <ItemPhoto item={{ name: gift.prize?.name ?? 'Cadeau', imageId: gift.prize?.imageId ?? null }} dimmed={faded} className={cn('w-full text-5xl', big ? 'aspect-[16/9]' : 'aspect-[4/3]')} />
+      <span className={cn('flex items-center justify-center gap-1.5 py-1.5 text-sm font-semibold', chip.className)}>
         <Icon className={cn('size-4', state === 'requested' && 'animate-spin')} aria-hidden />
         {chip.label}
       </span>
       <div className="flex flex-1 flex-col gap-0.5 px-3 pt-2 pb-3">
-        <p className={cn('line-clamp-2 font-semibold text-ink', big ? 'text-[18px]' : 'text-[14px]')}>{gift.prize?.name ?? 'Cadeau'}</p>
-        <p className="text-[12px] text-ink-3">gagné le {dateFormat.format(new Date(gift.unlockedAt))}</p>
+        <p className={cn('line-clamp-2 font-semibold text-ink', big ? 'text-lg' : 'text-sm')}>{gift.prize?.name ?? 'Cadeau'}</p>
+        <p className="text-xs text-ink-3">gagné le {dateFormat.format(new Date(gift.unlockedAt))}</p>
         {state === 'won' && canUse && (
           <button
             type="button"
@@ -235,7 +235,7 @@ function RevealedCard({
               haptic([10, 40, 14]);
               onUse();
             }}
-            className="mt-2 flex h-10 items-center justify-center gap-1.5 rounded-full bg-brand-fill text-[14px] font-semibold text-white active:scale-[0.97] disabled:opacity-60"
+            className="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-full bg-brand-fill text-sm font-semibold text-white active:scale-[0.97] disabled:opacity-60"
           >
             {using ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Gift className="size-4" aria-hidden />}
             Utiliser

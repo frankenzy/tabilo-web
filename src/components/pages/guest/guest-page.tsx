@@ -39,21 +39,14 @@ const ACTIVE = ['awaiting_payment', 'pending', 'assigned', 'accepted', 'in_progr
 export function GuestPage({ code }: { code: string }) {
   const { state, retry, markClosed, markSettled, markLeft, refresh } = useGuestSession(code);
 
-  if (state.phase === 'loading') {
-    return (
-      <Screen>
-        <Loader2 className="size-6 animate-spin text-ink-3" aria-hidden />
-        <p className="text-sm text-ink-2">Connexion à votre table…</p>
-      </Screen>
-    );
-  }
+  if (state.phase === 'loading') return <ConnectingScreen />;
   if (state.phase === 'closed') {
     return (
       <Screen>
         <QrCode className="size-8 text-ink-3" aria-hidden />
         <h1 className="text-lg font-semibold text-ink">Session terminée</h1>
         <p className="max-w-xs text-sm text-ink-2">Scannez à nouveau le QR code de votre table pour faire une demande.</p>
-        <Button onClick={retry} size="lg" className="mt-2 h-12 text-[15px]">
+        <Button onClick={retry} size="lg" className="mt-2 h-12 text-base">
           <RotateCw className="size-5" aria-hidden />
           Rouvrir une session
         </Button>
@@ -87,7 +80,7 @@ export function GuestPage({ code }: { code: string }) {
         </span>
         <h1 className="text-lg font-semibold text-ink">Service momentanément indisponible</h1>
         <p className="max-w-xs text-sm text-ink-2">Adressez-vous au personnel.</p>
-        <Button onClick={retry} size="lg" variant="secondary" className="mt-2 h-12 text-[15px]">
+        <Button onClick={retry} size="lg" variant="secondary" className="mt-2 h-12 text-base">
           <RotateCw className="size-5" aria-hidden />
           Réessayer
         </Button>
@@ -103,7 +96,7 @@ export function GuestPage({ code }: { code: string }) {
           {state.message}
         </p>
         {state.kind !== 'invalid' && (
-          <Button onClick={retry} size="lg" className="mt-2 h-12 text-[15px]">
+          <Button onClick={retry} size="lg" className="mt-2 h-12 text-base">
             <RotateCw className="size-5" aria-hidden />
             Réessayer
           </Button>
@@ -112,6 +105,15 @@ export function GuestPage({ code }: { code: string }) {
     );
   }
   return <GuestTable token={state.token} context={state.context} onSessionClosed={markClosed} onSettled={markSettled} onContextStale={refresh} />;
+}
+
+function ConnectingScreen() {
+  return (
+    <Screen>
+      <Loader2 className="size-6 animate-spin text-ink-3" aria-hidden />
+      <p className="text-sm text-ink-2">Connexion à votre table…</p>
+    </Screen>
+  );
 }
 
 function Screen({ children }: { children: React.ReactNode }) {
@@ -132,7 +134,7 @@ interface GuestTableProps {
  * l'appel au personnel par le bouton « Serveur » en haut. Sans carte, les demandes restent à l'écran.
  */
 function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale }: GuestTableProps) {
-  const { data: requests = [], live, isError, isPending } = useGuestRequests(token, onSessionClosed, onSettled);
+  const { data: requests = [], realtimeMissing, isError, isPending, failureCount } = useGuestRequests(token, onSessionClosed, onSettled);
   const [selected, setSelected] = useState<GuestRequestType | null>(null);
   const [serverOpen, setServerOpen] = useState(false);
   // Spec 029, R2 : sans carte, la bulle ouvre directement la saisie du message.
@@ -240,12 +242,15 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
   // Demande d'eau : le type de service à l'icône « goutte » (spec 005, R6).
   const waterType = context.requestTypes.find((type) => type.icon === 'droplet');
 
+  // Spec 067, R1 : le suivi s'insère au-dessus de la carte ; sans attendre la première réponse, la carte sauterait.
+  if (isPending && failureCount === 0) return <ConnectingScreen />;
+
   return (
     // Spec 019 : colonne de 720 px à la verticale (R3) ; à l'horizontale, la carte laisse 380 px au panneau « Ma table » (R4).
     <main
       className={cn(
         'mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-6 md:max-w-[720px] md:px-6 lg:mr-[380px] lg:ml-0 lg:w-auto lg:max-w-none lg:px-8',
-        showBar ? 'pb-44' : 'pb-10',
+        showBar ? (pastOrders.length > 0 ? 'pb-60' : 'pb-44') : pastOrders.length > 0 ? 'pb-24' : 'pb-10',
       )}
     >
       <header>
@@ -258,7 +263,7 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
         />
         {hasMenu ? (
           // Repères discrets : l'en-tête de la carte (recherche, tuiles, cloche) prend le haut de l'écran (spec 005).
-          <h1 className="flex items-center gap-2 text-[13px] text-ink-2">
+          <h1 className="flex items-center gap-2 text-sm text-ink-2">
             {/* Spec 027, R2 : le repère du client, celui que le serveur voit sur ses commandes. */}
             <SessionMarker index={context.marker} size="sm" />
             <span className="truncate">
@@ -276,8 +281,8 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
         )}
       </header>
 
-      {!live && !isPending && (
-        <p role="status" className="mt-4 flex items-center gap-2 rounded-lg bg-wait px-3 py-2 text-[13px] text-wait-ink">
+      {(isError || realtimeMissing) && (
+        <p role="status" className="mt-4 flex items-center gap-2 rounded-lg bg-wait px-3 py-2 text-sm text-wait-ink">
           <WifiOff className="size-3.5 shrink-0" aria-hidden />
           {isError ? 'Connexion perdue. Nouvelle tentative en cours…' : 'Mise à jour automatique toutes les 5 secondes.'}
         </p>
@@ -308,7 +313,7 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
             onWrite={server.messageType ? () => openServer(true) : undefined}
           />
           {server.callError && (
-            <p role="alert" className="text-center text-[13px] text-late">
+            <p role="alert" className="text-center text-sm text-late">
               {server.callError}
             </p>
           )}
@@ -321,7 +326,7 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
       <p className="mt-auto pt-10 text-center text-xs text-ink-3">
         Service assuré avec TABILO ·{' '}
         {/* Spec 041, R1 : la politique de confidentialité, depuis le pied de page. */}
-        <a href="/confidentialite" target="_blank" className="underline underline-offset-2">
+        <a href="/confidentialite" target="_blank" className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2">
           Confidentialité
         </a>
       </p>
@@ -393,7 +398,7 @@ function GuestTable({ token, context, onSessionClosed, onSettled, onContextStale
               onSessionClosed={onSessionClosed}
             />
           ) : (
-            <p className="m-4 rounded-xl bg-sunken px-3 py-2.5 text-[13px] text-ink-2">La commande en ligne est suspendue.</p>
+            <p className="m-4 rounded-xl bg-sunken px-3 py-2.5 text-sm text-ink-2">La commande en ligne est suspendue.</p>
           )}
         </aside>
       )}
@@ -450,7 +455,7 @@ function WaiterButton({ onCall }: { onCall: () => void }) {
       onClick={onCall}
       aria-label="Serveur"
       title="Appeler le serveur"
-      className="relative size-12 shrink-0 rounded-xl shadow-sm ring-1 ring-line transition-transform duration-300 ease-spring hover:-translate-y-0.5 active:scale-95"
+      className="relative size-12 shrink-0 rounded-xl shadow-sm ring-1 ring-line transition-transform duration-(--duree-appui) ease-apple hover:-translate-y-0.5 active:scale-95"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- image statique de l'interface */}
       <img src="/images/serveur.jpg" alt="" draggable={false} className="size-full rounded-xl object-cover" />
@@ -484,7 +489,7 @@ function WaterTile({ pending, onCall }: { pending: boolean; onCall: () => void }
           </span>
         )}
       </span>
-      <span className={cn('w-full truncate text-center text-[11px] leading-tight font-semibold', pending ? 'text-ink-3' : 'text-progress')}>
+      <span className={cn('w-full truncate text-center text-xs leading-tight font-semibold', pending ? 'text-ink-3' : 'text-progress')}>
         {pending ? 'Demandée' : 'Eau'}
       </span>
     </button>
@@ -513,7 +518,7 @@ function RequestTiles({ types, activeTypeIds, onSelect }: { types: GuestRequestT
             )}
           >
             <Icon className="size-7" aria-hidden />
-            <span className="text-[15px] leading-tight font-medium">
+            <span className="text-base leading-tight font-medium">
               {type.label}
               {pending && (
                 <span className="mt-0.5 flex items-center gap-1 text-xs font-normal">
@@ -577,7 +582,7 @@ function ConfirmRequest({ type, token, onClose, onSessionClosed }: { type: Guest
         )}
         {!isWater && type.allowNote && (
           <Textarea
-            className="text-sm"
+            className="text-base"
             label="Une précision ? (facultatif)"
             value={note}
             onChange={(event) => setNote(event.target.value.slice(0, NOTE_MAX))}

@@ -163,7 +163,7 @@ export function ReceiptCard({ receipt, compact = false }: { receipt: OrderReceip
         <span className="tabular text-2xl font-semibold text-ink">{formatMoney(receipt.amountMinor, receipt.currency)}</span>
       </p>
       <p className="mt-5 text-center text-[12px] text-ink-2">{footerThanks(receipt)}</p>
-      <p className="mt-1 text-center text-[11px] text-ink-3">{TABILO_MENTION}</p>
+      <p className="mt-1 text-center text-xs text-ink-3">{TABILO_MENTION}</p>
     </article>
   );
 }

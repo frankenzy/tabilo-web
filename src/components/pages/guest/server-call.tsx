@@ -162,16 +162,16 @@ export function ServerSheet({
                 <span className="grid size-9 place-items-center rounded-full bg-message-soft text-message" aria-hidden>
                   <MessageCircle className="size-[18px]" />
                 </span>
-                <span className="text-[15px] font-semibold text-ink">Message</span>
+                <span className="text-base font-semibold text-ink">Message</span>
               </div>
               {messages.length > 0 && (
                 <ul className="flex max-h-[40dvh] flex-col items-end gap-2 overflow-y-auto" aria-label="Vos messages">
                   {messages.map((message) => (
-                    <li key={message.id} className="max-w-[80%] animate-pop-in rounded-[20px] rounded-br-md bg-message px-4 py-2.5 text-[15px] leading-snug text-white">
+                    <li key={message.id} className="max-w-[80%] animate-pop-in rounded-[20px] rounded-br-md bg-message px-4 py-2.5 text-base leading-snug text-white">
                       {message.note}
                     </li>
                   ))}
-                  <li className="flex items-center gap-1 text-[12px] font-semibold text-done">
+                  <li className="flex items-center gap-1 text-xs font-semibold text-done">
                     <Check className="size-3.5" strokeWidth={2.6} aria-hidden />
                     Reçu par l’équipe
                   </li>
@@ -201,19 +201,19 @@ export function ServerSheet({
                     }
                   }}
                   placeholder="Votre message…"
-                  className="max-h-32 min-h-[52px] flex-1 resize-none rounded-[26px] bg-sunken px-[18px] py-[14px] text-[16px] text-ink outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-message/30"
+                  className="max-h-32 min-h-[52px] flex-1 resize-none rounded-[26px] bg-sunken px-[18px] py-[14px] text-base text-ink outline-none placeholder:text-ink-3 focus:ring-2 focus:ring-message/30"
                 />
                 <button
                   type="submit"
                   aria-label="Envoyer"
                   disabled={!text.trim() || send.isPending}
-                  className="grid size-[52px] shrink-0 place-items-center rounded-full bg-message text-white shadow-[0_10px_22px_-10px_rgb(59_63_184/0.8)] transition-[transform,opacity] duration-300 ease-spring active:scale-90 disabled:opacity-40"
+                  className="grid size-[52px] shrink-0 place-items-center rounded-full bg-message text-white shadow-pop transition-[transform,opacity] duration-(--duree-appui) ease-apple active:scale-90 disabled:opacity-40"
                 >
                   <ArrowUp className="size-[22px]" strokeWidth={2.4} aria-hidden />
                 </button>
               </form>
               {send.isError && (
-                <p role="alert" className="text-[13px] text-late">
+                <p role="alert" className="text-sm text-late">
                   {errorMessage(send.error)}
                 </p>
               )}
@@ -252,7 +252,7 @@ export function ServerCallCard({ request, token, marker, tableLabel }: { request
       <article
         role="status"
         aria-label={title}
-        className="flex animate-rise flex-col items-center gap-4 rounded-[28px] bg-ink px-6 pt-7 pb-6 text-center text-white shadow-[0_24px_48px_-20px_rgb(27_25_23/0.7)]"
+        className="flex animate-rise flex-col items-center gap-4 rounded-[28px] bg-ink px-6 pt-7 pb-6 text-center text-white shadow-pop"
       >
         <span className="relative grid size-24 place-items-center" aria-hidden>
           {waiting && (
@@ -266,16 +266,16 @@ export function ServerCallCard({ request, token, marker, tableLabel }: { request
           </span>
         </span>
         <div>
-          <p className="text-[21px] leading-tight font-bold tracking-tight">{title}</p>
-          <p className="tabular mt-1.5 text-[14px] text-white/65">
+          <p className="text-xl leading-tight font-bold tracking-tight">{title}</p>
+          <p className="tabular mt-1.5 text-sm text-white/70">
             {waiting ? <span className="font-mono">{formatClock(secondsSince(request.createdAt, now))}</span> : 'En route vers votre table'}
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2">
           {(marker !== undefined || tableLabel) && (
-            <span className="flex h-9 items-center gap-2 rounded-full bg-white/10 pr-3.5 pl-1.5">
+            <span className="flex h-11 items-center gap-2 rounded-full bg-white/10 pr-3.5 pl-1.5">
               {marker !== undefined && <SessionMarker index={marker} size="sm" decorative />}
-              {tableLabel && <span className="text-[13px] font-semibold">Table {tableLabel}</span>}
+              {tableLabel && <span className="text-sm font-semibold">Table {tableLabel}</span>}
             </span>
           )}
           {/* R4 : raccrocher tant que personne n'a pris l'appel ; petit, pour ne pas voler la vedette. */}
@@ -285,7 +285,7 @@ export function ServerCallCard({ request, token, marker, tableLabel }: { request
               onClick={hangUpNow}
               disabled={hangUp.isPending}
               aria-label="Raccrocher"
-              className="flex h-9 items-center gap-1.5 rounded-full bg-late px-3.5 text-[13px] font-semibold text-white transition-transform duration-300 ease-spring active:scale-95 disabled:opacity-50"
+              className="flex h-11 items-center gap-1.5 rounded-full bg-late px-3.5 text-sm font-semibold text-white transition-transform duration-(--duree-appui) ease-apple active:scale-95 disabled:opacity-50"
             >
               <PhoneOff className="size-4" aria-hidden />
               Raccrocher
@@ -310,8 +310,8 @@ export function ServerCallCard({ request, token, marker, tableLabel }: { request
         </span>
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[16px] font-semibold tracking-tight">{title}</p>
-        <p className="mt-0.5 truncate text-[13px] text-white/60">
+        <p className="truncate text-base font-semibold tracking-tight">{title}</p>
+        <p className="mt-0.5 truncate text-sm text-white/70">
           {request.note ? `« ${request.note} »` : <span className="tabular font-mono">{formatClock(secondsSince(request.createdAt, now))}</span>}
         </p>
       </div>
@@ -321,7 +321,7 @@ export function ServerCallCard({ request, token, marker, tableLabel }: { request
           onClick={hangUpNow}
           disabled={hangUp.isPending}
           aria-label="Annuler le message"
-          className="grid size-11 shrink-0 place-items-center rounded-full bg-late text-white transition-transform duration-300 ease-spring active:scale-90 disabled:opacity-50"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-late text-white transition-transform duration-(--duree-appui) ease-apple active:scale-90 disabled:opacity-50"
         >
           <X className="size-5" aria-hidden />
         </button>
@@ -344,18 +344,18 @@ export function ServerRounds({ onCall, onWrite, className }: { onCall?: () => vo
           }}
           className="group flex flex-col items-center gap-3"
         >
-          <span className="grid size-[104px] place-items-center rounded-full bg-ink text-white shadow-[0_18px_36px_-16px_rgb(27_25_23/0.7)] transition-transform duration-300 ease-spring group-active:scale-90">
+          <span className="grid size-[104px] place-items-center rounded-full bg-ink text-white shadow-pop transition-transform duration-(--duree-appui) ease-apple group-active:scale-90">
             <Phone className="size-11" strokeWidth={1.7} aria-hidden />
           </span>
-          <span className="text-[15px] font-semibold text-ink">Serveur</span>
+          <span className="text-base font-semibold text-ink">Serveur</span>
         </button>
       )}
       {onWrite && (
         <button type="button" aria-label="Écrire un message" onClick={onWrite} className="group flex flex-col items-center gap-3">
-          <span className="grid size-[104px] place-items-center rounded-full bg-message-soft text-message ring-1 ring-message/15 transition-transform duration-300 ease-spring group-active:scale-90">
+          <span className="grid size-[104px] place-items-center rounded-full bg-message-soft text-message ring-1 ring-message/15 transition-transform duration-(--duree-appui) ease-apple group-active:scale-90">
             <MessageCircle className="size-11" strokeWidth={1.7} aria-hidden />
           </span>
-          <span className="text-[15px] font-semibold text-ink">Message</span>
+          <span className="text-base font-semibold text-ink">Message</span>
         </button>
       )}
     </div>

@@ -118,7 +118,7 @@ function LoyaltySheetBody({ loyalty, context, canUse }: { loyalty: LoyaltyHook; 
           onReveal={(gift) => loyalty.reveal.mutateAsync(gift.id)}
           onUse={(gift) => loyalty.use.mutate(gift.id)}
         />
-        {loyalty.use.isError && <p className="mt-3 text-center text-[13px] text-late">{errorMessage(loyalty.use.error)}</p>}
+        {loyalty.use.isError && <p className="mt-3 text-center text-sm text-late">{errorMessage(loyalty.use.error)}</p>}
       </>
     );
   }
@@ -181,14 +181,14 @@ export function SettledGift({ token, context }: { token: string; context: GuestC
           aria-label={wrapped > 1 ? `${wrapped} cadeaux à déballer` : 'Un cadeau à déballer'}
           className="group relative mt-2 flex animate-pop-in flex-col items-center gap-2 rounded-3xl bg-gradient-to-b from-brand-soft to-surface px-8 pt-5 pb-4 ring-1 ring-line active:scale-[0.97]"
         >
-          <span className="relative grid size-20 place-items-center rounded-[26px] bg-gradient-to-b from-brand to-brand-strong text-white shadow-[0_14px_30px_-10px_var(--color-brand)]">
+          <span className="relative grid size-20 place-items-center rounded-[26px] bg-gradient-to-b from-brand to-brand-strong text-white shadow-pop">
             <Gift className="size-10 animate-gift-wiggle" strokeWidth={1.8} aria-hidden />
             <span className="absolute -top-1 -right-1 flex size-6" aria-hidden>
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-late opacity-60" />
-              <span className="relative grid size-6 place-items-center rounded-full bg-late text-[12px] font-bold text-white ring-2 ring-surface">{wrapped}</span>
+              <span className="absolute inline-flex size-full animate-signal rounded-full bg-late opacity-60" />
+              <span className="relative grid size-6 place-items-center rounded-full bg-late text-xs font-bold text-white ring-2 ring-surface">{wrapped}</span>
             </span>
           </span>
-          <span className="text-[15px] font-semibold text-ink">Voir mon cadeau</span>
+          <span className="text-base font-semibold text-ink">Voir mon cadeau</span>
         </button>
       )}
       {/* Spec 047, R1 : la fenêtre garde sa place dans l'arbre quand le dernier cadeau est déballé, sinon « Youpi ! » se perd. */}
@@ -209,7 +209,7 @@ function NoStamp({ minOrder }: { minOrder: string }) {
         <StampIcon className="size-5" />
         <span className="absolute h-0.5 w-9 rotate-45 rounded-full bg-late" />
       </span>
-      <span className="text-[14px] leading-tight">
+      <span className="text-sm leading-tight">
         <span className="block font-semibold text-ink">Pas de tampon</span>
         <span className="block text-ink-2 tabular-nums">moins de {minOrder}</span>
       </span>
@@ -227,16 +227,16 @@ function GiftIconButton({ attention, wiggle, label, onClick }: { attention: bool
       }}
       aria-label={label}
       className={cn(
-        'relative grid size-11 shrink-0 place-items-center rounded-full transition-[transform,background-color,box-shadow] duration-300 ease-apple active:scale-90',
+        'relative grid size-11 shrink-0 place-items-center rounded-full transition-[transform,background-color,box-shadow] duration-(--duree-appui) ease-apple active:scale-90',
         attention
-          ? 'bg-gradient-to-b from-brand-fill to-brand-strong text-white shadow-[0_6px_16px_-6px_var(--color-brand)]'
-          : 'bg-surface/80 text-brand-strong shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_-4px_rgba(0,0,0,0.12)] ring-1 ring-line backdrop-blur',
+          ? 'bg-gradient-to-b from-brand-fill to-brand-strong text-white shadow-raised'
+          : 'bg-surface/80 text-brand-strong shadow-raised ring-1 ring-line backdrop-blur',
       )}
     >
       <Gift className={cn('size-[22px]', wiggle && 'animate-gift-wiggle')} strokeWidth={1.9} aria-hidden />
       {attention && (
         <span className="absolute -top-0.5 -right-0.5 flex size-3.5" aria-hidden>
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-late opacity-60" />
+          <span className="absolute inline-flex size-full animate-signal rounded-full bg-late opacity-60" />
           <span className="relative inline-flex size-3.5 rounded-full bg-late ring-2 ring-surface" />
         </span>
       )}
@@ -253,15 +253,15 @@ function ClassicCard({ loyalty, context, data }: { loyalty: LoyaltyHook; context
   return (
     <div className="flex flex-col items-center text-center">
       <span className="relative">
-        <ItemPhoto item={reward ?? { name: '?', imageId: null }} className="size-28 rounded-3xl text-2xl shadow-[0_12px_28px_-12px_rgba(0,0,0,0.35)]" />
+        <ItemPhoto item={reward ?? { name: '?', imageId: null }} className="size-28 rounded-3xl text-5xl shadow-pop" />
         <span className="absolute -right-2 -bottom-2 grid size-9 place-items-center rounded-full bg-brand text-white ring-4 ring-surface" aria-hidden>
           <Gift className="size-[18px]" strokeWidth={2} />
         </span>
       </span>
-      {reward && <p className="mt-4 text-[17px] font-semibold tracking-tight text-ink">{reward.name}</p>}
+      {reward && <p className="mt-4 text-lg font-semibold tracking-tight text-ink">{reward.name}</p>}
       {/* Spec 046, R15 : ce qui fait avancer la carte. */}
-      <p className="mt-0.5 text-[12px] font-medium text-ink-3 tabular-nums">{countsFrom(data.minOrderMinor, (minor) => formatMoney(minor, context.establishment.currency))}</p>
-      <p className="mt-1 text-[28px] font-bold tabular-nums tracking-tight text-ink" aria-hidden>
+      <p className="mt-0.5 text-xs font-medium text-ink-3 tabular-nums">{countsFrom(data.minOrderMinor, (minor) => formatMoney(minor, context.establishment.currency))}</p>
+      <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight text-ink" aria-hidden>
         {stamps}
         <span className="text-ink-3"> / {data.stampsRequired}</span>
       </p>
@@ -272,7 +272,7 @@ function ClassicCard({ loyalty, context, data }: { loyalty: LoyaltyHook; context
             key={index}
             className={cn(
               'grid size-8 place-items-center rounded-full transition-colors',
-              index < data.stamps ? 'bg-brand text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.12)]' : 'bg-sunken ring-1 ring-line',
+              index < data.stamps ? 'bg-brand text-white ' : 'bg-sunken ring-1 ring-line',
             )}
           >
             {index < data.stamps && <Check className="size-4" strokeWidth={3.5} />}
@@ -288,19 +288,19 @@ function ClassicCard({ loyalty, context, data }: { loyalty: LoyaltyHook; context
             haptic([10, 40, 14]);
             redeem.mutate();
           }}
-          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-fill text-[15px] font-semibold text-white active:scale-[0.98]"
+          className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-fill text-base font-semibold text-white active:scale-[0.98]"
         >
           {redeem.isPending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Gift className="size-5" aria-hidden />}
           Utiliser · {reward?.name ?? 'ma récompense'}
         </button>
       )}
       {data.redemption && (
-        <p role="status" className="mt-5 flex items-center gap-2 text-[14px] font-medium text-ink-2">
+        <p role="status" className="mt-5 flex items-center gap-2 text-sm font-medium text-ink-2">
           {data.redemption.validated ? <Check className="size-5 text-done" aria-hidden /> : <Loader2 className="size-5 animate-spin" aria-hidden />}
           {data.redemption.validated ? 'Offert ! Il arrive.' : 'Le serveur arrive pour valider.'}
         </p>
       )}
-      {redeem.isError && <p className="mt-3 text-[13px] text-late">{errorMessage(redeem.error)}</p>}
+      {redeem.isError && <p className="mt-3 text-sm text-late">{errorMessage(redeem.error)}</p>}
     </div>
   );
 }

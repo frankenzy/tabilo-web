@@ -31,7 +31,7 @@ export function SettledReceipts({ token }: { token: string }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mx-auto mt-3 flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-[14px] font-semibold text-ink ring-1 ring-line active:scale-[0.97]"
+          className="mx-auto mt-3 flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-ink ring-1 ring-line active:scale-[0.97]"
         >
           <ReceiptText className="size-4" aria-hidden />
           Mes reçus · {receipts.length}
@@ -57,10 +57,10 @@ function ReceiptList({ token, receipts, onClose }: { token: string; receipts: Or
                   <ReceiptText className="size-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="tabular block text-[15px] font-semibold text-ink">N° {receipt.number}</span>
-                  <span className="tabular text-[12px] text-ink-3">{formatTime(receipt.createdAt, receipt.timezone)}</span>
+                  <span className="tabular block text-base font-semibold text-ink">N° {receipt.number}</span>
+                  <span className="tabular text-xs text-ink-3">{formatTime(receipt.createdAt, receipt.timezone)}</span>
                 </span>
-                <span className="tabular shrink-0 text-[15px] font-semibold text-ink">{formatMoney(receipt.amountMinor, receipt.currency)}</span>
+                <span className="tabular shrink-0 text-base font-semibold text-ink">{formatMoney(receipt.amountMinor, receipt.currency)}</span>
               </button>
             </li>
           ))}

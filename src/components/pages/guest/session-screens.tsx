@@ -55,7 +55,7 @@ export function SettledScreen({
           type="button"
           onClick={onClose}
           aria-label="Fermer et revenir à la carte"
-          className="grid size-11 place-items-center rounded-full bg-surface text-ink-2 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_4px_12px_-4px_rgba(0,0,0,0.12)] ring-1 ring-line active:scale-90"
+          className="grid size-11 place-items-center rounded-full bg-surface text-ink-2 shadow-raised ring-1 ring-line active:scale-90"
         >
           <X className="size-5" strokeWidth={2.2} aria-hidden />
         </button>
@@ -78,7 +78,7 @@ export function SettledScreen({
         <button
           type="button"
           onClick={() => setConfirm(true)}
-          className="flex h-14 items-center justify-center gap-2 rounded-full bg-surface px-4 text-[15px] font-semibold text-ink ring-1 ring-line active:scale-[0.97]"
+          className="flex h-14 items-center justify-center gap-2 rounded-full bg-surface px-4 text-base font-semibold text-ink ring-1 ring-line active:scale-[0.97]"
         >
           <LogOut className="size-[18px]" aria-hidden />
           Libérer la table
@@ -86,7 +86,7 @@ export function SettledScreen({
         <button
           type="button"
           onClick={onOrderAgain}
-          className="flex h-14 items-center justify-center gap-2 rounded-full bg-brand-fill px-4 text-[15px] font-semibold text-white shadow-[0_10px_22px_-10px_var(--color-brand)] active:scale-[0.97]"
+          className="flex h-14 items-center justify-center gap-2 rounded-full bg-brand-fill px-4 text-base font-semibold text-white shadow-pop active:scale-[0.97]"
         >
           <UtensilsCrossed className="size-[18px]" aria-hidden />
           Commander encore
@@ -104,11 +104,11 @@ export function SettledScreen({
               <Check className="size-8" strokeWidth={2.6} />
             </span>
           </div>
-          <p className="text-[15px] leading-snug text-ink-2">
+          <p className="text-base leading-snug text-ink-2">
             {tableLabel ? `La table ${tableLabel}` : 'La table'} sera libérée pour d’autres clients. Votre carte de fidélité et vos cadeaux restent dans votre téléphone.
           </p>
           {pending && (
-            <p className="flex items-center gap-2 rounded-xl bg-brand-soft px-3 py-2 text-[13px] font-semibold text-brand-strong">
+            <p className="flex items-center gap-2 rounded-xl bg-brand-soft px-3 py-2 text-sm font-semibold text-brand-strong">
               <Gift className="size-4" aria-hidden />
               {pending.count > 1 ? `${pending.count} cadeaux` : '1 cadeau'} à utiliser avant le {reminderDate.format(pending.until)}
             </p>
@@ -118,15 +118,15 @@ export function SettledScreen({
               type="button"
               disabled={leaving}
               onClick={leave}
-              className="flex h-14 items-center justify-center gap-2 rounded-full bg-ink text-[16px] font-semibold text-white active:scale-[0.98] disabled:opacity-60"
+              className="flex h-14 items-center justify-center gap-2 rounded-full bg-ink text-base font-semibold text-white active:scale-[0.98] disabled:opacity-60"
             >
               {leaving ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <LogOut className="size-5" aria-hidden />}
               Oui, libérer la table
             </button>
-            <button type="button" onClick={() => setConfirm(false)} className="h-12 rounded-full text-[15px] font-semibold text-ink-2">
+            <button type="button" onClick={() => setConfirm(false)} className="h-12 rounded-full text-base font-semibold text-ink-2">
               Je reste
             </button>
-            {failed && <p className="text-[13px] text-late">Réseau indisponible. Réessayez.</p>}
+            {failed && <p className="text-sm text-late">Réseau indisponible. Réessayez.</p>}
           </div>
         </div>
       </Dialog>
@@ -145,7 +145,7 @@ export function LeftScreen({ onBack }: { onBack: () => void }) {
         <h1 className="text-2xl font-semibold tracking-tight text-ink">À bientôt !</h1>
         <p className="mt-1 text-sm text-ink-2">La table est libérée. Merci de votre visite.</p>
       </div>
-      <Button onClick={onBack} size="lg" variant="secondary" className="mt-2 h-12 min-w-56 text-[15px]">
+      <Button onClick={onBack} size="lg" variant="secondary" className="mt-2 h-12 min-w-56 text-base">
         <UtensilsCrossed className="size-5" aria-hidden />
         Revoir la carte
       </Button>
@@ -174,7 +174,7 @@ export function LocationExplanation() {
         <p className="max-w-xs text-sm text-ink-2">
           Votre position confirme au serveur que la commande vient bien de l’établissement. Elle n’est pas enregistrée.
         </p>
-        <Button size="lg" className="h-12 w-full text-[15px]" onClick={continueAfterExplanation}>
+        <Button size="lg" className="h-12 w-full text-base" onClick={continueAfterExplanation}>
           <Check className="size-5" aria-hidden />
           Continuer
         </Button>

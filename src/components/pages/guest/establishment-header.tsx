@@ -37,19 +37,19 @@ export function EstablishmentHeader({ establishment, token, action }: {
     <div className="mb-3">
       <div className="flex items-center gap-3">
         <EstablishmentLogo name={establishment.name} logoImageId={establishment.logoImageId} />
-        <p className="min-w-0 flex-1 truncate text-[17px] font-semibold tracking-tight text-ink">{establishment.name}</p>
+        <p className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight text-ink">{establishment.name}</p>
         {action}
       </div>
       {welcome && (
         <div
           className={cn(
-            'grid transition-[grid-template-rows,opacity] duration-500 ease-apple',
+            'grid transition-[grid-template-rows,opacity] duration-(--duree-entree) ease-apple',
             showWelcome ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
           )}
           aria-hidden={!showWelcome}
         >
           <p className="min-h-0 overflow-hidden">
-            <span className="mt-2 block rounded-xl bg-brand-soft px-3 py-2 text-[14px] font-medium text-brand-strong">{welcome}</span>
+            <span className="mt-2 block rounded-xl bg-brand-soft px-3 py-2 text-sm font-medium text-brand-strong">{welcome}</span>
           </p>
         </div>
       )}

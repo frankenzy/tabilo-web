@@ -34,7 +34,7 @@ export function PrecisionChips({
               onToggle(key);
             }}
             className={cn(
-              'inline-flex h-10 items-center gap-1.5 rounded-full pr-3.5 pl-2 text-[13px] font-medium whitespace-nowrap ring-1 transition-[background-color,color,transform] duration-300 ease-spring active:scale-95',
+              'inline-flex h-11 items-center gap-1.5 rounded-full pr-3.5 pl-2 text-sm font-medium whitespace-nowrap ring-1 transition-[background-color,color,transform] duration-(--duree-appui) ease-apple active:scale-95',
               on ? 'bg-ink text-white ring-ink' : 'bg-surface text-ink ring-line',
             )}
           >
@@ -52,7 +52,7 @@ export function PrecisionChips({
         aria-expanded={freeOpen}
         onClick={onFreeToggle}
         className={cn(
-          'inline-flex h-10 items-center gap-1.5 rounded-full pr-3.5 pl-2 text-[13px] font-medium whitespace-nowrap ring-1 transition-colors duration-300',
+          'inline-flex h-11 items-center gap-1.5 rounded-full pr-3.5 pl-2 text-sm font-medium whitespace-nowrap ring-1 transition-colors duration-(--duree-micro)',
           freeOpen ? 'bg-sunken text-ink ring-ink' : 'bg-surface text-ink ring-line',
         )}
       >
@@ -73,7 +73,7 @@ export function SuccessCheck() {
       <path
         d="M28 49 l13 13 l27 -28"
         fill="none"
-        stroke="#fff"
+        stroke="white"
         strokeWidth="8"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -100,19 +100,19 @@ export function OrderTracker({ request, tone }: { request: Pick<GuestRequest, 's
         <li key={label} aria-current={index === step ? 'step' : undefined} className="relative flex flex-col items-center text-center">
           {index > 0 && (
             <span aria-hidden className={cn('absolute top-[1.125rem] right-[calc(50%+1.375rem)] h-0.5 w-[calc(100%-2.75rem+0.25rem)] -translate-y-1/2 overflow-hidden rounded-full', dark ? 'bg-white/20' : 'bg-line')}>
-              <span className={cn('block h-full origin-left bg-brand transition-transform duration-700 ease-apple', index <= step ? 'scale-x-100' : 'scale-x-0')} />
+              <span className={cn('block h-full origin-left bg-brand transition-transform duration-(--duree-entree) ease-apple', index <= step ? 'scale-x-100' : 'scale-x-0')} />
             </span>
           )}
           <span
             className={cn(
-              'relative z-10 grid size-9 place-items-center rounded-full transition-colors duration-500',
-              index <= step ? 'bg-brand text-white' : dark ? 'bg-[#3a3632] text-white/45' : 'bg-sunken text-ink-3',
+              'relative z-10 grid size-9 place-items-center rounded-full transition-colors duration-(--duree-micro)',
+              index <= step ? 'bg-brand text-white' : dark ? 'bg-ink-raised text-white/70' : 'bg-sunken text-ink-3',
               index === step && step < LAST_STEP && 'animate-pulse-step',
             )}
           >
             <StepIcon className="size-[18px]" aria-hidden />
           </span>
-          <span className={cn('mt-1.5 block px-0.5 text-[11px] leading-tight text-balance', index <= step ? (dark ? 'text-white' : 'font-semibold text-ink') : dark ? 'text-white/45' : 'text-ink-3')}>
+          <span className={cn('mt-1.5 block px-0.5 text-xs leading-tight text-balance', index <= step ? (dark ? 'text-white' : 'font-semibold text-ink') : dark ? 'text-white/70' : 'text-ink-3')}>
             {label}
           </span>
         </li>
@@ -134,7 +134,7 @@ export function PayAtCounter({ amount, tone }: { amount: string; tone: 'dark' | 
       <span className={disc} aria-hidden>
         <Store className="size-6" />
       </span>
-      <span className="tabular ml-auto text-[22px] font-bold tracking-tight">{amount}</span>
+      <span className="tabular ml-auto text-2xl font-bold tracking-tight">{amount}</span>
     </div>
   );
 }
@@ -171,21 +171,21 @@ export function CancelOrderButton({ request, token, tone }: { request: Pick<Gues
           else setArmed(true);
         }}
         className={cn(
-          'inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-[background-color,color,transform] duration-300 ease-spring active:scale-95 disabled:opacity-50',
+          'inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-medium transition-[background-color,color,transform] duration-(--duree-appui) ease-apple active:scale-95 disabled:opacity-50',
           armed ? 'bg-late text-white' : tone === 'dark' ? 'bg-white/10 text-white/85' : 'bg-sunken text-ink-2',
         )}
       >
         <Trash2 className="size-4" aria-hidden />
         {cancel.isPending ? 'Annulation…' : armed ? 'Toucher encore pour annuler' : order ? 'Annuler la commande' : 'Annuler cette demande'}
       </button>
-      {cancel.isError && <p className={cn('mt-2 text-[13px]', tone === 'dark' ? 'text-white/80' : 'text-late')}>{errorMessage(cancel.error)}</p>}
+      {cancel.isError && <p className={cn('mt-2 text-sm', tone === 'dark' ? 'text-white/80' : 'text-late')}>{errorMessage(cancel.error)}</p>}
     </div>
   );
 }
 
 export function TableBadge({ label, area }: { label: string; area: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1 text-[13px] font-medium text-ink-2">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1 text-sm font-medium text-ink-2">
       <MapPin className="size-3.5" aria-hidden />
       Table {label} · {area}
     </span>

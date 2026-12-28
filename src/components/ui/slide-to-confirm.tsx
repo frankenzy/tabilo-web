@@ -20,18 +20,18 @@ function haptic(pattern: number | number[]): void {
 export type SlideTone = 'ink' | 'done' | 'ready' | 'bar';
 
 const TRACK: Record<SlideTone, string> = {
-  ink: 'bg-ink shadow-[0_12px_28px_-12px_rgb(27_25_23/0.7)]',
+  ink: 'bg-ink shadow-pop',
   done: 'bg-done',
   ready: 'bg-ready',
   bar: 'bg-white/[0.12]',
 };
 const FILL: Record<SlideTone, string> = { ink: 'bg-done/90', done: 'bg-white/25', ready: 'bg-white/25', bar: 'bg-done/90' };
-const DISABLED = (tone: SlideTone) => (tone === 'bar' ? { track: 'bg-white/[0.06]', text: 'text-white/40' } : { track: 'bg-line', text: 'text-ink-3' });
+const DISABLED = (tone: SlideTone) => (tone === 'bar' ? { track: 'bg-white/[0.06]', text: 'text-white/60' } : { track: 'bg-line', text: 'text-ink-3' });
 
 const SIZE = {
-  lg: { track: 'h-16', knob: 56, label: 'text-[16px]', icon: 'size-6' },
-  md: { track: 'h-12', knob: 40, label: 'text-[14px]', icon: 'size-5' },
-  bar: { track: 'h-14', knob: 48, label: 'text-[16px]', icon: 'size-6' },
+  lg: { track: 'h-16', knob: 56, label: 'text-base', icon: 'size-6' },
+  md: { track: 'h-13', knob: 44, label: 'text-sm', icon: 'size-5' },
+  bar: { track: 'h-14', knob: 48, label: 'text-base', icon: 'size-6' },
   card: { track: 'h-14', knob: 48, label: 'text-base leading-tight whitespace-normal text-center', icon: 'size-6' },
 } as const;
 
@@ -126,7 +126,7 @@ export function SlideToConfirm({
       <span
         aria-hidden
         className={cn('absolute inset-y-1 left-1 rounded-full', FILL[tone])}
-        style={{ width: x + knob, opacity: progress > 0.02 ? 1 : 0, transition: drag ? 'none' : 'width var(--duree-entree) var(--ease-spring), opacity var(--duree-micro)' }}
+        style={{ width: x + knob, opacity: progress > 0.02 ? 1 : 0, transition: drag ? 'none' : 'width var(--duree-entree) var(--ease-apple), opacity var(--duree-micro)' }}
       />
       <span
         aria-hidden
@@ -135,7 +135,7 @@ export function SlideToConfirm({
       >
         <span className={cn('font-semibold', look.label)}>{label}</span>
         {/* Le détail (total) sur sa propre ligne : rien ne passe sous la pastille, même sur un petit écran. */}
-        {detail && <span className={cn('tabular text-[13px] font-medium', disabled ? off.text : 'text-white/70')}>{detail}</span>}
+        {detail && <span className={cn('tabular text-sm font-medium', disabled ? off.text : 'text-white/70')}>{detail}</span>}
       </span>
       {busy && (
         <span className={cn('absolute inset-0 flex items-center justify-center gap-2 font-semibold text-white', look.label)} role="status">
@@ -160,7 +160,7 @@ export function SlideToConfirm({
           width: knob,
           height: knob,
           transform: `translateX(${x}px)`,
-          transition: drag ? 'none' : 'transform var(--duree-entree) var(--ease-spring)',
+          transition: drag ? 'none' : 'transform var(--duree-entree) var(--ease-apple)',
         }}
       >
         {busy ? <span className="size-5" /> : <ArrowRight className={cn(look.icon, disabled && 'text-ink-3')} aria-hidden />}

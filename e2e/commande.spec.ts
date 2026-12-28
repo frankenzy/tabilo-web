@@ -396,7 +396,7 @@ test('CA-001-13, R14 — commande suspendue : la carte reste consultable, sans p
   await row.getByRole('button', { name: 'Modifier' }).click();
   await owner.getByLabel('Commande en ligne ouverte').check();
   await owner.getByRole('button', { name: 'Enregistrer' }).click();
-  await expect(owner.getByText('Type modifié')).toBeVisible();
+  await expect(owner.getByText('Type modifié').last()).toBeVisible();
 });
 
 test('CA-001-29, 30 — le montant servi apparaît dans les statistiques', async () => {

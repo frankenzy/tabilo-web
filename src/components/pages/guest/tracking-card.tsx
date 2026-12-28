@@ -17,7 +17,7 @@ import type { Bill } from './use-bill';
 /** Spec 017, R4 : durée du dépliage automatique quand une étape est franchie. */
 const AUTO_OPEN_MS = 4000;
 /** Spec 018, R3 : durée de la sortie d'une carte. */
-const EXIT_MS = 420;
+const EXIT_MS = 280;
 /** Spec 018, R4 : la coche « Ajouté » reste un instant avant que la carte sorte. */
 const ADDED_MS = 1100;
 
@@ -96,7 +96,7 @@ export function TrackingPager({ active, token, currency, menu, spotlight, onDism
         ))}
       </div>
       {several && (
-        <div className={cn('mt-1 flex justify-center', pairFits && 'md:hidden')}>
+        <div className={cn('-mb-3 flex justify-center', pairFits && 'md:hidden')}>
           {active.map((request, index) => (
             <button
               key={request.id}
@@ -104,9 +104,9 @@ export function TrackingPager({ active, token, currency, menu, spotlight, onDism
               onClick={() => goTo(index)}
               aria-label={`Demande ${index + 1} sur ${active.length}`}
               aria-current={index === page ? 'true' : undefined}
-              className="grid h-6 w-5 place-items-center"
+              className="grid size-11 place-items-center"
             >
-              <span className={cn('block h-1.5 rounded-full transition-all duration-300 ease-apple', index === page ? 'w-4 bg-ink' : 'w-1.5 bg-ink/25')} />
+              <span className={cn('block h-1.5 rounded-full transition-[width,background-color] duration-(--duree-micro) ease-apple', index === page ? 'w-4 bg-ink' : 'w-1.5 bg-ink/25')} />
             </button>
           ))}
         </div>
@@ -211,38 +211,38 @@ function TrackingCard({ request, token, currency, menu, spotlightAt, onDismiss, 
     <div
       aria-hidden={leaving || undefined}
       className={cn(
-        'grid origin-top transition-[grid-template-rows,opacity,scale] duration-[420ms] ease-apple',
+        'grid origin-top transition-[grid-template-rows,opacity,scale] duration-(--duree-panneau) ease-apple',
         leaving ? 'pointer-events-none grid-rows-[0fr] scale-[0.96] opacity-0' : 'grid-rows-[1fr]',
       )}
     >
       <div className="min-h-0 overflow-hidden">
         <article
           aria-label={`${request.type.label}, ${toPay ? 'Payez à la caisse' : steps[step].label}`}
-          className={cn('relative animate-rise overflow-hidden rounded-2xl text-white transition-colors duration-500', toPay ? 'bg-pay' : 'bg-ink')}
+          className={cn('relative animate-rise overflow-hidden rounded-2xl text-white transition-colors duration-(--duree-micro)', toPay ? 'bg-pay-strong' : 'bg-ink')}
         >
           <button
             type="button"
             onClick={toggle}
             aria-expanded={open}
             aria-controls={panelId}
-            className={cn('flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors duration-200 active:bg-white/[0.04]', served && 'pr-12')}
+            className={cn('flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors duration-(--duree-appui) active:bg-white/[0.04]', served && 'pr-12')}
           >
             <Thumbs request={request} menu={menu} />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 {toPay && <Banknote className="size-[18px] shrink-0" aria-hidden />}
-                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{toPay ? 'Payez à la caisse' : steps[step].label}</span>
+                <span className="min-w-0 flex-1 truncate text-base font-semibold">{toPay ? 'Payez à la caisse' : steps[step].label}</span>
                 {order && request.totalMinor !== null && (
-                  <span className="tabular shrink-0 text-[15px] font-semibold tracking-tight">{formatMoney(request.totalMinor, currency)}</span>
+                  <span className="tabular shrink-0 text-base font-semibold tracking-tight">{formatMoney(request.totalMinor, currency)}</span>
                 )}
-                {!served && <ChevronDown className={cn('size-4 shrink-0 text-white/60 transition-transform duration-300 ease-apple', open && 'rotate-180')} aria-hidden />}
+                {!served && <ChevronDown className={cn('size-4 shrink-0 text-white/70 transition-transform duration-(--duree-micro) ease-apple', open && 'rotate-180')} aria-hidden />}
               </div>
               <div className="mt-1.5 flex items-center gap-2">
                 <MiniSteps step={step} />
-                <p role="status" className="min-w-0 flex-1 truncate text-[12px] text-white/60">
+                <p role="status" className="min-w-0 flex-1 truncate text-xs text-white/70">
                   {toPay ? 'Puis on prépare' : subtitle(request, step)}
                 </p>
-                <span className="tabular shrink-0 text-[11px] text-white/45">{formatTime(request.createdAt)}</span>
+                <span className="tabular shrink-0 text-xs text-white/70">{formatTime(request.createdAt)}</span>
               </div>
             </div>
           </button>
@@ -250,7 +250,7 @@ function TrackingCard({ request, token, currency, menu, spotlightAt, onDismiss, 
           {served && (
             // R2 : fermer tout de suite. Zone de 44 px, rond discret de 28 px.
             <button type="button" onClick={close} aria-label="Fermer" className="absolute top-1 right-1 grid size-11 place-items-center">
-              <span className="grid size-7 place-items-center rounded-full bg-white/10 text-white/75 transition-colors duration-200 active:bg-white/20">
+              <span className="grid size-7 place-items-center rounded-full bg-white/10 text-white/75 transition-colors duration-(--duree-appui) active:bg-white/20">
                 <X className="size-4" aria-hidden />
               </span>
             </button>
@@ -261,7 +261,7 @@ function TrackingCard({ request, token, currency, menu, spotlightAt, onDismiss, 
             id={panelId}
             inert={!open}
             // Replié : invisible une fois le repli fini (visibility bascule en fin de transition), comme hors de l'écran.
-            className={cn('grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-apple', open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0')}
+            className={cn('grid transition-[grid-template-rows,opacity,visibility] duration-(--duree-entree) ease-apple', open ? 'visible grid-rows-[1fr] opacity-100' : 'invisible grid-rows-[0fr] opacity-0')}
           >
             <div className="min-h-0 overflow-hidden">
               <div className="px-3.5 pb-3.5">
@@ -331,7 +331,7 @@ function ServedActions({
         <button
           type="button"
           onClick={onBillAsked}
-          className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-pay px-4 text-[14px] font-semibold text-white"
+          className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-pay px-4 text-sm font-semibold text-white"
           aria-label="Addition demandée, voir ma note"
         >
           <span className="relative grid size-5 shrink-0 place-items-center" aria-hidden>
@@ -380,8 +380,8 @@ function ReorderRound({ start, added, onPress }: { start: number; added: boolean
       aria-label={added ? 'Ajouté à votre commande' : 'Recommander la même commande'}
       title="Recommander"
       className={cn(
-        'relative grid size-12 shrink-0 place-items-center rounded-full text-white transition-[background-color,scale] duration-300 ease-apple active:scale-90',
-        added ? 'bg-done' : 'bg-brand-fill shadow-[0_8px_20px_-10px_var(--color-brand)]',
+        'relative grid size-12 shrink-0 place-items-center rounded-full text-white transition-[background-color,scale] duration-(--duree-appui) ease-apple active:scale-90',
+        added ? 'bg-done' : 'bg-brand-fill shadow-raised',
       )}
     >
       {added ? (
@@ -420,7 +420,7 @@ export function Thumbs({ request, menu, tone = 'dark' }: { request: GuestRequest
         {request.quantity !== null && request.quantity > 1 && (
           <span
             className={cn(
-              'tabular absolute -right-1 -bottom-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold',
+              'tabular absolute -right-1 -bottom-1 grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-bold',
               tone === 'dark' ? 'bg-white text-ink' : 'bg-ink text-white',
             )}
           >
@@ -439,14 +439,14 @@ export function Thumbs({ request, menu, tone = 'dark' }: { request: GuestRequest
         const item = line.menuItemId ? photos.get(line.menuItemId) : undefined;
         return (
           <span key={`${line.menuItemId ?? ''}-${line.name}`} className={cn('rounded-full ring-2', ring, index > 0 && '-ml-4')} style={{ zIndex: 3 - index } as CSSProperties}>
-            <ItemPhoto item={item ?? { name: line.name, imageId: null }} className="size-10 rounded-full text-[10px]" />
+            <ItemPhoto item={item ?? { name: line.name, imageId: null }} className="size-10 rounded-full text-xl" />
           </span>
         );
       })}
       {extra > 0 && (
         <span
           className={cn(
-            'tabular relative z-10 -ml-2.5 grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[11px] font-semibold ring-2',
+            'tabular relative z-10 -ml-2.5 grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-semibold ring-2',
             ring,
             tone === 'dark' ? 'bg-white/15' : 'bg-sunken text-ink-2',
           )}
@@ -466,10 +466,10 @@ function MiniSteps({ step }: { step: number }) {
         <span
           key={index}
           className={cn(
-            'h-1.5 rounded-full transition-all duration-500 ease-apple',
+            'h-1.5 rounded-full transition-[width,background-color] duration-(--duree-micro) ease-apple',
             index === step ? 'w-4' : 'w-2',
             index <= step ? 'bg-brand' : 'bg-white/20',
-            index === step && step < LAST_STEP && 'animate-pulse',
+            index === step && step < LAST_STEP && 'animate-breathe',
           )}
         />
       ))}

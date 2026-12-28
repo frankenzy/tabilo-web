@@ -12,6 +12,8 @@ import { HttpError, REALTIME_URL } from '@/services/http';
 
 export const guestRequestsKey = (token: string) => ['guest', token, 'requests'];
 
+const REALTIME_GRACE_MS = 3_000;
+
 /**
  * Le temps réel accélère l'affichage ; la vérité vient toujours du serveur :
  * resynchronisation HTTP à chaque (re)connexion, puis interrogation régulière
@@ -20,6 +22,7 @@ export const guestRequestsKey = (token: string) => ['guest', token, 'requests'];
 export function useGuestRequests(token: string, onSessionClosed: () => void, onSettled: () => void = onSessionClosed) {
   const queryClient = useQueryClient();
   const [live, setLive] = useState(false);
+  const [realtimeMissing, setRealtimeMissing] = useState(false);
 
   const query = useQuery({
     queryKey: guestRequestsKey(token),
@@ -60,5 +63,14 @@ export function useGuestRequests(token: string, onSessionClosed: () => void, onS
     };
   }, [token, queryClient, onSessionClosed, onSettled]);
 
-  return { ...query, live };
+  useEffect(() => {
+    if (live) return;
+    const timer = window.setTimeout(() => setRealtimeMissing(true), REALTIME_GRACE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      setRealtimeMissing(false);
+    };
+  }, [live]);
+
+  return { ...query, realtimeMissing };
 }
