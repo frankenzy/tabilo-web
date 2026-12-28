@@ -30,11 +30,11 @@ export function BundleGroupsEditor({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-[13px] font-medium text-ink">Rubriques de la formule</legend>
+      <legend className="mb-1 text-sm font-medium text-ink">Rubriques de la formule</legend>
       {groups.map((group, index) => (
         <div key={group.key} className="rounded-xl bg-sunken/60 p-3 ring-1 ring-line">
           <div className="flex items-center gap-2">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-semibold text-white" aria-hidden>
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-xs font-semibold text-white" aria-hidden>
               {index + 1}
             </span>
             <input
@@ -43,9 +43,9 @@ export function BundleGroupsEditor({
               maxLength={40}
               placeholder={index === 0 ? 'Plat' : index === 1 ? 'Boisson' : 'Dessert'}
               aria-label={`Nom de la rubrique ${index + 1}`}
-              className="h-9 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2.5 text-[14px] text-ink outline-none focus:border-ink-3"
+              className="h-9 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2.5 text-sm text-ink outline-none focus:border-ink-3"
             />
-            <span className="tabular shrink-0 text-[12px] text-ink-3">{group.choiceIds.length} plat{group.choiceIds.length > 1 ? 's' : ''}</span>
+            <span className="tabular shrink-0 text-xs text-ink-3">{group.choiceIds.length} plat{group.choiceIds.length > 1 ? 's' : ''}</span>
             {groups.length > 1 && (
               <button
                 type="button"
@@ -60,7 +60,7 @@ export function BundleGroupsEditor({
           <div className="mt-2.5 flex max-h-44 flex-col gap-2 overflow-y-auto pr-1">
             {sections.map((category) => (
               <div key={category.id}>
-                <p className="mb-1 text-[11px] font-semibold tracking-wide text-ink-3 uppercase">{category.name}</p>
+                <p className="mb-1 text-xs font-semibold tracking-wide text-ink-3 uppercase">{category.name}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {category.items.map((item) => {
                     const checked = group.choiceIds.includes(item.id);
@@ -74,7 +74,7 @@ export function BundleGroupsEditor({
                           update(group.key, { choiceIds: checked ? group.choiceIds.filter((id) => id !== item.id) : [...group.choiceIds, item.id] })
                         }
                         className={cn(
-                          'inline-flex h-8 items-center gap-1 rounded-full px-3 text-[13px] font-medium ring-1 transition-colors disabled:opacity-40',
+                          'inline-flex h-8 items-center gap-1 rounded-full px-3 text-sm font-medium ring-1 transition-colors disabled:opacity-40',
                           checked ? 'bg-ink text-white ring-ink' : 'bg-surface text-ink-2 ring-line hover:text-ink',
                         )}
                       >
@@ -93,7 +93,7 @@ export function BundleGroupsEditor({
         <button
           type="button"
           onClick={() => onChange([...groups, { key: randomId(), name: '', choiceIds: [] }])}
-          className="inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-lg px-3 text-[13px] font-medium text-ink ring-1 ring-line hover:bg-sunken"
+          className="inline-flex h-9 items-center justify-center gap-1.5 self-start rounded-lg px-3 text-sm font-medium text-ink ring-1 ring-line hover:bg-sunken"
         >
           <Plus className="size-4" aria-hidden />
           Ajouter une rubrique

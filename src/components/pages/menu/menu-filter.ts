@@ -1,4 +1,4 @@
-import type { MenuItem } from '@/contracts';
+import type { MenuCategory, MenuItem } from '@/contracts';
 
 export interface ItemFilter {
   query: string;
@@ -16,4 +16,10 @@ export function filterItems<T extends Pick<MenuItem, 'name' | 'description' | 'i
       (filter.availability === 'all' || item.isAvailable === (filter.availability === 'available')) &&
       (!needle || fold(`${item.name} ${item.description ?? ''}`).includes(needle)),
   );
+}
+
+/** Spec 064, R11 : une rubrique sans résultat disparaît ; sans filtre, une rubrique vide reste pour être remplie. */
+export function filterMenu(categories: MenuCategory[], filter: ItemFilter): { category: MenuCategory; items: MenuItem[] }[] {
+  const filtering = filter.query.trim() !== '' || filter.availability !== 'all';
+  return categories.map((category) => ({ category, items: filterItems(category.items, filter) })).filter(({ items }) => !filtering || items.length > 0);
 }

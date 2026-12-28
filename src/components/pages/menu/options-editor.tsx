@@ -23,7 +23,7 @@ export interface OptionGroupDraft {
 export const newOption = (): OptionDraft => ({ key: randomId(), name: '', price: '0', isAvailable: true });
 export const newGroup = (): OptionGroupDraft => ({ key: randomId(), name: '', multiple: false, required: true, options: [newOption(), newOption()] });
 
-const field = 'h-9 rounded-lg border border-line bg-surface px-2.5 text-[14px] text-ink outline-none focus:border-ink-3';
+const field = 'h-9 rounded-lg border border-line bg-surface px-2.5 text-sm text-ink outline-none focus:border-ink-3';
 
 /** Spec 038, P1 : groupes (nom, un ou plusieurs choix, obligatoire), options (nom, supplément, disponible). */
 export function OptionGroupsEditor({ groups, currency, onChange }: { groups: OptionGroupDraft[]; currency: string; onChange: (groups: OptionGroupDraft[]) => void }) {
@@ -33,7 +33,7 @@ export function OptionGroupsEditor({ groups, currency, onChange }: { groups: Opt
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-[13px] font-medium text-ink">Options et suppléments (facultatif)</legend>
+      <legend className="mb-1 text-sm font-medium text-ink">Options et suppléments (facultatif)</legend>
       {groups.map((group) => (
         <div key={group.key} className="rounded-xl bg-sunken/60 p-3 ring-1 ring-line">
           <div className="flex flex-wrap items-center gap-2">
@@ -45,11 +45,11 @@ export function OptionGroupsEditor({ groups, currency, onChange }: { groups: Opt
               aria-label="Nom du groupe"
               className={cn(field, 'min-w-0 flex-1')}
             />
-            <label className="inline-flex items-center gap-1.5 text-[13px] text-ink-2">
+            <label className="inline-flex items-center gap-1.5 text-sm text-ink-2">
               <input type="checkbox" checked={group.required} onChange={(event) => update(group.key, { required: event.target.checked })} />
               Obligatoire
             </label>
-            <label className="inline-flex items-center gap-1.5 text-[13px] text-ink-2">
+            <label className="inline-flex items-center gap-1.5 text-sm text-ink-2">
               <input type="checkbox" checked={group.multiple} onChange={(event) => update(group.key, { multiple: event.target.checked })} />
               Plusieurs choix
             </label>
@@ -73,7 +73,7 @@ export function OptionGroupsEditor({ groups, currency, onChange }: { groups: Opt
                   aria-label="Nom de l’option"
                   className={cn(field, 'min-w-0 flex-1')}
                 />
-                <span className="text-[13px] text-ink-3">+</span>
+                <span className="text-sm text-ink-3">+</span>
                 <input
                   value={option.price}
                   onChange={(event) => updateOption(group, option.key, { price: event.target.value })}
@@ -81,7 +81,7 @@ export function OptionGroupsEditor({ groups, currency, onChange }: { groups: Opt
                   aria-label={`Supplément (${currency})`}
                   className={cn(field, 'w-24 text-right')}
                 />
-                <label className="inline-flex items-center gap-1 text-[12px] text-ink-2" title="Décochez si l’option manque aujourd’hui">
+                <label className="inline-flex items-center gap-1 text-xs text-ink-2" title="Décochez si l’option manque aujourd’hui">
                   <input type="checkbox" checked={option.isAvailable} onChange={(event) => updateOption(group, option.key, { isAvailable: event.target.checked })} />
                   Dispo
                 </label>
@@ -99,7 +99,7 @@ export function OptionGroupsEditor({ groups, currency, onChange }: { groups: Opt
             ))}
           </ul>
           {group.options.length < 10 && (
-            <button type="button" onClick={() => update(group.key, { options: [...group.options, newOption()] })} className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-ink">
+            <button type="button" onClick={() => update(group.key, { options: [...group.options, newOption()] })} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-ink">
               <Plus className="size-4" aria-hidden />
               Ajouter une option
             </button>
@@ -110,7 +110,7 @@ export function OptionGroupsEditor({ groups, currency, onChange }: { groups: Opt
         <button
           type="button"
           onClick={() => onChange([...groups, newGroup()])}
-          className="inline-flex h-9 items-center gap-1.5 self-start rounded-lg px-3 text-[13px] font-medium text-ink ring-1 ring-line hover:bg-sunken"
+          className="inline-flex h-9 items-center gap-1.5 self-start rounded-lg px-3 text-sm font-medium text-ink ring-1 ring-line hover:bg-sunken"
         >
           <Plus className="size-4" aria-hidden />
           Ajouter un groupe d’options

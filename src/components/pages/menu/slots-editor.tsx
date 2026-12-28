@@ -11,7 +11,7 @@ export function SlotsEditor({ label, slots, onChange }: { label: string; slots: 
   const update = (index: number, change: Partial<Slot>) => onChange(slots.map((slot, i) => (i === index ? { ...slot, ...change } : slot)));
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[12px] font-medium text-ink-2">{label}</p>
+      <p className="text-xs font-medium text-ink-2">{label}</p>
       {slots.map((slot, index) => (
         <div key={index} className="flex flex-wrap items-center gap-2 rounded-lg bg-sunken/60 p-2">
           <div className="flex gap-1" role="group" aria-label="Jours">
@@ -24,20 +24,20 @@ export function SlotsEditor({ label, slots, onChange }: { label: string; slots: 
                   type="button"
                   aria-pressed={on}
                   onClick={() => update(index, { days: on ? slot.days.filter((d) => d !== value) : [...slot.days, value].sort() })}
-                  className={cn('h-8 w-9 rounded-md text-[12px] font-medium ring-1', on ? 'bg-ink text-white ring-ink' : 'bg-surface text-ink-2 ring-line')}
+                  className={cn('h-8 w-9 rounded-md text-xs font-medium ring-1', on ? 'bg-ink text-white ring-ink' : 'bg-surface text-ink-2 ring-line')}
                 >
                   {day}
                 </button>
               );
             })}
           </div>
-          <select value={slot.start} onChange={(event) => update(index, { start: event.target.value })} aria-label="Début" className="h-8 rounded-md border border-line-strong bg-surface px-1.5 text-[13px]">
+          <select value={slot.start} onChange={(event) => update(index, { start: event.target.value })} aria-label="Début" className="h-8 rounded-md border border-line-strong bg-surface px-1.5 text-sm">
             {QUARTERS.map((time) => (
               <option key={time}>{time}</option>
             ))}
           </select>
-          <span className="text-[13px] text-ink-3">→</span>
-          <select value={slot.end} onChange={(event) => update(index, { end: event.target.value })} aria-label="Fin" className="h-8 rounded-md border border-line-strong bg-surface px-1.5 text-[13px]">
+          <span className="text-sm text-ink-3">→</span>
+          <select value={slot.end} onChange={(event) => update(index, { end: event.target.value })} aria-label="Fin" className="h-8 rounded-md border border-line-strong bg-surface px-1.5 text-sm">
             {QUARTERS.map((time) => (
               <option key={time}>{time}</option>
             ))}
@@ -51,7 +51,7 @@ export function SlotsEditor({ label, slots, onChange }: { label: string; slots: 
         <button
           type="button"
           onClick={() => onChange([...slots, { days: [1, 2, 3, 4, 5, 6, 7], start: '17:00', end: '19:00' }])}
-          className="inline-flex items-center gap-1 self-start text-[13px] font-medium text-ink"
+          className="inline-flex items-center gap-1 self-start text-sm font-medium text-ink"
         >
           <Plus className="size-4" aria-hidden />
           Ajouter un créneau
