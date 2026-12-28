@@ -66,7 +66,7 @@ function Hero() {
     <section className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-10 px-5 pt-8 lg:grid-cols-[1.1fr_1fr] lg:pt-14">
       <div className="lg:pb-14">
         <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-ink sm:text-5xl lg:text-6xl">
-          Vos clients commandent depuis leur table. Vous gardez la main sur la salle.
+          Avec Tabilo, SCANNER C’EST COMMANDER.
         </h1>
         <p className="mt-4 text-lg text-ink-2">Pour les maquis, restaurants, bars, cafés et glaciers.</p>
         <div className="mt-6">

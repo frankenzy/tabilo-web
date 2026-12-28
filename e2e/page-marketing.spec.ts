@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const PHONE = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true };
 const API = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3090'}/api/v1/`;
 const SECTIONS = [
-  'Vos clients commandent depuis leur table. Vous gardez la main sur la salle.',
+  'Avec Tabilo, SCANNER C’EST COMMANDER.',
   'Vendredi soir, la salle est pleine.',
   'Même sans lire, on commande.',
   'Table 4. Garba, alloco poulet. C’est parti.',
