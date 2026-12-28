@@ -257,12 +257,20 @@ export function useDialogExit(onClosed: () => void, locked = false) {
 
 export function Dialog({ open, onOpenChange, title, description, children, variant = 'modal', locked = false }: DialogProps) {
   const exit = useDialogExit(() => onOpenChange(false), locked);
+  // Nos fenêtres s'ouvrent sans déclencheur Radix : sans cela, le focus se perd à la fermeture. Lu au rendu, avant l'autofocus d'un champ.
+  const opener = useRef<Element | null>(null);
+  if (open && !opener.current && typeof document !== 'undefined') opener.current = document.activeElement;
+  function onCloseAutoFocus() {
+    exit.onCloseAutoFocus();
+    if (opener.current instanceof HTMLElement) opener.current.focus({ preventScroll: true });
+    opener.current = null;
+  }
   return (
     <DialogPrimitive.Root open={open && exit.open} onOpenChange={exit.onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-[2px] animate-fade-in" />
         <DialogPrimitive.Content
-          onCloseAutoFocus={exit.onCloseAutoFocus}
+          onCloseAutoFocus={onCloseAutoFocus}
           className={cn(
             'fixed z-50 flex flex-col bg-surface shadow-pop focus:outline-none',
             variant === 'modal'

@@ -3,6 +3,8 @@ import type { PlatformTodoItem, PlatformTodoReason } from '@/contracts';
 const plural = (count: number, word: string) => `${count} ${word}${count > 1 ? 's' : ''}`;
 const inDays = (days: number) => (days <= 0 ? 'aujourd’hui' : `dans ${plural(days, 'jour')}`);
 
+const sinceDays = (days: number) => (days === 0 ? 'depuis aujourd’hui' : `depuis ${plural(days, 'jour')}`);
+
 const LIMIT_WORDS: Record<NonNullable<PlatformTodoItem['limit']>['kind'], string> = {
   establishments: 'établissements',
   tables: 'tables',
@@ -11,25 +13,24 @@ const LIMIT_WORDS: Record<NonNullable<PlatformTodoItem['limit']>['kind'], string
 
 export const TODO_TITLES: Record<PlatformTodoReason, string> = {
   past_due: 'En retard',
+  trial_expired: 'Essai terminé',
   trial_ending: 'Fin d’essai',
   renewal_due: 'Échéance proche',
   inactive: 'Inactif',
   near_limit: 'Limite proche',
 };
 
-/** Spec 050, R5 : ce qui motive la relance, en une ligne. */
+/** Spec 050, R5 : ce que le motif ne dit pas encore. */
 export function todoDetail(item: PlatformTodoItem): string {
   switch (item.reason) {
-    case 'past_due': {
-      const left = item.daysBeforeSuspension ?? 0;
-      return `Échéance dépassée de ${plural(item.days, 'jour')}, suspension ${inDays(left)}`;
-    }
+    case 'past_due':
+    case 'trial_expired':
+      return `${sinceDays(item.days)}, suspension ${inDays(item.daysBeforeSuspension ?? 0)}`;
     case 'trial_ending':
-      return `L’essai se termine ${inDays(item.days)}`;
     case 'renewal_due':
-      return `L’abonnement arrive à échéance ${inDays(item.days)}`;
+      return inDays(item.days);
     case 'inactive':
-      return `Aucune commande depuis ${plural(item.days, 'jour')}`;
+      return `aucune commande depuis ${plural(item.days, 'jour')}`;
     case 'near_limit':
       return item.limit ? `${item.limit.used} ${LIMIT_WORDS[item.limit.kind]} sur ${item.limit.max} permis par sa formule` : '';
   }
@@ -40,7 +41,9 @@ export function todoMessage(item: PlatformTodoItem): string {
   const hello = 'Bonjour, ici l’équipe TABILO.';
   switch (item.reason) {
     case 'past_due':
-      return `${hello} L’abonnement de ${item.name} est arrivé à échéance il y a ${plural(item.days, 'jour')}. Pour garder TABILO actif, vous pouvez régler par Wave, Orange Money, MTN, Moov ou en espèces. Merci !`;
+      return `${hello} L’abonnement de ${item.name} est arrivé à échéance ${item.days === 0 ? 'aujourd’hui' : `il y a ${plural(item.days, 'jour')}`}. Pour garder TABILO actif, vous pouvez régler par Wave, Orange Money, MTN, Moov ou en espèces. Merci !`;
+    case 'trial_expired':
+      return `${hello} L’essai de ${item.name} est terminé. Voulez-vous continuer avec TABILO ? Vous pouvez régler par Wave, Orange Money, MTN, Moov ou en espèces.`;
     case 'trial_ending':
       return `${hello} L’essai de ${item.name} se termine ${inDays(item.days)}. Voulez-vous que nous activions votre abonnement ?`;
     case 'renewal_due':
@@ -97,9 +100,43 @@ export const ACTION_LABELS: Record<string, string> = {
   'platform.referral.accepted': 'Parrainage accepté',
   'platform.referral.rejected': 'Parrainage refusé',
   'platform.plan_definition_updated': 'Forfait modifié',
+  'platform.plan_definition_created': 'Forfait créé',
+  'platform.plan_definition_deleted': 'Forfait supprimé',
+  'platform.trial_plan_changed': 'Formule d’essai changée',
+  'platform.admin_disabled': 'Administrateur désactivé',
+  'platform.owner_set': 'Propriétaire de la plateforme désigné',
+  'platform.login': 'Connexion à la console',
+  'platform.login_locked': 'Connexion refusée, administrateur verrouillé',
+  'platform.login_failed': 'Échec de connexion à la console',
+  'platform.account_locked': 'Administrateur verrouillé',
+  'platform.referral.influencer_created': 'Influenceur ajouté',
+  'platform.referral.influencer_updated': 'Influenceur modifié',
+  'platform.referral.influencer_activated': 'Influenceur réactivé',
+  'platform.referral.influencer_suspended': 'Influenceur suspendu',
+  'platform.referral.payout_account_changed': 'Compte de versement changé',
+  'platform.referral.code_created': 'Code créé',
+  'platform.referral.code_enabled': 'Code activé',
+  'platform.referral.code_disabled': 'Code désactivé',
+  'platform.referral.payout_prepared': 'Versement préparé',
+  'platform.referral.payout_approved': 'Versement validé',
+  'platform.referral.payout_paid': 'Versement payé',
+  'platform.referral.payout_failed': 'Versement échoué',
+  'platform.referral.settings_changed': 'Réglages du parrainage changés',
+  'platform.finance.entry.created': 'Dépense ou entrée enregistrée',
+  'platform.finance.entry.updated': 'Dépense ou entrée modifiée',
+  'platform.finance.entry.cancelled': 'Dépense ou entrée annulée',
+  'platform.finance.entry.attachment_added': 'Justificatif ajouté',
+  'platform.finance.exported': 'Finance exportée',
+  'platform.finance.opening_balance.updated': 'Solde de départ modifié',
+  'platform.finance.recurring.created': 'Charge mensuelle créée',
+  'platform.finance.recurring.skipped': 'Charge mensuelle passée',
+  'platform.finance.recurring.stopped': 'Charge mensuelle arrêtée',
+  'platform.finance.transfer.created': 'Virement enregistré',
+  'platform.finance.transfer.cancelled': 'Virement annulé',
 };
 
-export const actionLabel = (action: string) => ACTION_LABELS[action] ?? action.replace('platform.', '');
+/** Spec 065, R3 : jamais de code à l'écran. */
+export const actionLabel = (action: string) => ACTION_LABELS[action] ?? 'Autre action';
 
 const DAY_MS = 86_400_000;
 
@@ -115,3 +152,7 @@ export function relativeDay(days: number): string {
   if (days === -1) return 'hier';
   return days > 0 ? `dans ${plural(days, 'jour')}` : `il y a ${plural(-days, 'jour')}`;
 }
+
+export const dateFr = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+
+export const PAYMENT_ANCHOR = '#paiement';

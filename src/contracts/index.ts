@@ -136,12 +136,14 @@ export interface PlatformTenantRow {
 export interface PlatformTenantDetail extends PlatformTenantRow {
   establishmentsList: { id: string; name: string; phone: string | null; address: string | null }[];
   owners: { id: string; firstName: string; lastName: string; email: string; phone: string | null; status: string }[];
-  payments: Receipt[];
+  /** Le plus fourni des établissements, à comparer aux limites d'une formule. */
+  usage: { establishments: number; maxTables: number; maxStaff: number } | null;
+  payments: (Receipt & { paidUntilIfCancelled: string | null })[];
   referral: { code: string; influencerName: string; status: ReferralStatus; nextDiscountRateBps: number } | null;
   log: { id: string; action: string; reason: string | null; adminName: string | null; createdAt: string }[];
 }
 
-export type PlatformTodoReason = 'past_due' | 'trial_ending' | 'renewal_due' | 'inactive' | 'near_limit';
+export type PlatformTodoReason = 'past_due' | 'trial_expired' | 'trial_ending' | 'renewal_due' | 'inactive' | 'near_limit';
 
 export interface PlatformTodoItem {
   tenantId: string;
@@ -149,6 +151,7 @@ export interface PlatformTodoItem {
   reason: PlatformTodoReason;
   days: number;
   daysBeforeSuspension?: number;
+  expectedMinor?: number;
   limit?: { kind: 'establishments' | 'tables' | 'staff'; used: number; max: number };
   phone: string | null;
 }
@@ -165,12 +168,15 @@ export interface PlatformDashboard {
   };
   accounts: {
     byState: Record<AccountState, number>;
+    paying: number;
+    payingLate: number;
     byPlan: { plan: PlanKey; name: string; count: number }[];
     newThisMonth: number;
     lostThisMonth: number;
     conversion: { ended: number; converted: number };
   };
   todo: PlatformTodoItem[];
+  payoutsToApprove: { count: number; netMinor: number; month: string } | null;
   usage: {
     ordersByDay: { day: string; count: number }[];
     activeAccounts7d: number;

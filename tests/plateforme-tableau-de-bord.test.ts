@@ -28,9 +28,9 @@ describe('Spec 050 — tableau de bord de la plateforme', () => {
   });
 
   it('CA-050-06 — chaque motif se lit en une ligne', () => {
-    expect(todoDetail(item({}))).toBe('Échéance dépassée de 3 jours, suspension dans 4 jours');
-    expect(todoDetail(item({ daysBeforeSuspension: 0 }))).toBe('Échéance dépassée de 3 jours, suspension aujourd’hui');
-    expect(todoDetail(item({ reason: 'trial_ending', days: 1 }))).toBe('L’essai se termine dans 1 jour');
+    expect(todoDetail(item({}))).toBe('depuis 3 jours, suspension dans 4 jours');
+    expect(todoDetail(item({ daysBeforeSuspension: 0 }))).toBe('depuis 3 jours, suspension aujourd’hui');
+    expect(todoDetail(item({ reason: 'trial_ending', days: 1 }))).toBe('dans 1 jour');
     expect(todoDetail(item({ reason: 'near_limit', days: 0, limit: { kind: 'tables', used: 14, max: 15 } }))).toBe('14 tables sur 15 permis par sa formule');
   });
 

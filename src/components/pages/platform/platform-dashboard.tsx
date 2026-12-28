@@ -1,22 +1,26 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDownRight, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { ChevronRight, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
-import { Card, EmptyState, ErrorState, PageHeader } from '@/components/ui';
+import { useRouter } from 'next/navigation';
+import { useState, type FormEvent } from 'react';
+import { Button, buttonClass, Card, EmptyState, ErrorState, PageHeader } from '@/components/ui';
+import { ButtonLink } from '@/components/ui/button-link';
+import { SearchField } from '@/components/ui/filters';
 import { SeriesChart } from '@/components/ui/charts/series-chart';
-import type { PaymentMethod, PlatformDashboard, PlatformTodoReason } from '@/contracts';
+import type { PaymentMethod, PlatformDashboard, PlatformTodoItem, PlatformTodoReason } from '@/contracts';
 import { platformApi } from '@/services/api/platform';
 import { errorMessage } from '@/services/http';
 import { cn } from '@/lib/utils';
 import { formatMoney } from '@/utils/money';
 import { METHOD_LABELS } from '@/components/pages/subscription/subscription-logic';
 import {
-  actionLabel, conversionRate, dayLabel, monthLabel, TODO_TITLES, todoDetail, todoMessage, trendPercent, whatsappUrl,
+  actionLabel, conversionRate, dayLabel, monthLabel, PAYMENT_ANCHOR, TODO_TITLES, todoDetail, todoMessage, trendPercent, whatsappUrl,
 } from './platform-dashboard-logic';
 import { planColors } from './platform-plans-logic';
 import { Skeleton, SkeletonScreen } from '@/components/ui/skeleton';
-import { Avatar } from '@/components/ui/avatar';
+import { TOUCH_LINK } from './platform-ui';
 
 const money = (minor: number) => formatMoney(minor, 'XOF');
 const today = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -25,9 +29,10 @@ const dateTime = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'shor
 
 const REASON_COLOR: Record<PlatformTodoReason, string> = {
   past_due: 'var(--color-late)',
-  trial_ending: 'var(--color-call)',
+  trial_expired: 'var(--color-late)',
+  trial_ending: 'var(--color-call-ink)',
   renewal_due: 'var(--color-progress)',
-  near_limit: 'var(--color-brand)',
+  near_limit: 'var(--color-ink-2)',
   inactive: 'var(--color-ink-3)',
 };
 const METHOD_COLOR: Record<PaymentMethod, string> = {
@@ -55,86 +60,90 @@ export function PlatformDashboardPage() {
       </SkeletonScreen>
     );
   }
-  if (query.isError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
+  if (query.isLoadingError) return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   const data = query.data;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4 sm:gap-6">
       <PageHeader
-        className="mb-0"
-        eyebrow={<span className="first-letter:uppercase">{today.format(new Date())}</span>}
+        compact
+        className="mb-0 max-sm:mb-0"
         title="Tableau de bord"
+        description={today.format(new Date())}
         actions={
-          <p className="inline-flex items-center gap-2 text-[13px] text-ink-3" title="Actualisé toutes les minutes">
+          <p className="inline-flex items-center gap-2 text-sm text-ink-3" title="Actualisé toutes les minutes">
             <span className="size-2 rounded-full bg-done" aria-hidden />
             Mis à jour à {clock.format(query.dataUpdatedAt)}
           </p>
         }
       />
+      <ClientSearch />
+      <Todo data={data} />
       <Hero data={data} />
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Todo data={data} className="lg:col-span-2" />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Accounts data={data} />
-      </div>
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Usage data={data} className="lg:col-span-2" />
         <Methods data={data} />
       </div>
+      <Usage data={data} />
       <Activity data={data} />
     </div>
   );
 }
 
-/** P1 : le revenu, sa tendance sur 12 mois et l'état du parc, d'un seul regard. */
+function ClientSearch() {
+  const router = useRouter();
+  const [q, setQ] = useState('');
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (q.trim()) router.push(`/plateforme/comptes?${new URLSearchParams({ q: q.trim() })}`);
+  }
+  return (
+    <form role="search" onSubmit={submit} className="flex max-w-xl gap-2">
+      <SearchField label="Rechercher un client" placeholder="Nom, téléphone, reçu…" value={q} onChange={setQ} className="flex-1" />
+      <Button type="submit" variant="secondary">
+        Chercher
+      </Button>
+    </form>
+  );
+}
+
+/** Spec 065, R4 : les quatre chiffres, puis la tendance sur 12 mois. */
 function Hero({ data }: { data: PlatformDashboard }) {
-  const { revenue, accounts, usage } = data;
+  const { revenue, accounts } = data;
   const trend = trendPercent(revenue.monthToDateMinor, revenue.previousMonthToDateMinor);
   const conversion = conversionRate(accounts.conversion);
-  const paying = accounts.byState.active + accounts.byState.past_due;
   return (
-    <section className="relative overflow-hidden rounded-[24px] bg-ink text-white shadow-[0_20px_50px_-24px_rgb(27_25_23/0.6)]">
-      <div aria-hidden className="pointer-events-none absolute -top-32 -right-24 size-[420px] rounded-full bg-brand/25 blur-[90px]" />
-      <div className="relative grid gap-8 p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:p-8">
-        <div className="flex flex-col justify-between gap-6">
-          <div>
-            <p className="text-[13px] font-medium text-white/55">Revenu mensuel récurrent</p>
-            <p className="tabular mt-2 text-[44px] leading-none font-semibold tracking-[-0.035em] lg:text-[52px]">{money(revenue.mrrMinor)}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px]">
-            <span className="text-white/55">Encaissé ce mois-ci</span>
-            <span className="tabular font-semibold">{money(revenue.monthToDateMinor)}</span>
-            {trend !== null && (
-              <span
-                className={cn(
-                  'tabular inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[12px] font-semibold',
-                  trend >= 0 ? 'bg-done/25 text-[#7ee2ad]' : 'bg-late/25 text-[#ffb4ab]',
-                )}
-                title="Par rapport au mois dernier, à la même date"
-              >
-                {trend >= 0 ? <ArrowUpRight className="size-3.5" aria-hidden /> : <ArrowDownRight className="size-3.5" aria-hidden />}
-                {trend >= 0 ? '+' : ''}
-                {trend} %
-              </span>
-            )}
-          </div>
-        </div>
-        <Sparkline months={revenue.months} />
-      </div>
-      <dl className="relative grid grid-cols-3 border-t border-white/10">
-        <HeroFigure label="Comptes payants" value={paying} detail={accounts.byState.past_due > 0 ? `dont ${accounts.byState.past_due} en retard` : 'tous à jour'} alert={accounts.byState.past_due > 0} />
-        <HeroFigure label="En essai" value={accounts.byState.trial} detail={conversion === null ? 'conversion à venir' : `${conversion} % convertis sur 90 j`} />
-        <HeroFigure label="Actifs sur 7 jours" value={usage.activeAccounts7d} detail="ont reçu une commande" />
+    <section aria-label="Chiffres clés" className="overflow-hidden rounded-(--radius-card) bg-ink text-white">
+      <dl className="grid grid-cols-2 gap-px bg-white/10 xl:grid-cols-[1.4fr_1.4fr_1fr_1fr]">
+        <HeroFigure className="max-sm:col-span-2" label="Revenu mensuel" value={money(revenue.mrrMinor)} detail="abonnements en cours, par mois" />
+        <HeroFigure
+          className="max-sm:col-span-2"
+          label="Encaissé ce mois-ci"
+          value={money(revenue.monthToDateMinor)}
+          detail={trend === null ? 'rien à comparer le mois dernier' : `${trend >= 0 ? '+' : ''}${trend} % contre le mois dernier à la même date`}
+          alert={trend !== null && trend < 0}
+        />
+        <HeroFigure
+          label="Comptes payants"
+          value={String(accounts.paying)}
+          detail={accounts.payingLate > 0 ? `dont ${accounts.payingLate} en retard` : accounts.paying > 0 ? 'tous à jour' : 'aucun paiement'}
+          alert={accounts.payingLate > 0}
+        />
+        <HeroFigure label="En essai" value={String(accounts.byState.trial)} detail={conversion === null ? 'conversion à venir' : `${conversion} % convertis sur 90 j`} />
       </dl>
+      <div className="border-t border-white/10 p-5 lg:p-6">
+        {revenue.months.some((row) => row.amountMinor > 0) ? <Sparkline months={revenue.months} /> : <p className="text-sm text-white/70">Aucun encaissement sur 12 mois.</p>}
+      </div>
     </section>
   );
 }
 
-function HeroFigure({ label, value, detail, alert }: { label: string; value: number; detail: string; alert?: boolean }) {
+function HeroFigure({ label, value, detail, alert, className }: { label: string; value: string; detail: string; alert?: boolean; className?: string }) {
   return (
-    <div className="border-white/10 px-6 py-5 not-first:border-l lg:px-8">
-      <dt className="text-[12px] font-medium text-white/55">{label}</dt>
-      <dd className="tabular mt-1 text-[26px] leading-tight font-semibold tracking-[-0.02em]">{value}</dd>
-      <dd className={cn('mt-0.5 truncate text-[12px]', alert ? 'text-[#ffb4ab]' : 'text-white/45')}>{detail}</dd>
+    <div className={cn('bg-ink px-5 py-4 lg:px-6 lg:py-6', className)}>
+      <dt className="text-sm text-white/70">{label}</dt>
+      <dd className="tabular mt-1 text-2xl leading-tight font-semibold whitespace-nowrap">{value}</dd>
+      <dd className={cn('mt-0.5 text-sm', alert ? 'text-late-soft' : 'text-white/60')}>{detail}</dd>
     </div>
   );
 }
@@ -155,20 +164,20 @@ function Sparkline({ months }: { months: PlatformDashboard['revenue']['months'] 
       <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="h-[150px] w-full overflow-visible" role="img" aria-label={`Encaissements sur 12 mois. ${description}`}>
         <defs>
           <linearGradient id="hero-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7ee2ad" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#7ee2ad" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--color-done-soft)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--color-done-soft)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d={area} fill="url(#hero-area)" />
-        <path d={line} fill="none" stroke="#7ee2ad" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke="var(--color-done-soft)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {points.map(([x, y], index) => (
           <circle key={months[index].month} cx={x} cy={y} r="10" fill="transparent">
             <title>{`${monthLabel(months[index].month)} : ${money(months[index].amountMinor)}`}</title>
           </circle>
         ))}
-        {last && <circle cx={last[0]} cy={last[1]} r="4" fill="#7ee2ad" stroke="#1b1917" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+        {last && <circle cx={last[0]} cy={last[1]} r="4" fill="var(--color-done-soft)" stroke="var(--color-ink)" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
       </svg>
-      <figcaption className="mt-2 flex justify-between text-[11px] font-medium tracking-wide text-white/40 uppercase">
+      <figcaption className="mt-2 flex justify-between text-xs font-medium tracking-wide text-white/40 uppercase">
         <span>{months[0] ? monthLabel(months[0].month) : ''}</span>
         <span>Encaissements · 12 mois</span>
         <span>{months.at(-1) ? monthLabel(months.at(-1)!.month) : ''}</span>
@@ -177,67 +186,79 @@ function Sparkline({ months }: { months: PlatformDashboard['revenue']['months'] 
   );
 }
 
-/** P2, R5 et R6 : les comptes à relancer, contactables en un geste. */
-function Todo({ data, className }: { data: PlatformDashboard; className?: string }) {
-  const counts = (Object.keys(TODO_TITLES) as PlatformTodoReason[])
-    .map((reason) => ({ reason, count: data.todo.filter((item) => item.reason === reason).length }))
-    .filter((row) => row.count > 0);
+const TODO_SHOWN = 8;
+
+/** Spec 050, P2 ; spec 065, R5 : qui relancer, combien, et par où. */
+function Todo({ data }: { data: PlatformDashboard }) {
+  const [all, setAll] = useState(false);
+  const { todo, payoutsToApprove } = data;
+  const total = todo.length + (payoutsToApprove ? 1 : 0);
   return (
-    <Card
-      title={`À traiter${data.todo.length > 0 ? ` · ${data.todo.length}` : ''}`}
-      className={className}
-      aside={
-        counts.length > 0 && (
-          <ul className="flex flex-wrap gap-x-3 gap-y-1">
-            {counts.map(({ reason, count }) => (
-              <li key={reason} className="inline-flex items-center gap-1.5">
-                <span className="size-1.5 rounded-full" style={{ background: REASON_COLOR[reason] }} aria-hidden />
-                {TODO_TITLES[reason]} <span className="tabular font-medium text-ink-2">{count}</span>
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    >
-      {data.todo.length === 0 ? (
+    <Card title="À traiter" aside={total > 0 && <span className="tabular">{total}</span>}>
+      {total === 0 ? (
         <EmptyState title="Rien à traiter" description="Aucun retard, aucune échéance proche, aucun compte inactif." />
       ) : (
-        <ul className="-mx-2 max-h-[392px] overflow-y-auto">
-          {data.todo.map((item) => {
-            const whatsapp = whatsappUrl(item.phone, todoMessage(item));
-            return (
-              <li key={`${item.tenantId}-${item.reason}`} className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-paper">
-                <Avatar tinted name={item.name} />
-                <div className="min-w-0 flex-1">
-                  <Link href={`/plateforme/comptes/${item.tenantId}`} className="block truncate text-[14px] font-medium text-ink underline-offset-4 hover:underline">
-                    {item.name}
-                  </Link>
-                  <p className="truncate text-[13px] text-ink-3">
-                    <span className="font-medium" style={{ color: REASON_COLOR[item.reason] }}>
-                      {TODO_TITLES[item.reason]}
-                    </span>
-                    {' · '}
-                    {todoDetail(item)}
-                  </p>
-                </div>
-                {whatsapp && (
-                  <a
-                    href={whatsapp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Écrire à ${item.name} sur WhatsApp`}
-                    title="Écrire sur WhatsApp"
-                    className="grid size-9 shrink-0 place-items-center rounded-full text-done ring-1 ring-line transition-colors hover:bg-done hover:text-white hover:ring-done"
-                  >
-                    <MessageCircle className="size-4" aria-hidden />
-                  </a>
-                )}
-              </li>
-            );
-          })}
+        <ul className="-my-3 divide-y divide-line">
+          {payoutsToApprove && (
+            <li>
+              <Link href={`/plateforme/parrainage?onglet=versements&mois=${payoutsToApprove.month}`} className="flex min-h-11 items-center justify-between gap-3 py-3 text-sm">
+                <span className="font-medium text-ink">
+                  {payoutsToApprove.count} versement{payoutsToApprove.count > 1 ? 's' : ''} de parrainage à valider
+                </span>
+                <span className="tabular flex shrink-0 items-center gap-1 font-semibold text-ink">
+                  {money(payoutsToApprove.netMinor)}
+                  <ChevronRight className="size-4 text-ink-3" aria-hidden />
+                </span>
+              </Link>
+            </li>
+          )}
+          {(all ? todo : todo.slice(0, TODO_SHOWN)).map((item) => (
+            <TodoLine key={`${item.tenantId}-${item.reason}`} item={item} />
+          ))}
         </ul>
       )}
+      {!all && todo.length > TODO_SHOWN && (
+        <Button variant="secondary" className="mt-6 self-center" onClick={() => setAll(true)}>
+          Voir les {todo.length}
+        </Button>
+      )}
     </Card>
+  );
+}
+
+function TodoLine({ item }: { item: PlatformTodoItem }) {
+  const whatsapp = whatsappUrl(item.phone, todoMessage(item));
+  const href = `/plateforme/comptes/${item.tenantId}`;
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+      <div className="min-w-0 flex-1 basis-56 text-sm">
+        <div className="flex items-baseline justify-between gap-3">
+          <Link href={href} className={cn(TOUCH_LINK, 'min-w-0 truncate font-medium text-ink')}>
+            {item.name}
+          </Link>
+          {item.expectedMinor !== undefined && <span className="tabular shrink-0 font-semibold text-ink">{money(item.expectedMinor)}</span>}
+        </div>
+        <p className="text-ink-2">
+          <span className="font-medium" style={{ color: REASON_COLOR[item.reason] }}>
+            {TODO_TITLES[item.reason]}
+          </span>{' '}
+          {todoDetail(item)}
+        </p>
+      </div>
+      <div className="flex gap-2 max-sm:w-full sm:w-64 sm:justify-end">
+        {whatsapp && (
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`Écrire à ${item.name} sur WhatsApp`} className={buttonClass('secondary', 'sm', 'max-sm:flex-1')}>
+            <MessageCircle className="size-4 text-done" aria-hidden />
+            WhatsApp
+          </a>
+        )}
+        {item.expectedMinor !== undefined && (
+          <ButtonLink href={`${href}${PAYMENT_ANCHOR}`} aria-label={`Encaisser ${item.name}`} variant="secondary" size="sm" className="max-sm:flex-1">
+            Encaisser
+          </ButtonLink>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -257,11 +278,11 @@ function Legend({ rows }: { rows: { key: string; label: string; color: string; v
   return (
     <ul className="mt-4 flex flex-col gap-2.5">
       {rows.map((row) => (
-        <li key={row.key} className="flex items-center gap-2.5 text-[14px]">
+        <li key={row.key} className="flex items-center gap-2.5 text-sm">
           <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: row.color }} aria-hidden />
           <span className="flex-1 text-ink">{row.label}</span>
           <span className="tabular text-ink">{row.value}</span>
-          <span className="tabular w-10 text-right text-[12px] text-ink-3">{row.share} %</span>
+          <span className="tabular w-10 text-right text-xs text-ink-3">{row.share} %</span>
         </li>
       ))}
     </ul>
@@ -280,12 +301,12 @@ function Accounts({ data }: { data: PlatformDashboard }) {
     <Card title="Comptes par formule" aside={<span className="tabular">{total} au total</span>}>
       <StackedBar parts={parts} label={accounts.byPlan.map((row) => `${row.name} : ${row.count}`).join(', ')} />
       <Legend rows={accounts.byPlan.map((row) => ({ key: row.plan, label: row.name, color: colors.get(row.plan)!, value: String(row.count), share: share(row.count, total) }))} />
-      <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-line pt-4">
+      <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4">
         <SmallFigure label="Nouveaux" value={accounts.newThisMonth} tone={accounts.newThisMonth > 0 ? 'text-done' : undefined} prefix="+" />
         <SmallFigure label="Perdus" value={accounts.lostThisMonth} tone={accounts.lostThisMonth > 0 ? 'text-late' : undefined} prefix="−" />
         <SmallFigure label="Suspendus" value={accounts.byState.suspended} />
       </dl>
-      <p className="mt-1.5 text-[12px] text-ink-3">Mouvements de ce mois-ci</p>
+      <p className="mt-1.5 text-xs text-ink-3">Mouvements de ce mois-ci</p>
     </Card>
   );
 }
@@ -293,8 +314,8 @@ function Accounts({ data }: { data: PlatformDashboard }) {
 function SmallFigure({ label, value, tone, prefix }: { label: string; value: number; tone?: string; prefix?: string }) {
   return (
     <div>
-      <dt className="text-[12px] text-ink-3">{label}</dt>
-      <dd className={cn('tabular mt-0.5 text-[20px] font-semibold tracking-[-0.02em]', tone ?? 'text-ink')}>
+      <dt className="text-xs text-ink-3">{label}</dt>
+      <dd className={cn('tabular mt-0.5 text-xl font-semibold tracking-[-0.02em]', tone ?? 'text-ink')}>
         {value > 0 && prefix}
         {value}
       </dd>
@@ -307,7 +328,7 @@ function Methods({ data }: { data: PlatformDashboard }) {
   return (
     <Card title="Moyens de paiement" aside="ce mois-ci">
       {byMethod.length === 0 ? (
-        <p className="text-[14px] text-ink-3">Aucun paiement ce mois-ci.</p>
+        <p className="text-sm text-ink-3">Aucun paiement ce mois-ci.</p>
       ) : (
         <>
           <StackedBar
@@ -332,8 +353,8 @@ function Usage({ data, className }: { data: PlatformDashboard; className?: strin
   const total = usage.ordersByDay.reduce((sum, row) => sum + row.count, 0);
   const best = Math.max(1, ...usage.topAccounts.map((row) => row.orders));
   return (
-    <Card title="Commandes sur 30 jours" aside={<span className="tabular">{total.toLocaleString('fr-FR')} au total</span>} className={className}>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <Card title="Commandes sur 30 jours" aside={<span className="tabular">{total.toLocaleString('fr-FR')} au total, {usage.activeAccounts7d} compte{usage.activeAccounts7d > 1 ? 's' : ''} actif{usage.activeAccounts7d > 1 ? 's' : ''} sur 7 jours</span>} className={className}>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <SeriesChart
           kind="area"
           rows={rows}
@@ -343,12 +364,12 @@ function Usage({ data, className }: { data: PlatformDashboard; className?: strin
         />
         {usage.topAccounts.length > 0 && (
           <div>
-            <h3 className="text-[12px] font-medium tracking-wide text-ink-3 uppercase">Les plus actifs</h3>
-            <ol className="mt-3 flex flex-col gap-3">
+            <h3 className="text-xs font-medium tracking-wide text-ink-3 uppercase">Les plus actifs</h3>
+            <ol className="mt-3 flex flex-col gap-4">
               {usage.topAccounts.map((row, index) => (
-                <li key={row.tenantId} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-2 text-[14px]">
-                  <span className="tabular text-[12px] text-ink-3">{index + 1}</span>
-                  <Link href={`/plateforme/comptes/${row.tenantId}`} className="truncate text-ink underline-offset-4 hover:underline">
+                <li key={row.tenantId} className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-x-2 text-sm">
+                  <span className="tabular text-xs text-ink-3">{index + 1}</span>
+                  <Link href={`/plateforme/comptes/${row.tenantId}`} className={cn(TOUCH_LINK, 'truncate text-ink')}>
                     {row.name}
                   </Link>
                   <span className="tabular text-ink-2">{row.orders.toLocaleString('fr-FR')}</span>
@@ -373,18 +394,18 @@ function Activity({ data }: { data: PlatformDashboard }) {
       <ol className="-my-2 divide-y divide-line">
         {data.recentActivity.map((entry) => (
           <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
-            <p className="min-w-0 text-[14px] text-ink">
+            <p className="min-w-0 text-sm text-ink">
               <span className="font-medium">{actionLabel(entry.action)}</span>
               {entry.tenantId && entry.tenantName && (
                 <>
                   {' · '}
-                  <Link href={`/plateforme/comptes/${entry.tenantId}`} className="text-ink-2 underline-offset-4 hover:underline">
+                  <Link href={`/plateforme/comptes/${entry.tenantId}`} className={cn(TOUCH_LINK, 'text-ink-2')}>
                     {entry.tenantName}
                   </Link>
                 </>
               )}
             </p>
-            <p className="tabular shrink-0 text-[13px] text-ink-3">
+            <p className="tabular shrink-0 text-sm text-ink-3">
               {dateTime.format(new Date(entry.createdAt))}
               {entry.adminName && ` · ${entry.adminName}`}
             </p>
