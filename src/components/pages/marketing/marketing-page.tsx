@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import carteClient from '@/assets/marketing/carte-client.webp';
 import { Brand } from '@/components/layouts/brand';
+import { offerLines } from '@/components/pages/event-pass/event-pass-logic';
 import { whatsappLink } from '@/components/pages/subscription/subscription-logic';
 import { ButtonLink } from '@/components/ui/button-link';
 import { LEGAL_CONTACT } from '@/constants/legal';
@@ -89,13 +90,21 @@ function Hero() {
   );
 }
 
+const PRICE_CARD = 'rounded-(--radius-card) bg-surface px-6 py-5 ring-1 ring-line';
+
+function Price({ amountMinor, period }: { amountMinor: number; period: string }) {
+  return (
+    <p className="mt-1 text-ink-2">
+      <span className="tabular text-3xl font-semibold tracking-tight whitespace-nowrap text-ink">{formatMoney(amountMinor, 'XOF')}</span> {period}
+    </p>
+  );
+}
+
 function Plan({ plan, previous }: { plan: PublicPlan; previous: PublicPlan | undefined }) {
   return (
-    <li className="rounded-(--radius-card) bg-surface px-6 py-5 ring-1 ring-line">
+    <li className={PRICE_CARD}>
       <h3 className="text-lg font-semibold text-ink">{plan.name}</h3>
-      <p className="mt-1 text-ink-2">
-        <span className="tabular text-3xl font-semibold tracking-tight whitespace-nowrap text-ink">{formatMoney(plan.monthlyPriceMinor, 'XOF')}</span> par mois
-      </p>
+      <Price amountMinor={plan.monthlyPriceMinor} period="par mois" />
       <ul className="mt-3 flex flex-col gap-1 font-medium text-ink">
         {limitLines(plan).map((line) => (
           <li key={line}>{line}</li>
@@ -118,13 +127,71 @@ function Plan({ plan, previous }: { plan: PublicPlan; previous: PublicPlan | und
   );
 }
 
-function EventLine({ offers }: { offers: EventOffer[] }) {
-  if (offers.length === 0) return null;
-  const lowestPrice = Math.min(...offers.map((offer) => offer.priceMinor));
+function EventOfferCard({ offer }: { offer: EventOffer }) {
   return (
-    <Link href="/inscription?type=evenement" className="mt-3 flex min-h-11 items-center text-ink underline underline-offset-4">
-      Un seul événement ? Dès {formatMoney(lowestPrice, 'XOF')}, sans abonnement.
-    </Link>
+    <li className={PRICE_CARD}>
+      <h3 className="text-lg font-semibold text-ink">{offer.name}</h3>
+      <Price amountMinor={offer.priceMinor} period="une fois" />
+      <ul className="mt-3 flex flex-col gap-1 font-medium text-ink">
+        {offerLines(offer).map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+const PRICE_TAB =
+  'relative flex h-12 cursor-pointer items-center justify-center rounded-lg px-4 font-medium text-ink-2 has-checked:bg-surface has-checked:text-ink has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand';
+const PRICE_TAB_INPUT = 'absolute inset-0 size-full cursor-pointer opacity-0';
+
+function PriceTabs() {
+  return (
+    <fieldset className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1 sm:w-96">
+      <legend className="sr-only">Type d’offre</legend>
+      <label className={PRICE_TAB}>
+        <input type="radio" name="offre" defaultChecked className={PRICE_TAB_INPUT} />
+        Abonnement
+      </label>
+      <label className={PRICE_TAB}>
+        <input type="radio" name="offre" id="offre-evenementiel" className={PRICE_TAB_INPUT} />
+        Événementiel
+      </label>
+    </fieldset>
+  );
+}
+
+function SubscriptionPanel({ plans }: { plans: PublicPlan[] }) {
+  return (
+    <div className="mt-4 group-has-[#offre-evenementiel:checked]/prix:hidden">
+      {plans.length === 0 ? (
+        <WhatsAppLink>Demander les prix sur WhatsApp</WhatsAppLink>
+      ) : (
+        <ul aria-label="Abonnement" className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
+          {plans.map((plan, index) => (
+            <Plan key={plan.name} plan={plan} previous={plans[index - 1]} />
+          ))}
+        </ul>
+      )}
+      <div className="mt-6 lg:mt-8">
+        <Actions />
+      </div>
+    </div>
+  );
+}
+
+function EventPanel({ offers }: { offers: EventOffer[] }) {
+  return (
+    <div className="mt-4 hidden group-has-[#offre-evenementiel:checked]/prix:block">
+      <ul aria-label="Événementiel" className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
+        {offers.map((offer) => (
+          <EventOfferCard key={offer.key} offer={offer} />
+        ))}
+      </ul>
+      <ButtonLink href="/inscription?type=evenement" size="lg" className="mt-6 px-8 max-sm:w-full lg:mt-8">
+        Préparer mon événement
+      </ButtonLink>
+    </div>
   );
 }
 
@@ -133,30 +200,17 @@ interface MarketingPageProps {
   eventOffers: EventOffer[];
 }
 
-function Plans({ plans, eventOffers }: MarketingPageProps) {
+function Prices({ plans, eventOffers }: MarketingPageProps) {
+  const hasEventOffers = eventOffers.length > 0;
   return (
-    <section id="prix" aria-labelledby="prix-titre" className={`${PAGE_WIDTH} scroll-mt-20 py-12 lg:py-20`}>
+    <section id="prix" aria-labelledby="prix-titre" className={`${PAGE_WIDTH} group/prix scroll-mt-20 py-12 lg:py-20`}>
       <h2 id="prix-titre" className={SECTION_TITLE}>
-        Un prix par mois, selon votre salle.
+        Combien ça coûte ?
       </h2>
-      {plans.length === 0 ? (
-        <div className="mt-4">
-          <WhatsAppLink>Demander les prix sur WhatsApp</WhatsAppLink>
-        </div>
-      ) : (
-        <>
-          <p className="mt-3 text-lg text-ink-2">QR, écran du serveur et caisse compris.</p>
-          <ul className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
-            {plans.map((plan, index) => (
-              <Plan key={plan.name} plan={plan} previous={plans[index - 1]} />
-            ))}
-          </ul>
-          <EventLine offers={eventOffers} />
-        </>
-      )}
-      <div className="mt-6 lg:mt-8">
-        <Actions />
-      </div>
+      <p className="mt-3 text-lg text-ink-2">QR, écran du serveur et caisse compris.</p>
+      {hasEventOffers && <PriceTabs />}
+      <SubscriptionPanel plans={plans} />
+      {hasEventOffers && <EventPanel offers={eventOffers} />}
     </section>
   );
 }
@@ -219,7 +273,7 @@ export function MarketingPage({ plans, eventOffers }: MarketingPageProps) {
       <main>
         <Hero />
         <TableFour />
-        <Plans plans={plans} eventOffers={eventOffers} />
+        <Prices plans={plans} eventOffers={eventOffers} />
         <Questions />
       </main>
       <Footer />

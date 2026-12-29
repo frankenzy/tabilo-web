@@ -96,9 +96,10 @@ test('CA-069-21 et CA-069-22 — de l’accueil aux pass', async ({ page }) => {
   // L'accueil est gardé une minute : la première lecture peut dater du build, sans API.
   await expect(async () => {
     await page.goto('/');
-    await expect(page.getByText(/Un seul événement \? Dès 5.000.F.CFA, sans abonnement\./)).toBeVisible({ timeout: 2_000 });
+    await page.getByText('Événementiel', { exact: true }).click({ timeout: 2_000 });
+    await expect(page.locator('#prix').getByText(/^5.000.F.CFA$/)).toBeVisible({ timeout: 2_000 });
   }).toPass();
-  await page.getByRole('link', { name: /Un seul événement/ }).click();
+  await page.getByRole('link', { name: 'Préparer mon événement' }).click();
   await expect(page.getByRole('heading', { name: 'Préparer mon événement' })).toBeVisible();
   await expect(page.getByLabel('Code de parrainage (facultatif)')).toBeHidden();
   await page.getByText('Mon restaurant', { exact: true }).click();

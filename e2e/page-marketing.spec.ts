@@ -6,11 +6,13 @@ const API = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3090'}/api/v
 const SECTIONS = [
   'Scanner, c’est commander.',
   'De la table à la caisse.',
-  'Un prix par mois, selon votre salle.',
+  'Combien ça coûte ?',
   'Avant de commencer',
 ];
 const knob = (page: Page) => page.getByRole('button', { name: /^Commander, 4/ });
 const waiter = (page: Page) => page.getByTestId('marketing-serveur');
+const planCards = (page: Page) => page.locator('#prix').getByRole('list', { name: 'Abonnement', exact: true }).locator('> li');
+const eventCards = (page: Page) => page.locator('#prix').getByRole('list', { name: 'Événementiel' }).locator('> li');
 const manager = (page: Page) => page.getByTestId('marketing-gerant');
 
 async function dragKnob(page: Page, ratio: number) {
@@ -81,12 +83,36 @@ test('CA-066-05 — les formules affichées sont celles de l’API', async ({ pa
   const plans = (await (await request.get(`${API}plans`)).json()) as { name: string; monthlyPriceMinor: number }[];
   expect(plans.length).toBeGreaterThan(0);
   await page.goto('/');
-  const cards = page.locator('#prix > ul > li');
+  const cards = planCards(page);
   await expect(cards).toHaveCount(plans.length);
   for (const [index, plan] of plans.entries()) {
     await expect(cards.nth(index).getByRole('heading')).toHaveText(plan.name);
     expect((await cards.nth(index).innerText()).replace(/\s/g, '')).toContain(`${plan.monthlyPriceMinor}FCFA`);
   }
+});
+
+test('CA-066-17 — deux onglets : l’abonnement d’abord, l’événementiel au toucher et au clavier', async ({ page, request }) => {
+  const offers = (await (await request.get(`${API}event-offers`)).json()) as { name: string; priceMinor: number }[];
+  await page.goto('/');
+  const prices = page.locator('#prix');
+  await expect(prices.getByRole('radio', { name: 'Abonnement' })).toBeChecked();
+  await expect(planCards(page).first()).toBeVisible();
+  await expect(eventCards(page)).toHaveCount(0);
+
+  await prices.getByText('Événementiel', { exact: true }).click();
+  await expect(planCards(page)).toHaveCount(0);
+  await expect(eventCards(page)).toHaveCount(offers.length);
+  for (const [index, offer] of offers.entries()) {
+    await expect(eventCards(page).nth(index).getByRole('heading')).toHaveText(offer.name);
+    expect((await eventCards(page).nth(index).innerText()).replace(/\s/g, '')).toContain(`${offer.priceMinor}FCFA`);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+
+  await prices.getByRole('radio', { name: 'Événementiel' }).press('ArrowLeft');
+  await expect(planCards(page).first()).toBeVisible();
+  await prices.getByText('Événementiel', { exact: true }).click();
+  await prices.getByRole('link', { name: 'Préparer mon événement' }).click();
+  await expect(page).toHaveURL(/\/inscription\?type=evenement$/);
 });
 
 test('CA-066-07 — glisser la commande la fait arriver chez le serveur, puis en caisse, sans appeler l’API', async ({ page }) => {
@@ -125,7 +151,9 @@ test('CA-066-08 — tout se lit sans JavaScript', async ({ browser }) => {
   for (const name of SECTIONS) await expect(page.getByRole('heading', { name })).toHaveCount(1);
   await expect(waiter(page)).toContainText('Alloco poulet');
   await expect(manager(page)).toContainText('Reste à encaisser');
-  await expect(page.locator('#prix > ul > li').first()).toBeVisible();
+  await expect(planCards(page).first()).toBeVisible();
+  await page.locator('#prix').getByText('Événementiel', { exact: true }).click();
+  await expect(eventCards(page).first()).toBeVisible();
   await page.locator('summary', { hasText: 'Comment mes clients paient-ils' }).click();
   await expect(page.getByText('Comme aujourd’hui, auprès de votre équipe')).toBeVisible();
   await page.getByRole('link', { name: 'Se connecter' }).click();
@@ -148,8 +176,11 @@ for (const width of [360, 820, 1440]) {
     await page.goto('/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     if (width === 360) {
-      const tooSmall = await page.locator('a, button, summary').evaluateAll((targets) => targets.filter((target) => target.getBoundingClientRect().height < 44).map((target) => target.textContent));
-      expect(tooSmall).toEqual([]);
+      for (const tab of ['Abonnement', 'Événementiel']) {
+        await page.locator('#prix').getByText(tab, { exact: true }).click();
+        const tooSmall = await page.locator('a, button, summary, fieldset label').evaluateAll((targets) => targets.filter((target) => target.checkVisibility() && target.getBoundingClientRect().height < 44).map((target) => target.textContent));
+        expect(tooSmall).toEqual([]);
+      }
     }
     await page.context().close();
   });
@@ -221,7 +252,7 @@ test('CA-066-12 — sans nom de domaine, aucune page ne peut être indexée', as
 test('CA-066-05 — les cartes des formules ont la même hauteur, module ouvert ou non', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  const cards = page.locator('#prix > ul > li');
+  const cards = planCards(page);
   await expect(cards.first()).toBeVisible();
   const heights = () => cards.evaluateAll((items) => new Set(items.map((item) => Math.round(item.getBoundingClientRect().height))).size);
   expect(await heights()).toBe(1);
