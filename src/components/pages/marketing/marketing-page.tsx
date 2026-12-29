@@ -147,7 +147,7 @@ const PRICE_TAB_INPUT = 'absolute inset-0 size-full cursor-pointer opacity-0';
 
 function PriceTabs() {
   return (
-    <fieldset className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1 sm:w-96">
+    <fieldset className="mt-6 grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1">
       <legend className="sr-only">Type d’offre</legend>
       <label className={PRICE_TAB}>
         <input type="radio" name="offre" defaultChecked className={PRICE_TAB_INPUT} />
@@ -183,7 +183,7 @@ function SubscriptionPanel({ plans }: { plans: PublicPlan[] }) {
 function EventPanel({ offers }: { offers: EventOffer[] }) {
   return (
     <div className="mt-4 hidden group-has-[#offre-evenementiel:checked]/prix:block">
-      <ul aria-label="Événementiel" className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
+      <ul aria-label="Événementiel" className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
         {offers.map((offer) => (
           <EventOfferCard key={offer.key} offer={offer} />
         ))}
