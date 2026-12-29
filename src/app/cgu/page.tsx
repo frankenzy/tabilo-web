@@ -28,7 +28,7 @@ export default function Page() {
       <h2>3. Formules, essai et paiement</h2>
       <ul>
         <li>Le service est proposé par abonnement mensuel ou par pass d’événement. Les formules, leur contenu et leur prix sont affichés dans la page « Abonnement ».</li>
-        <li>Un essai gratuit de 3 jours est ouvert à l’inscription.</li>
+        <li>Un essai gratuit de 3 jours, limité à 10 commandes, est ouvert à l’inscription, une seule fois par numéro de téléphone.</li>
         <li>
           L’abonnement se paie d’avance, pour 1, 3, 6 ou 12 mois, auprès de l’éditeur (espèces, Mobile Money ou virement) ; un reçu est remis pour chaque
           paiement.

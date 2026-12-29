@@ -1,4 +1,5 @@
 import { expect, request as apiRequest, test, type Browser, type Page } from '@playwright/test';
+import { uniquePhone } from './unique-phone';
 
 /** Spec 067 — écran du client à table, avec l'API locale. */
 const API = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3090'}/api/v1/`;
@@ -24,7 +25,7 @@ async function call<T = Json>(method: string, path: string, data?: object): Prom
 test.beforeAll(async () => {
   const registered = await call<{ accessToken: string }>('POST', 'auth/register', {
     organizationName: 'Maquis Lisible', establishmentName: 'Maquis Lisible', firstName: 'Awa', lastName: 'Koné',
-    phone: '07 08 09 10 11', email: `client-${Date.now()}@example.test`, password: 'Motdepasse-gerant-1', acceptTerms: true,
+    phone: uniquePhone(), email: `client-${Date.now()}@example.test`, password: 'Motdepasse-gerant-1', acceptTerms: true,
   });
   staff = { Authorization: `Bearer ${registered.accessToken}` };
   const me = await call<{ memberships: { establishment: { id: string } }[] }>('GET', 'auth/me');

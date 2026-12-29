@@ -186,7 +186,7 @@ function Subscription({ tenant, onChanged, onDecide }: SectionProps & { onChange
             className="h-12"
             loading={extend.isPending}
             disabled={tenant.eventMode}
-            title={tenant.eventMode ? 'Compte en mode événement' : undefined}
+            title={tenant.eventMode ? 'Compte en mode événement' : 'Lève aussi la limite de 10 commandes de l’essai'}
             onClick={() => {
               const value = Number(days);
               if (!Number.isInteger(value) || value < 1 || value > 90) return toast.error('De 1 à 90 jours');

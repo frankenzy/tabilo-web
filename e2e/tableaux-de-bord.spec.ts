@@ -1,4 +1,5 @@
 import { expect, request as playwrightRequest, test, type APIRequestContext, type Browser, type Locator, type Page } from '@playwright/test';
+import { uniquePhone } from './unique-phone';
 
 /** Spec 063 — tableaux de bord du gérant et du propriétaire. Les calculs sont vérifiés côté API (test/sales.e2e-spec.ts). */
 const API = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3090'}/api/v1/`;
@@ -104,7 +105,7 @@ async function changeDemands(page: Page, change: (demand: Demand, index: number)
 test.beforeAll(async ({ browser }) => {
   api = await playwrightRequest.newContext({ baseURL: API });
   const registered = await call<{ accessToken: string }>('post', 'auth/register', {}, {
-    organizationName: 'Bord SARL', establishmentName: 'Chez Bord', firstName: 'Awa', lastName: 'Koné', phone: '07 08 09 10 11', email: OWNER, password: PASSWORD, acceptTerms: true,
+    organizationName: 'Bord SARL', establishmentName: 'Chez Bord', firstName: 'Awa', lastName: 'Koné', phone: uniquePhone(), email: OWNER, password: PASSWORD, acceptTerms: true,
   });
   auth = { Authorization: `Bearer ${registered.accessToken}` };
   const me = await call<{ memberships: { establishment: { id: string } }[] }>('get', 'auth/me', auth);

@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { uniquePhone } from './unique-phone';
 
 /** Spec 061 — socle de l'interface : tailles au doigt, durées, squelettes, clavier. */
 const OWNER = { email: `socle-${Date.now()}@example.test`, password: 'Motdepasse-gerant-1' };
@@ -53,7 +54,7 @@ test.beforeAll(async ({ browser }) => {
   await desk.getByRole('button', { name: 'Suivant' }).click();
   await desk.getByLabel('Prénom').fill('Aya');
   await desk.getByLabel('Nom', { exact: true }).fill('Koné');
-  await desk.getByLabel('Téléphone').fill('07 08 09 10 12');
+  await desk.getByLabel('Téléphone').fill(uniquePhone());
   await desk.getByLabel('Adresse e-mail').fill(OWNER.email);
   await desk.getByLabel('Mot de passe', { exact: true }).fill(OWNER.password);
   await desk.getByRole('checkbox', { name: /J’accepte les conditions/ }).check();

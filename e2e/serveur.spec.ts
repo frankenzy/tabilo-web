@@ -1,12 +1,20 @@
 import { expect, request as playwrightRequest, test, type APIRequestContext, type Page, type WebSocketRoute } from '@playwright/test';
+import { uniquePhone } from './unique-phone';
 
-/** Spec 062 — écran « Commandes » du serveur, sur un téléphone de 360 px. */
+/**
+ * Spec 062 — écran « Commandes » du serveur, sur un téléphone de 360 px.
+ * Passe plus de dix commandes : un administrateur de la plateforme prolonge l'essai (E2E_PLATFORM_EMAIL, E2E_PLATFORM_PASSWORD).
+ */
 const API = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3090'}/api/v1/`;
+const EMAIL = process.env.E2E_PLATFORM_EMAIL ?? '';
+const ADMIN_PASSWORD = process.env.E2E_PLATFORM_PASSWORD ?? '';
 const stamp = Date.now();
 const PASSWORD = 'Motdepasse-gerant-1';
 const WAITER = { email: `koffi-${stamp}@example.test`, password: 'Motdepasse-koffi-2' };
 const PHONE = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, locale: 'fr-FR' };
 const money = (text: string) => new RegExp(text.replace(/ /g, '[\\s\\u00a0\\u202f]'));
+
+test.skip(!EMAIL || !ADMIN_PASSWORD, 'Administrateur de la plateforme non fourni.');
 
 interface Named {
   id: string;
@@ -78,11 +86,13 @@ test.beforeAll(async ({ browser }) => {
   api = await playwrightRequest.newContext({ baseURL: API });
   const email = `salle-${stamp}@example.test`;
   const registered = await call<{ accessToken: string }>('post', 'auth/register', {}, {
-    organizationName: 'Salle SARL', establishmentName: 'Chez Salle', firstName: 'Awa', lastName: 'Koné', phone: '07 08 09 10 11', email, password: PASSWORD, acceptTerms: true,
+    organizationName: 'Salle SARL', establishmentName: 'Chez Salle', firstName: 'Awa', lastName: 'Koné', phone: uniquePhone(), email, password: PASSWORD, acceptTerms: true,
   });
   staff = { Authorization: `Bearer ${registered.accessToken}` };
-  const me = await call<{ memberships: { establishment: { id: string } }[] }>('get', 'auth/me', staff);
+  const me = await call<{ tenant: { id: string }; memberships: { establishment: { id: string } }[] }>('get', 'auth/me', staff);
   base = `establishments/${me.memberships[0].establishment.id}`;
+  await call('post', 'platform/auth/login', {}, { email: EMAIL, password: ADMIN_PASSWORD });
+  await call('post', `platform/tenants/${me.tenant.id}/extend`, {}, { days: 1 });
   await call('patch', base, staff, { requestCooldownSeconds: 0, maxActiveRequestsPerTable: 20, maxRequestsPerSession: 200 });
   const category = await call<Named>('post', `${base}/menu/categories`, staff, { name: 'Plats' });
   itemId = (await call<Named>('post', `${base}/menu/items`, staff, { categoryId: category.id, name: 'Garba', priceMinor: 1500 })).id;

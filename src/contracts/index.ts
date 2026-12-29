@@ -58,6 +58,8 @@ export interface AccountInfo {
   state: AccountState;
   /** Spec 069 : le compte vit de pass d'événement ; `state` vaut alors `suspended`. */
   eventMode?: boolean;
+  /** Spec 070 : commandes d'essai ; `max` à 0 quand le numéro a déjà eu un essai, `null` sans limite. */
+  trialOrders?: { used: number; max: number } | null;
   paidUntil: string;
   graceUntil: string;
   features: PlanFeature[];

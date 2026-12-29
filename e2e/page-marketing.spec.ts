@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { uniquePhone } from './unique-phone';
 
 /** Spec 066 — page marketing, sur un téléphone de 360 px, avec l'API locale et ses formules. */
 const PHONE = { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true };
@@ -34,7 +35,7 @@ test('CA-066-01 — l’essentiel tient dans le premier écran', async ({ page }
   const visible = [
     page.getByRole('heading', { level: 1 }),
     page.getByRole('link', { name: 'Créer mon établissement' }).first(),
-    page.getByText('Essai gratuit de 3 jours').first(),
+    page.getByText('Essai gratuit : 3 jours, 10 commandes').first(),
     page.getByRole('link', { name: 'Se connecter' }),
   ];
   for (const target of visible) await expect(target).toBeInViewport({ ratio: 1 });
@@ -44,7 +45,7 @@ test('CA-066-02 — l’ancienne adresse mène à la connexion, puis à la page 
   const email = `marketing-${Date.now()}@example.test`;
   const password = 'Motdepasse-gerant-1';
   const registered = await request.post(`${API}auth/register`, {
-    data: { organizationName: 'Vitrine SARL', establishmentName: 'Chez Vitrine', firstName: 'Awa', lastName: 'Koné', phone: '07 08 09 10 11', email, password, acceptTerms: true },
+    data: { organizationName: 'Vitrine SARL', establishmentName: 'Chez Vitrine', firstName: 'Awa', lastName: 'Koné', phone: uniquePhone(), email, password, acceptTerms: true },
   });
   expect(registered.ok()).toBe(true);
 
@@ -234,7 +235,7 @@ test('CA-066-11 — le lien partagé porte une image, un titre et une descriptio
     await page.goto(path);
     const meta = (property: string) => page.locator(`meta[property="og:${property}"]`).getAttribute('content');
     expect(await meta('title')).toContain('vos clients commandent');
-    expect(await meta('description')).toContain('Essai gratuit de 3 jours');
+    expect(await meta('description')).toContain('Essai gratuit : 3 jours, 10 commandes');
     expect([await meta('image:width'), await meta('image:height')]).toEqual(['1200', '630']);
     const image = (await meta('image'))!;
     expect(image).toMatch(/^https?:\/\//);

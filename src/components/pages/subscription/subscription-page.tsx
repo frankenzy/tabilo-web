@@ -5,6 +5,7 @@ import { Check, Download, Lock, MessageCircle, Receipt as ReceiptIcon } from 'lu
 import Link from 'next/link';
 import { Badge, Button, buttonClass, Card, ErrorState, PageHeader, Spinner } from '@/components/ui';
 import type { SubscriptionOverview } from '@/contracts';
+import { useAccount } from '@/hooks/use-account';
 import { estKey, useEstablishmentId } from '@/hooks/use-establishment';
 import { cn } from '@/lib/utils';
 import { EventOfferCard } from '@/components/pages/event-pass/event-offer-card';
@@ -22,6 +23,7 @@ const limit = (max: number | null) => (max === null ? 'illimité' : String(max))
 export function SubscriptionPage() {
   const establishmentId = useEstablishmentId();
   const query = useQuery({ queryKey: estKey(establishmentId, 'subscription'), queryFn: () => subscriptionApi.overview(establishmentId) });
+  const withoutTrial = useAccount()?.trialOrders?.max === 0;
 
   if (query.isPending) return <Spinner />;
   if (query.isError) {
@@ -36,15 +38,16 @@ export function SubscriptionPage() {
     return <ErrorState message={errorMessage(query.error)} onRetry={() => void query.refetch()} />;
   }
   const data = query.data;
+  const hasPlan = !data.eventMode && !withoutTrial;
   return (
     <>
       <PageHeader title="Abonnement" description="Votre formule, ce que vous utilisez et vos paiements." />
       <div className="grid max-w-5xl gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-5">
           <ReferralBenefitCard data={data} />
-          {!data.eventMode && <CurrentPlan data={data} />}
+          {hasPlan && <CurrentPlan data={data} />}
           <EventOffers />
-          <Catalog data={data} />
+          <Catalog data={data} hasPlan={hasPlan} />
         </div>
         <div className="flex flex-col gap-5">
           <Payments data={data} />
@@ -136,13 +139,13 @@ function CurrentPlan({ data }: { data: SubscriptionOverview }) {
   );
 }
 
-function Catalog({ data }: { data: SubscriptionOverview }) {
+function Catalog({ data, hasPlan }: { data: SubscriptionOverview; hasPlan: boolean }) {
   return (
     <Card className="p-5">
       <h2 className="text-[15px] font-semibold text-ink">Les formules</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {data.catalog.map((definition) => {
-          const plan = { ...definition, current: definition.current && !data.eventMode };
+          const plan = { ...definition, current: definition.current && hasPlan };
           const saving = firstPaymentSaving(data, plan.monthlyPriceMinor, 1);
           return (
             <div key={plan.key} className={cn('rounded-xl p-4 ring-1', plan.current ? 'bg-ink text-white ring-ink' : 'bg-surface ring-line')}>

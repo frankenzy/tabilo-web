@@ -1,4 +1,5 @@
 import { expect, request as playwrightRequest, test, type Page } from '@playwright/test';
+import { uniquePhone } from './unique-phone';
 
 /**
  * Spec 069 — Pass Événement, de la demande à la première commande.
@@ -117,5 +118,26 @@ test('CA-069-21 et CA-069-22 — de l’accueil aux pass', async ({ page }) => {
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Créer mon compte' }).click();
   await expect(page).toHaveURL(/\/app\/evenement$/);
+  await expect(page.getByRole('button', { name: 'Prendre le pass Événement 25' })).toBeVisible();
+});
+
+test('CA-070-06 — numéro déjà utilisé : pas d’essai, les pass restent ouverts et la session tient', async ({ page, request }) => {
+  const phone = uniquePhone();
+  const signup = (name: string) =>
+    request.post(`${API}auth/register`, {
+      data: { organizationName: name, establishmentName: name, firstName: 'Awa', lastName: 'Koné', phone, email: `${name}-${stamp}@example.test`, password: PASSWORD, acceptTerms: true },
+    });
+  expect((await signup('premier')).ok()).toBe(true);
+  expect((await signup('second')).ok()).toBe(true);
+  let renewals = 0;
+  page.on('request', (sent) => {
+    if (sent.url().endsWith('/auth/refresh')) renewals += 1;
+  });
+  await signIn(page, '/login', `second-${stamp}@example.test`, PASSWORD);
+  await expect(page).toHaveURL(/\/app\/abonnement$/);
+  await expect(page.getByRole('status').filter({ hasText: 'Ce numéro a déjà eu un essai gratuit.' })).toBeVisible();
+  await page.waitForTimeout(1_500);
+  expect(renewals).toBeLessThanOrEqual(2);
+  await page.goto('/app/evenement');
   await expect(page.getByRole('button', { name: 'Prendre le pass Événement 25' })).toBeVisible();
 });

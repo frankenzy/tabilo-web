@@ -38,6 +38,11 @@ export function featurePlanName(account: AccountInfo | undefined, feature: PlanF
 
 export type Banner = { tone: 'info' | 'warn' | 'danger'; title: string; detail: string | null } | null;
 
+function endingTitle({ state, trialOrders }: AccountInfo, end: string): string {
+  if (state !== 'trial') return `Votre abonnement se termine le ${end}.`;
+  return trialOrders ? `Essai : ${trialOrders.used}/${trialOrders.max} commandes, fin le ${end}.` : `Votre essai se termine le ${end}.`;
+}
+
 /**
  * Spec 035, R5 : bandeau de l'espace pro. 7 jours avant l'échéance (ambre), pendant la grâce (rouge), suspendu (rouge).
  * Le propriétaire voit les dates ; l'équipe voit un message générique.
@@ -46,6 +51,11 @@ export function accountBanner(account: AccountInfo | undefined, owner: boolean, 
   if (!account) return null;
   const date = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(new Date(iso));
   const generic = 'Abonnement à renouveler : voir le responsable.';
+  const trial = account.trialOrders;
+  if (trial && trial.used >= trial.max) {
+    const reached = trial.max === 0 ? 'Ce numéro a déjà eu un essai gratuit.' : `Vos ${trial.max} commandes d’essai sont passées.`;
+    return { tone: 'danger', title: owner ? `${reached} Choisissez une formule ou un pass.` : generic, detail: null };
+  }
   if (account.state === 'suspended') {
     return { tone: 'danger', title: owner ? 'TABILO est suspendu' : 'TABILO est suspendu', detail: owner ? `Réglez votre abonnement pour tout rouvrir. WhatsApp : ${account.contact}` : generic };
   }
@@ -61,7 +71,7 @@ export function accountBanner(account: AccountInfo | undefined, owner: boolean, 
   if (!owner) return { tone: 'warn', title: generic, detail: null };
   return {
     tone: 'warn',
-    title: account.state === 'trial' ? `Votre essai se termine le ${date(account.paidUntil)}.` : `Votre abonnement se termine le ${date(account.paidUntil)}.`,
+    title: endingTitle(account, date(account.paidUntil)),
     detail: `Contactez TABILO pour continuer. WhatsApp : ${account.contact}`,
   };
 }

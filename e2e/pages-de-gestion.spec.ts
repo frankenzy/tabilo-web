@@ -1,4 +1,5 @@
 import { expect, request as playwrightRequest, test, type APIRequestContext, type Browser, type Locator, type Page } from '@playwright/test';
+import { uniquePhone } from './unique-phone';
 
 /** Spec 064 — pages de gestion : Tables, Menus, Paramètres, Rapport, Employés, Historique, Journal. */
 const API = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3090'}/api/v1/`;
@@ -61,7 +62,7 @@ const topOf = async (target: Locator) => {
 test.beforeAll(async ({ browser }) => {
   api = await playwrightRequest.newContext({ baseURL: API });
   const registered = await call<{ accessToken: string }>('post', 'auth/register', {}, {
-    organizationName: 'Gestion SARL', establishmentName: 'Chez Gestion', firstName: 'Awa', lastName: 'Koné', phone: '07 08 09 10 11', email: OWNER, password: PASSWORD, acceptTerms: true,
+    organizationName: 'Gestion SARL', establishmentName: 'Chez Gestion', firstName: 'Awa', lastName: 'Koné', phone: uniquePhone(), email: OWNER, password: PASSWORD, acceptTerms: true,
   });
   auth = { Authorization: `Bearer ${registered.accessToken}` };
   const me = await call<{ memberships: { establishment: { id: string } }[] }>('get', 'auth/me', auth);

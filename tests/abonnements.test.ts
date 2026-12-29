@@ -34,6 +34,13 @@ describe('Specs 034 et 035 — abonnement', () => {
     expect(accountBanner(account({ state: 'suspended' }), false, now)).toMatchObject({ tone: 'danger' });
   });
 
+  it('CA-070-09 — essai : commandes utilisées, limite atteinte, numéro déjà utilisé', () => {
+    expect(accountBanner(account({ trialOrders: { used: 4, max: 10 } }), true, now)?.title).toBe('Essai : 4/10 commandes, fin le 8 décembre.');
+    expect(accountBanner(account({ trialOrders: { used: 10, max: 10 } }), true, now)).toMatchObject({ tone: 'danger', title: 'Vos 10 commandes d’essai sont passées. Choisissez une formule ou un pass.' });
+    expect(accountBanner(account({ state: 'suspended', trialOrders: { used: 0, max: 0 } }), true, now)?.title).toBe('Ce numéro a déjà eu un essai gratuit. Choisissez une formule ou un pass.');
+    expect(accountBanner(account({ trialOrders: { used: 10, max: 10 } }), false, now)?.title).toBe('Abonnement à renouveler : voir le responsable.');
+  });
+
   it('CA-034-06 — « Abonnement » dans le menu du seul propriétaire ; lien WhatsApp', () => {
     expect(visibleNav(['roles.manage']).map((item) => item.label)).toContain('Abonnement');
     expect(visibleNav(['establishment.update', 'analytics.read']).map((item) => item.label)).not.toContain('Abonnement');

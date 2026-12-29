@@ -25,7 +25,7 @@ const QUESTIONS = [
   { question: 'Faut-il Internet ?', answer: 'Oui, pour vos clients et pour votre équipe. Une connexion de téléphone suffit.' },
   {
     question: 'Que se passe-t-il après l’essai ?',
-    answer: 'Vous choisissez une formule. Sans paiement, le service continue 7 jours, puis s’arrête. Vos données ne sont pas effacées.',
+    answer: 'Vous choisissez une formule. Sans paiement, le service continue 7 jours, dans la limite des 10 commandes, puis s’arrête. Vos données ne sont pas effacées.',
   },
 ];
 
@@ -49,7 +49,7 @@ function Actions() {
         <ButtonLink href="/inscription" size="lg" className="px-8 max-sm:w-full">
           Créer mon établissement
         </ButtonLink>
-        <p className="text-sm text-ink-2">Essai gratuit de 3 jours</p>
+        <p className="text-sm text-ink-2">Essai gratuit : 3 jours, 10 commandes</p>
       </div>
       <div className="flex min-h-14 items-center max-sm:w-full max-sm:justify-center">
         <WhatsAppLink>Écrire sur WhatsApp</WhatsAppLink>

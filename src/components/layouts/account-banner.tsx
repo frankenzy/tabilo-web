@@ -1,17 +1,19 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { accountBanner, whatsappLink } from '@/components/pages/subscription/subscription-logic';
 import { useAccount } from '@/hooks/use-account';
+import { authApi } from '@/services/api';
 import { cn } from '@/lib/utils';
 import { useMembership } from '@/stores/auth.store';
 import { EventBanner } from './event-banner';
 
-/** Pages encore ouvertes quand le compte est suspendu (spec 035, R6). */
-const OPEN_WHEN_SUSPENDED = ['/app/abonnement', '/app/compte'];
+/** Pages encore ouvertes quand le compte est suspendu (spec 035, R6 ; spec 070, R4). */
+const OPEN_WHEN_SUSPENDED = ['/app/abonnement', '/app/evenement', '/app/compte'];
 
 /**
  * Spec 035, R5 et R6 : bandeau d'échéance en tête de l'espace pro, et, compte suspendu,
@@ -22,6 +24,8 @@ export function AccountBanner() {
   const owner = useMembership()?.role.key === 'owner';
   const pathname = usePathname();
   const router = useRouter();
+  // Le profil n'est lu qu'à l'ouverture : pendant l'essai, le compte des commandes doit suivre le service.
+  const { data: live } = useQuery({ queryKey: ['me', 'trial'], queryFn: authApi.me, enabled: Boolean(account?.trialOrders), refetchInterval: 60_000 });
   const suspended = account?.state === 'suspended' && !account.eventMode;
 
   useEffect(() => {
@@ -29,7 +33,7 @@ export function AccountBanner() {
   }, [suspended, pathname, router]);
 
   if (account?.eventMode) return <EventBanner />;
-  const banner = accountBanner(account, owner, Date.now());
+  const banner = accountBanner(live?.account ?? account, owner, Date.now());
   if (!banner || !account) return null;
   const Icon = banner.tone === 'danger' ? AlertTriangle : Clock;
   return (

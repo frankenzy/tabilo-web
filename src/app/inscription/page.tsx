@@ -159,7 +159,7 @@ export default function RegisterPage() {
             <Input label="Prénom" name="firstName" autoComplete="given-name" error={errors.firstName} />
             <Input label="Nom" name="lastName" autoComplete="family-name" error={errors.lastName} />
           </div>
-          <Input label="Téléphone" name="phone" type="tel" autoComplete="tel" error={errors.phone} />
+          <Input label="Téléphone" name="phone" type="tel" autoComplete="tel" error={errors.phone} hint="Un seul essai gratuit par numéro." />
           <Input icon={Mail} label="Adresse e-mail" name="email" type="email" autoComplete="username" inputMode="email" error={errors.email} />
           <PasswordInput
             label="Mot de passe"

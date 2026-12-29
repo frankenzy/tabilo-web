@@ -23,9 +23,16 @@ const SEEN_LIMIT = 500;
 export function useStaffRealtime(establishmentId: string): void {
   const queryClient = useQueryClient();
   const setStatus = useRealtimeStore((state) => state.set);
+  const accountSuspended = useAuthStore(({ me }) => me?.account?.state === 'suspended' && !me.account.eventMode);
 
   useEffect(() => {
+    // Le serveur refuse le temps réel d'un compte suspendu, quel que soit le jeton.
+    if (accountSuspended) {
+      setStatus('offline');
+      return;
+    }
     const seen = new Set<string>();
+    let refreshedSinceConnect = false;
     const socket = io(REALTIME_URL, {
       transports: ['websocket', 'polling'],
       auth: (callback) => callback({ token: getAccessToken(), establishmentId }),
@@ -36,12 +43,14 @@ export function useStaffRealtime(establishmentId: string): void {
 
     socket.on('connect', () => {
       setStatus('live');
+      refreshedSinceConnect = false;
       void queryClient.invalidateQueries({ queryKey: estKey(establishmentId) });
     });
     socket.on('disconnect', () => setStatus('offline'));
     socket.on('connect_error', (error) => {
       setStatus('offline');
-      if (error.message === 'UNAUTHORIZED') {
+      if (error.message === 'UNAUTHORIZED' && !refreshedSinceConnect) {
+        refreshedSinceConnect = true;
         void refreshAccessToken().then((ok) => {
           if (ok) socket.connect();
         });
@@ -113,7 +122,7 @@ export function useStaffRealtime(establishmentId: string): void {
       socket.close();
       setStatus('connecting');
     };
-  }, [establishmentId, queryClient, setStatus]);
+  }, [accountSuspended, establishmentId, queryClient, setStatus]);
 }
 
 /** Spec 047, R6 : « Table 2 · client parti · table libre ». */
