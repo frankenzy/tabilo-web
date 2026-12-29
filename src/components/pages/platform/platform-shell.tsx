@@ -196,9 +196,9 @@ function PlatformLogin() {
         </div>
       </main>
       <aside aria-hidden className="relative hidden overflow-hidden bg-ink lg:block">
-        <div className="absolute -top-40 -right-32 size-[560px] rounded-full bg-brand/30 blur-[120px]" />
-        <div className="absolute -bottom-48 -left-24 size-[480px] rounded-full bg-progress/25 blur-[120px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [background-size:22px_22px]" />
+        <div className="absolute -top-40 -right-32 size-140 rounded-full" />
+        <div className="absolute -bottom-48 -left-24 size-120 rounded-ful" />
+        <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] [bg-size-[22px,22px]" />
         <div className="relative flex h-full flex-col justify-end p-14 text-white">
           <p className="max-w-md text-3xl leading-[1.15] font-semibold tracking-[-0.03em]">Chaque restaurant, chaque abonnement, chaque encaissement.</p>
           <p className="mt-4 text-sm text-white/50">Revenu, relances et formules, au même endroit.</p>

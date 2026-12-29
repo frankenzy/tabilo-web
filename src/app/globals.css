@@ -122,200 +122,461 @@
 }
 
 @keyframes marketing-drop {
-  from { opacity: 0; transform: translateY(-48px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes youpi {
-  0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
-  55% { transform: scale(1.12) rotate(3deg); opacity: 1; }
-  75% { transform: scale(0.96) rotate(-1deg); }
-  100% { transform: scale(1) rotate(0); opacity: 1; }
+  0% {
+    transform: scale(0.4) rotate(-8deg);
+    opacity: 0;
+  }
+
+  55% {
+    transform: scale(1.12) rotate(3deg);
+    opacity: 1;
+  }
+
+  75% {
+    transform: scale(0.96) rotate(-1deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
 }
 
 @keyframes confetti {
-  0% { transform: translateY(-24px) rotate(0); opacity: 0; }
-  15% { opacity: 1; }
-  100% { transform: translateY(140px) rotate(280deg); opacity: 0; }
+  0% {
+    transform: translateY(-24px) rotate(0);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(140px) rotate(280deg);
+    opacity: 0;
+  }
 }
 
 @keyframes gift-wiggle {
-  0%, 70%, 100% { transform: rotate(0) scale(1); }
-  76% { transform: rotate(-12deg) scale(1.08); }
-  82% { transform: rotate(10deg) scale(1.08); }
-  88% { transform: rotate(-6deg) scale(1.04); }
-  94% { transform: rotate(3deg) scale(1); }
+
+  0%,
+  70%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+
+  76% {
+    transform: rotate(-12deg) scale(1.08);
+  }
+
+  82% {
+    transform: rotate(10deg) scale(1.08);
+  }
+
+  88% {
+    transform: rotate(-6deg) scale(1.04);
+  }
+
+  94% {
+    transform: rotate(3deg) scale(1);
+  }
 }
 
 @keyframes call-wave {
-  from { transform: scale(1); opacity: 0.5; }
-  to { transform: scale(1.85); opacity: 0; }
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+
+  to {
+    transform: scale(1.85);
+    opacity: 0;
+  }
 }
 
 @keyframes call-walk {
-  0%, 100% { transform: translateX(-2px); }
-  50% { transform: translateX(2px); }
+
+  0%,
+  100% {
+    transform: translateX(-2px);
+  }
+
+  50% {
+    transform: translateX(2px);
+  }
 }
 
 @keyframes call-ring {
-  0%, 40%, 100% { transform: rotate(0); }
-  5%, 15%, 25% { transform: rotate(-14deg); }
-  10%, 20%, 30% { transform: rotate(14deg); }
+
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+
+  5%,
+  15%,
+  25% {
+    transform: rotate(-14deg);
+  }
+
+  10%,
+  20%,
+  30% {
+    transform: rotate(14deg);
+  }
 }
 
 @keyframes showcase-enter {
-  from { opacity: 0; transform: translate(40px, 60px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate(40px, 60px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
+
 @keyframes showcase-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
 }
+
 @keyframes showcase-wave {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(-18px) scaleY(1.06); }
+
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+
+  50% {
+    transform: translateY(-18px) scaleY(1.06);
+  }
 }
+
 @keyframes showcase-glow {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(380px, 160px); }
+
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(380px, 160px);
+  }
 }
+
 @keyframes showcase-toast {
-  0% { opacity: 0; transform: translateY(14px) scale(0.92); }
-  12%, 82% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-8px); }
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+
+  12%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 }
 
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.995); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes pop-in {
-  from { opacity: 0; transform: scale(0.94); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes sheet-up {
-  from { transform: translateY(100%); }
-  to { transform: none; }
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: none;
+  }
 }
 
 @keyframes slide-in-right {
-  from { transform: translateX(100%); }
-  to { transform: none; }
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: none;
+  }
 }
 
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(-16px) scale(0.96); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes number-in {
-  from { opacity: 0; transform: translateY(35%); filter: blur(2px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from {
+    opacity: 0;
+    transform: translateY(35%);
+    filter: blur(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 /* Éléments d'une grille : apparition en cascade, décalée par --i (index, plafonné côté composant). */
 @keyframes item-in {
-  from { opacity: 0; transform: translateY(12px) scale(0.98); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Barre « Voir la commande » : petit rebond quand un plat y arrive (spec 012, R5). */
 @keyframes cart-bump {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.05); }
-  65% { transform: scale(0.98); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.05);
+  }
+
+  65% {
+    transform: scale(0.98);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 @keyframes grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* Spec 013 : un simple toucher sur « Glisser pour commander » montre le geste attendu. */
 @keyframes slide-hint {
-  0%, 100% { transform: translateX(0); }
-  40% { transform: translateX(44px); }
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  40% {
+    transform: translateX(44px);
+  }
 }
 
 /* Spec 013 : la coche de confirmation se dessine. */
 @keyframes draw {
-  to { stroke-dashoffset: 0; }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Spec 013 : l'étape en cours de la frise respire. */
 @keyframes pulse-step {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(23 178 106 / 0.45); }
-  50% { box-shadow: 0 0 0 8px rgb(23 178 106 / 0); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(23 178 106 / 0.45);
+  }
+
+  50% {
+    box-shadow: 0 0 0 8px rgb(23 178 106 / 0);
+  }
 }
 
 @keyframes spoke {
-  from { opacity: 1; }
-  to { opacity: 0.15; }
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.15;
+  }
 }
 
 @layer utilities {
-  .ease-apple { transition-timing-function: var(--ease-apple); }
-  .ease-spring { transition-timing-function: var(--ease-spring); }
-  .stagger { animation-delay: calc(var(--i, 0) * 35ms); }
+  .ease-apple {
+    transition-timing-function: var(--ease-apple);
+  }
+
+  .ease-spring {
+    transition-timing-function: var(--ease-spring);
+  }
+
+  .stagger {
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+
   /* Le chargement n'apparaît qu'au-delà de 200 ms : pas de clignotement sur une réponse rapide. */
-  .delayed-show { animation: fade-in 240ms ease-out 200ms both; }
+  .delayed-show {
+    animation: fade-in 240ms ease-out 200ms both;
+  }
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes attention {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(214 44 31 / 0.45); }
-  50% { box-shadow: 0 0 0 6px rgb(214 44 31 / 0); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(214 44 31 / 0.45);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px rgb(214 44 31 / 0);
+  }
 }
 
 /* Spec 061, R8 : la dernière image reste, c'est l'anneau fixe du retard. */
 @keyframes attention-ring {
-  0%, 100% { box-shadow: 0 0 0 2px var(--color-late); }
-  50% { box-shadow: 0 0 0 7px rgb(214 44 31 / 0.15); }
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px var(--color-late);
+  }
+
+  50% {
+    box-shadow: 0 0 0 7px rgb(214 44 31 / 0.15);
+  }
 }
 
 @keyframes fade-out {
-  to { opacity: 0; }
+  to {
+    opacity: 0;
+  }
 }
 
 @keyframes pop-out {
-  to { opacity: 0; transform: scale(0.97); }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
 @keyframes sheet-down {
-  to { transform: translateY(100%); }
+  to {
+    transform: translateY(100%);
+  }
 }
 
 @keyframes slide-out-right {
-  to { transform: translateX(100%); }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* Radix garde l'élément affiché le temps d'une animation dont le nom diffère de celle d'entrée. */
 [data-state='closed'] {
-  &.animate-fade-in { animation: fade-out var(--duree-sortie) var(--ease-apple) both; }
-  &.animate-rise { animation: pop-out var(--duree-sortie) var(--ease-apple) both; }
-  &.animate-sheet-up { animation: sheet-down var(--duree-sortie) var(--ease-apple) both; }
-  &.animate-slide-in-right { animation: slide-out-right var(--duree-sortie) var(--ease-apple) both; }
-  @media (width >= 40rem) {
-    &.animate-sheet-up { animation: pop-out var(--duree-sortie) var(--ease-apple) both; }
+  &.animate-fade-in {
+    animation: fade-out var(--duree-sortie) var(--ease-apple) both;
+  }
+
+  &.animate-rise {
+    animation: pop-out var(--duree-sortie) var(--ease-apple) both;
+  }
+
+  &.animate-sheet-up {
+    animation: sheet-down var(--duree-sortie) var(--ease-apple) both;
+  }
+
+  &.animate-slide-in-right {
+    animation: slide-out-right var(--duree-sortie) var(--ease-apple) both;
+  }
+
+  @media (width >=40rem) {
+    &.animate-sheet-up {
+      animation: pop-out var(--duree-sortie) var(--ease-apple) both;
+    }
   }
 }
 
-/*
- * Espace de gestion : formes continues et matière « verre » des interfaces Apple récentes.
- * `:has` plutôt qu'une classe sur <html> : les fenêtres, rendues hors de l'arbre, en profitent aussi, sans script.
- */
 :root:has([data-espace='gestion']) {
   --radius-card: 22px;
   --radius-button: 9999px;
@@ -334,14 +595,15 @@
 
   /* Sous 16 px, l'iPhone zoome à la saisie. */
   @media (width < 40rem) {
-    & :is(input, select, textarea) { font-size: 1rem; }
+    & :is(input, select, textarea) {
+      font-size: 1rem;
+    }
   }
 
   & body {
-    /* Un fond légèrement teinté : sans profondeur derrière lui, le verre ne se lit pas. */
     background:
-      radial-gradient(1100px 620px at 8% -10%, rgb(253 238 230 / 0.9), transparent 62%),
-      radial-gradient(900px 560px at 100% 0%, rgb(238 240 253 / 0.85), transparent 58%),
+      /* radial-gradient(1100px 620px at 8% -10%, rgb(253 238 230 / 0.9), transparent 62%),
+      radial-gradient(900px 560px at 100% 0%, rgb(238 240 253 / 0.85), transparent 58%), */
       var(--color-paper);
     background-attachment: fixed;
   }
@@ -360,7 +622,10 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -368,27 +633,49 @@
     font-feature-settings: 'ss01', 'cv11';
     -webkit-font-smoothing: antialiased;
   }
+
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
     border-radius: 6px;
   }
-  button, [role='button'] { cursor: pointer; }
-  button:disabled { cursor: not-allowed; }
-  .tabular { font-variant-numeric: tabular-nums; }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .delayed-show { animation-delay: 200ms !important; }
+
+  .delayed-show {
+    animation-delay: 200ms !important;
+  }
 }
 
 @media print {
-  .no-print { display: none !important; }
-  body { background: #fff; }
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
 }

@@ -81,7 +81,6 @@ function Hero() {
           />
         </div>
         <Springy className="absolute bottom-8 left-2 w-40 sm:w-48">
-          {/* eslint-disable-next-line @next/next/no-img-element -- SVG produit par /qr-exemple */}
           <img src="/qr-exemple" alt="Le chevalet QR posé sur la table 4" width={1000} height={1240} draggable={false} className="h-auto w-full -rotate-3 rounded-2xl shadow-(--shadow-pop)" />
           <span aria-hidden className="absolute -top-2 -right-2 size-6 animate-marketing-drop rounded-full bg-brand" />
         </Springy>
